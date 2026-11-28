@@ -48,6 +48,17 @@ opt.signcolumn             = 'yes:1'
 
 opt.termguicolors          = _G.is_terminal_emulator
 
+---@alias WinborderOptions
+---| "bold"    Bold line box.
+---| "double"  Double-line box.
+---| "none"    No border.
+---| "rounded" Like "single", but with rounded corners ("╭" etc.).
+---| "shadow"  Drop shadow effect, by blending with the background.
+---| "single"  Single-line box.
+---| "solid"   Adds padding by a single whitespace cell.
+---| string    Comma-separated list of exactly 8 characters in clockwise order starting from topleft.
+
+---@type WinborderOptions
 opt.winborder              = 'none'
 opt.fillchars              = 'eob: '
 

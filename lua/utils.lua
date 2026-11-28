@@ -12,6 +12,7 @@ local M = {
 ---@param rhs string | function
 ---@param opts? vim.keymap.set.Opts
 function M.keys.set(mode, lhs, rhs, opts)
+    ---@type vim.keymap.set.Opts
     local kopts = { noremap = true, silent = true, }
     vim.keymap.set(
         mode,
@@ -39,8 +40,9 @@ end
 ---@return vim.api.keyset.win_config
 local function floating_window_config(size)
     local padding = (1 - (size or M.windows.fallback_window_size)) / 2
+    ---@type vim.api.keyset.win_config
     return {
-        border = 'single', -- 'bold', 'double', 'none', 'rounded', 'shadow', 'single', 'solid'
+        border = 'single',
         relative = 'win',
         row = M.windows.height(padding),
         col = M.windows.width(padding),
