@@ -1,5 +1,6 @@
 local M = {
     keys = {},
+    log = {},
     terminal = {},
     treesitter = {},
     windows = {},
@@ -20,6 +21,40 @@ function M.keys.set(mode, lhs, rhs, opts)
         rhs,
         opts and vim.tbl_deep_extend('force', kopts, opts) or kopts
     )
+end
+
+-- LOG
+
+M.log.max_size = 10 * 1024 * 1024
+
+---@param max_size? integer
+function M.log.trim(max_size)
+    max_size = max_size or M.log.max_size
+    assert(
+        type(max_size) == "number" and max_size >= 0,
+        "utils: log.trim: max_size must be a non negative integer"
+    )
+
+    ---@return string[]
+    local function get_log_files()
+        local state_dir = vim.fn.stdpath("state")
+        ---@type string[]
+        local files = {}
+        for name, type in vim.fs.dir(state_dir) do
+            if type == "file" and name:match("%.log$") then
+                table.insert(files, state_dir .. "/" .. name)
+            end
+        end
+        return files
+    end
+
+    for _, path in ipairs(get_log_files()) do
+        local stat = vim.uv.fs_stat(path)
+        if stat and stat.size > max_size then
+            local fd = vim.uv.fs_open(path, "w", 438)
+            if fd then vim.uv.fs_close(fd) end
+        end
+    end
 end
 
 -- TERMINAL
