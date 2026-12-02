@@ -4738,12 +4738,12 @@
 ---  - `"internal"`: Use the built-in Ruff formatter
 ---  - `"uv"`: Use uv for formatting (requires uv >= 0.8.13)
 ---
----For `internal`, the formatter version will match the selected Ruff version
----while for `uv`, the formatter version may differ.
+---For `internal`, the formatter version will match the selected Ruff version while for `uv`, the
+---formatter version may differ.
 ---
----Starting the server with `ruff server --untrusted-workspace` disables the uv backend.
----With this flag, the server always uses the internal formatter, regardless of this setting.
----This prevents workspace configuration from causing uv to execute untrusted code.
+---Starting the server with `ruff server --untrusted-workspace` disables the uv backend. With this flag,
+---the server always uses the internal formatter, regardless of this setting. This prevents workspace
+---configuration from causing uv to execute untrusted code.
 ---
 ---Default value: `"internal"`
 ---@field backend? "internal" | "uv"
@@ -4751,42 +4751,49 @@
 
 
 ---@class (exact) _.ruff.init_options.settings
----The `configuration` setting allows you to configure editor-specific Ruff behavior.
----This can be done in one of the following ways:
----  1. Configuration file path:
----     Specify the path to a `ruff.toml` or `pyproject.toml` file that contains the configuration.
----     User home directory and environment variables will be expanded.
----  2. Inline JSON configuration: Directly provide the configuration as a JSON object.
+---The `configuration` setting allows you to configure editor-specific Ruff behavior. This can be done
+---in one of the following ways:
+---  1. **Configuration file path:** Specify the path to a `ruff.toml` or `pyproject.toml` file that
+---     contains the configuration. User home directory and environment variables will be expanded.
+---  2. **Inline JSON configuration:** Directly provide the configuration as a JSON object.
 ---
----The default behavior, if `configuration` is unset, is to load the settings from
----the project's configuration (a `ruff.toml` or `pyproject.toml` in the project's directory),
----consistent with when running Ruff on the command-line.
+---The **Inline JSON configuration** option was introduced in Ruff `0.9.8`.
 ---
----The `configurationPreference` setting controls the precedence if both an editor-provided
----configuration (`configuration`) and a project level configuration file are present.
+---The default behavior, if `configuration` is unset, is to load the settings from the project's
+---configuration (a `ruff.toml` or `pyproject.toml` in the project's directory), consistent with when
+---running Ruff on the command-line.
 ---
----Resolution order
----With the default `"editorFirst"` configuration preference,
----Ruff prioritizes the three sources of configuration as follows (from highest to lowest):
----  1. Specific settings: Individual settings like `lineLength` or `lint.select` defined in the editor
----  2. `ruff.configuration`: Settings provided via the `configuration` field
----     (either a path to a configuration file or an inline configuration object)
----  3. Configuration file: Settings defined in a `ruff.toml` or `pyproject.toml` file in the project's directory (if present)
+---The [`configurationPreference`](#configurationpreference) setting controls the precedence if both an
+---editor-provided configuration (`configuration`) and a project level configuration file are present.
 ---
----For example, if the line length is specified in all three sources, Ruff will use the value from the `lineLength` setting.
+---#### Resolution order {: #configuration_resolution_order }
+---
+---With the default `"editorFirst"` configuration preference, Ruff prioritizes the three sources of
+---configuration as follows (from highest to lowest):
+---  1. **Specific settings:** Individual settings like [`lineLength`](#linelength) or
+---     [`lint.select`](#select) defined in the editor
+---  2. [**`ruff.configuration`**](#configuration): Settings provided via the
+---     [`configuration`](#configuration) field (either a path to a configuration file or an inline
+---     configuration object)
+---  3. **Configuration file:** Settings defined in a `ruff.toml` or `pyproject.toml` file in the
+---     project's directory (if present)
+---
+---For example, if the line length is specified in all three sources, Ruff will use the value from the
+---[`lineLength`](#linelength) setting.
 ---
 ---Default value: `nil`
 ---@field configuration? string | ruff.settings
----The strategy to use when resolving settings across VS Code and the filesystem.
----By default, editor configuration is prioritized over `ruff.toml` and `pyproject.toml` files.
+---The strategy to use when resolving settings across VS Code and the filesystem. By default, editor
+---configuration is prioritized over `ruff.toml` and `pyproject.toml` files.
 ---  - `"editorFirst"`: Editor settings take priority over configuration files present in the workspace.
----  - `"filesystemFirst"`: Configuration files present in the workspace take priority over editor settings.
+---  - `"filesystemFirst"`: Configuration files present in the workspace take priority over editor
+---      settings.
 ---  - `"editorOnly"`: Ignore configuration files entirely i.e., only use editor settings.
 ---
 ---Default value: `"editorFirst"`
 ---@field configurationPreference? "editorFirst" | "filesystemFirst" | "editorOnly"
 ---A list of file patterns to exclude from linting and formatting.
----See the documentation (https://docs.astral.sh/ruff/settings/#exclude) for more details.
+---See [the documentation](https://docs.astral.sh/ruff/settings/#exclude) for more details.
 ---
 ---Default value: `nil`
 ---@field exclude? string[]
@@ -4811,9 +4818,10 @@
 ---Default value: `"info"`
 ---@field logLevel? "trace" | "debug" | "info" | "warn" | "error"
 ---Path to the log file to use for the server.
+---
 ---If not set, logs will be written to stderr.
 ---
----Default value: `null`
+---Default value: `nil`
 ---@field logFile? string
 ---@field codeAction? _.ruff.init_options.settings.codeAction
 ---@field lint? _.ruff.init_options.settings.lint

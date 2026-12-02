@@ -1,53 +1,8 @@
--- ty 0.0.114
+-- ty 1.0.0
 
 
 
 ---@meta
-
-
-
----@alias _.ty.settings.defs.Level "ignore" | "warn" | "error"
-
-
-
----@alias _.ty.settings.defs.OutputFormat
----The default full mode will print `pretty` diagnostics.
----
----That is, color will be used when printing to a `tty`.
----Moreover, diagnostic messages may include additional
----context and annotations on the input to help understand the message.
----| "full"
----Print diagnostics in a concise mode.
----
----This will guarantee that each diagnostic is printed on
----a single line. Only the most important or primary aspects
----of the diagnostic are included. Contextual information is
----dropped.
----
----This may use color when printing to a `tty`.
----| "concise"
----Print diagnostics in the JSON format expected by GitLab [Code Quality] reports.
----
----[Code Quality]: https://docs.gitlab.com/ci/testing/code_quality/#code-quality-report-format
----| "gitlab"
----Print diagnostics in the format used by [GitHub Actions] workflow error annotations.
----
----[GitHub Actions]: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#setting-an-error-message
----| "github"
----Print diagnostics as a JUnit-style XML report.
----| "junit"
----Print diagnostics as a [SARIF] report.
----
----[SARIF]: https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html
----| "sarif"
-
-
-
----@alias _.ty.settings.defs.PythonPlatform string | "all" | "darwin" | "linux" | "win32"
-
-
-
----@alias _.ty.settings.defs.SupportedPythonVersion "3.7" | "3.8" | "3.9" | "3.10" | "3.11" | "3.12" | "3.13" | "3.14" | "3.15"
 
 
 
@@ -66,62 +21,24 @@
 
 
 
----@alias _.ty.settings.defs.ReturnTypeInference "never" | "always"
+---@alias _.ty.settings.defs.Level "ignore" | "warn" | "error"
 
 
 
----@alias _.ty.settings.defs.ProjectManager "none" | "uv"
-
-
-
----@alias _.ty.settings.defs.ScriptProjectManager "none" | "uv"
-
-
-
----@class (exact) _.ty.settings.defs.ProjectManagerOptions
----The project manager to use for discovering the project's workspace and Python environment.
+---Configures the enabled rules and their severity.
 ---
----This setting is in preview and may change between ty releases.
+---The keys are either rule names or `all` to set a default severity for all rules.
+---See `[the rules documentation](https://ty.dev/rules)` for a list of all available rules.
 ---
----  - With `"none"` (the default), ty discovers the project and Python environment itself.
----  - With `"uv"`, ty uses [uv](https://docs.astral.sh/uv/) to discover the workspace root,
----    Python environment, and dependency metadata. The environment must already be synchronized;
----    ty does not install project dependencies. uv may update the lockfile. This requires
----    uv 0.12.3 or newer.
+---Valid severities are:
+---  * `ignore`: Disable the rule.
+---  * `warn`: Enable the rule and create a warning diagnostic.
+---  * `error`: Enable the rule and create an error diagnostic.
 ---
----An explicit `TY_UV` takes precedence over this setting. If your editor marks the workspace
----as untrusted, ty discovers the project without running uv.
+---By default, ty exits with code 1 if it emits any warning or error diagnostics.
+---Set `terminal.error-on-warning` to `false` to exit with code 0 if all diagnostics have `warning` severity.
 ---
----**Default value**: `"none"`
----@field project? _.ty.settings.defs.ProjectManager
----The project manager to use for scripts with PEP 723 inline metadata.
----
----This setting is in preview and may change between ty releases.
----
----  - With `"none"` (the default), ty looks for imported packages in your Python environment.
----    Install any third-party packages the script needs in that environment.
----  - With `"uv"`, each script gets its own Python environment. ty uses
----    [uv](https://docs.astral.sh/uv/) to install the script's declared dependencies there
----    and resolves imports from that environment. This requires uv 0.12.3 or newer.
----
----If a script has an inline `[tool.ty]` table, its `project-manager.script` setting
----takes precedence. Otherwise, the script inherits the project's value.
----When checking untrusted code with `ty check`, pass `--config 'project-manager.script="none"'`
----to disable script synchronization. To disable both script synchronization and uv workspace
----discovery, set the `TY_UV` environment variable to `off`. `TY_UV` takes precedence over
----`--config`. If your editor marks the workspace as untrusted, ty disables both automatically.
----
----`uv check` sets `TY_UV=1`, so it always enables script synchronization.
----
----**Default value**: `"none"`
----@field script? _.ty.settings.defs.ScriptProjectManager
-
-
-
----Rules of the ty Python type checker, as documented at
----https://docs.astral.sh/ty/reference/rules/
----
----Each rule can be set to "ignore", "warn" or "error".
+---If the same table specifies both a rule's current name and an alias, the current name takes precedence.
 ---@class (exact) _.ty.settings.defs.Rules
 ---Configure a default severity level for all rules.
 ---Individual rule settings override this default.
@@ -169,7 +86,7 @@
 ---method directly on the class will probably not have the desired effect.
 ---
 ---It is also unsound to call these methods directly on the class. Unlike other methods, ty permits
----abstract methods with trivial bodies to have non-`None` return types even though they always return
+---abstract methods with trivial bodies to have non-`None` return types even though they can return
 ---`None` at runtime. This is because it is expected that these methods will always be overridden
 ---rather than being called directly. As a result of this exception to the normal rule, ty may infer an
 ---incorrect type if one of these methods is called directly, which may then mean that type errors
@@ -288,13 +205,12 @@
 ---
 ---**What it does**
 ---
----Checks for class definitions in stub files that inherit (directly or indirectly) from themselves.
+---Checks for class definitions that inherit (directly or indirectly) from themselves.
 ---
 ---**Why is this bad?**
 ---
----Although forward references are natively supported in stub files, inheritance cycles are still
----disallowed, as it is impossible to resolve a consistent [method resolution order] for a class that
----inherits from itself.
+---It is impossible to resolve a consistent [method resolution order] for a class that inherits from
+---itself.
 ---@field ["cyclic-class-definition"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `error`**
@@ -718,6 +634,37 @@
 ---# fine
 ---class D(A, B, C): ...
 ---```
+---
+---Classes that define non-empty `__slots__` are examples of *disjoint bases*. If two disjoint bases
+---appear in a class's MRO, ty reports an instance layout conflict unless one is a subclass of the
+---other.
+---
+---You can use `@disjoint_base` to tell ty that the same restriction applies to a class even if it has
+---no `__slots__`. This can be especially useful when writing stubs for C extensions whose layout
+---restrictions aren't otherwise apparent from the stub. For example, the stubs for `int` and `float`
+---both use the decorator, which is how ty detects the conflict in `class A(int, float)` above.
+---
+---```python
+---from typing_extensions import disjoint_base
+---
+---
+---@disjoint_base
+---class Base1: ...
+---
+---
+---@disjoint_base
+---class Base2: ...
+---
+---
+---class Combined(Base1, Base2): ...  # error
+---```
+---
+---**Known problems**
+---
+---
+---Classes whose `__slots__` values cannot be determined statically are not always considered disjoint
+---bases by ty. Static definitions can include string literals, fixed-length tuples, and literal lists,
+---sets, or dictionaries of string literals.
 ---@field ["instance-layout-conflict"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `error`**
@@ -729,7 +676,7 @@
 ---**Why is this bad?**
 ---
 ---Passing an argument of a type the function (or callable object) does not accept violates the
----expectations of the function author and may cause unexpected runtime errors within the body of the
+---expectations of the function author. It may cause unexpected runtime errors within the body of the
 ---function.
 ---@field ["invalid-argument-type"]? _.ty.settings.defs.Level
 ---
@@ -782,11 +729,12 @@
 ---
 ---**What it does**
 ---
----Checks for class definitions that have bases which are not instances of `type`.
+---Checks for class definitions that have bases which will lead to exceptions at runtime.
 ---
 ---**Why is this bad?**
 ---
----Class definitions with bases like this will lead to `TypeError` being raised at runtime.
+---At runtime, a class base must either be an instance of `type` or have a valid `__mro_entries__`
+---method. A class base that fails both criteria will lead to `TypeError` being raised at runtime.
 ---@field ["invalid-base"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `error`**
@@ -809,31 +757,33 @@
 ---**Why is this bad?**
 ---
 ---Applying `@dataclass` with incompatible arguments raises an exception while creating the class:
----
----- `order=True` with `eq=False`
----- `weakref_slot=True` with `slots=False`
----- `slots=True` when the class already defines `__slots__`
+---  - `order=True` with `eq=False`
+---  - `weakref_slot=True` with `slots=False`
+---  - `slots=True` when the class already defines `__slots__`
 ---
 ---Applying `@dataclass` to a class that inherits from `NamedTuple`, `TypedDict`, `Enum`, or `Protocol`
 ---is also invalid:
----
----- `NamedTuple` and `TypedDict` classes will raise an exception at runtime when instantiating the
----    class.
----- `Enum` classes with `@dataclass` are [explicitly not supported].
----- `Protocol` classes define interfaces and cannot be instantiated.
+---  - `NamedTuple` classes will raise an exception at runtime when instantiating the class.
+---  - `Enum` classes with `@dataclass` are [explicitly not supported] at runtime.
+---  - `Protocol` classes define interfaces and cannot be instantiated.
+---  - `TypedDict` classes always create instances of `dict` at runtime when they are instantiated, so
+---     applying the `@dataclass` decorator to these classes serves no useful purpose and is likely a
+---     mistake.
 ---@field ["invalid-dataclass"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `error`**
 ---
 ---**What it does**
 ---
----Checks for dataclass definitions where required fields are defined after fields with default values.
+---Checks for dataclass definitions where required positional-or-keyword fields are defined after
+---positional-or-keyword fields with default values.
 ---
 ---**Why is this bad?**
 ---
----In dataclasses, all required fields (fields without default values) must be defined before fields
----with default values. This is a Python requirement that will raise a `TypeError` at runtime if
----violated.
+---In dataclasses, all positional-or-keyword fields that are "required" (do not have default values)
+---must be defined before any positional-or-keyword fields with default values. `@dataclass` raises
+---`TypeError` at runtime if the generated `__init__` would place a required positional-or-keyword
+---parameter after one with a default.
 ---@field ["invalid-dataclass-field-order"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `error`**
@@ -1108,12 +1058,9 @@
 ---**Why is this bad?**
 ---
 ---Invalid match patterns can cause a `TypeError` at runtime. This includes:
----
----- Using a non-type object in a class pattern.
----- Providing positional subpatterns when `__match_args__` is missing or has an invalid static type.
----- Matching against `collections.abc.Callable` with positional subpatterns.
----- Matching against a non-runtime-checkable protocol.
----- Matching against a `TypedDict`.
+---  - Using a non-type object in a class pattern.
+---  - Providing positional subpatterns when `__match_args__` is missing or has an invalid static type.
+---  - Matching against `collections.abc.Callable` with positional subpatterns.
 ---@field ["invalid-match-pattern"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `error`**
@@ -1420,13 +1367,21 @@
 ---
 ---**What it does**
 ---
----Detects statements other than annotated declarations in `TypedDict` class bodies.
+---Detects unsupported statements in `TypedDict` class bodies.
+---
+---Supported statements must be one of the following:
+---  - An annotated declaration (`x: int`, etc.)
+---  - A `pass` statement
+---  - A `...` expression
+---  - A class or field docstring
+---  - Or an `if` statement in which every statement in every branch is a supported `TypedDict` statement
 ---
 ---**Why is this bad?**
 ---
----`TypedDict` class bodies aren't allowed to contain any other types of statements. For example,
----method definitions and field values aren't allowed. None of these will be available on "instances of
----the `TypedDict`" at runtime (as `dict` is the runtime class of all "`TypedDict` instances").
+---A `TypedDict` class declaration exists primarily for type-checking purposes. At runtime,
+---"instantiating" a `TypedDict` simply creates an instance of `dict`. Any methods defined on the
+---class, or any values assigned to fields in the class body, will not be available on "instances" of
+---the `TypedDict`, and therefore likely indicate a mistake on the part of the author of the code.
 ---@field ["invalid-typed-dict-statement"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `error`**
@@ -1766,20 +1721,22 @@
 ---
 ---**What it does**
 ---
----Checks for generic types used without type parameters in type expressions.
+---Checks for cases where failing to provide a type argument for a generic type leads to the type being
+---implicitly specialized with `Unknown` by ty.
 ---
 ---**Why is this bad?**
 ---
----Using a generic type without specifying its type parameters results in the type parameters being
----implicitly filled with `Unknown`, reducing the precision of type checking. Explicit type parameters
----make the intended types clear and enable the type checker to catch more errors.
+---`Unknown` is assignable to any type, so an omitted type argument can hide type errors elsewhere in
+---your code. For example, if a function is annotated as returning `list`, ty treats its return type as
+---`list[Unknown]`. ty therefore accepts the result as an argument to `str.join`, which expects an
+---iterable of strings, even if the function returns a list of integers at runtime:
 ---@field ["missing-type-argument"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `error`**
 ---
 ---**What it does**
 ---
----Detects missing required keys in `TypedDict` constructor calls.
+---Detects missing required keys when constructing `TypedDict` instances.
 ---
 ---**Why is this bad?**
 ---
@@ -1806,8 +1763,9 @@
 ---
 ---**Why is this bad?**
 ---
----Failing to provide the correct arguments to one of the overloads will raise a `TypeError` at
----runtime.
+---Passing arguments that do not match any overloads of a function (or callable object) violates the
+---expectations of the function author. It may cause unexpected runtime errors within the body of the
+---function.
 ---@field ["no-matching-overload"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `error`**
@@ -1830,10 +1788,11 @@
 ---
 ---**Why is this bad?**
 ---
----A `TypedDict` declares a mapping type where a known set of keys may exist
----and each key may have a distinct value type.
----Given an arbitrary `str`, ty cannot check for possible `KeyError`s,
----and cannot infer a precise type for the subscript expression.
+---A `TypedDict` declares a mapping type where a known set of keys may exist and each key may have a
+---distinct value type. Given an arbitrary `str`, ty cannot check for possible `KeyError`s, and cannot
+---infer a precise type for the subscript expression.
+---
+---`TypedDict`s that explicitly set the `extra_items` keyword are excluded from this check.
 ---@field ["non-literal-typed-dict-key"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `error`**
@@ -1924,7 +1883,9 @@
 ---
 ---**Why is this bad?**
 ---
----Attempting to access a missing attribute will raise an `AttributeError` at runtime.
+---Expressions such as `x[y]` and `Foo()` call methods under the hood (`__getitem__` and
+---`__new__`/`__init__` respectively). Calling a missing method can lead to an exception such as
+---`TypeError` being raised at runtime.
 ---@field ["possibly-missing-attribute"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `warn`**
@@ -2649,8 +2610,7 @@
 ---
 ---**What it does**
 ---
----Checks for awaitable objects (such as coroutines) used as expression statements without being
----awaited.
+---Checks for coroutines that are used as expression statements without being awaited.
 ---
 ---**Why is this bad?**
 ---
@@ -2710,6 +2670,10 @@
 
 
 
+---@alias _.ty.settings.defs.ReturnTypeInference "never" | "always"
+
+
+
 ---@class (exact) _.ty.settings.defs.AnalysisOptions
 ---A list of module glob patterns for which `import-not-found` and
 ---`missing-module-member` diagnostics should be suppressed.
@@ -2718,8 +2682,8 @@
 ---
 ---Details on supported glob patterns:
 ---  - `*` matches zero or more characters except `.`. For example, `foo.*` matches `foo.bar` but
----     not `foo.bar.baz`; `foo*` matches `foo` and `foobar` but not `foo.bar` or `barfoo`; and `*foo`
----     matches `foo` and `barfoo` but not `foo.bar` or `foobar`.
+---    not `foo.bar.baz`; `foo*` matches `foo` and `foobar` but not `foo.bar` or `barfoo`; and `*foo`
+---    matches `foo` and `barfoo` but not `foo.bar` or `foobar`.
 ---  - `**` matches any number of module components (e.g., `foo.**` matches `foo`, `foo.bar`, etc.)
 ---  - Prefix a pattern with `!` to exclude matching modules
 ---
@@ -2730,57 +2694,66 @@
 ---
 ---Default value: `[]`
 ---@field ["allowed-unresolved-imports"]? string[]
----A list of module glob patterns whose imports should be replaced with typing.Any.
+---A list of module glob patterns whose imports should be replaced with `typing.Any`.
 ---
----Unlike allowed-unresolved-imports, this setting replaces the module's type information with typing.Any even if the module can be resolved.
----Import diagnostics are unconditionally suppressed for matching modules.
----  Prefix a pattern with ! to exclude matching modules
+---Unlike `allowed-unresolved-imports`, this setting replaces the module's type information
+---with `typing.Any` even if the module can be resolved. Import diagnostics are
+---unconditionally suppressed for matching modules.
+---  - Prefix a pattern with `!` to exclude matching modules
 ---
 ---When multiple patterns match, later entries take precedence.
 ---
----Glob patterns can be used in combinations with each other.
----For example, to suppress errors for any module where the first component contains the substring test, use *test*.**.
+---Glob patterns can be used in combinations with each other. For example, to suppress errors for
+---any module where the first component contains the substring `test`, use `*test*.**`.
 ---
 ---When multiple patterns match, later entries take precedence.
 ---
 ---Default value: `[]`
 ---@field ["replace-imports-with-any"]? string[]
----Whether ty should respect type: ignore comments.
+---Whether ty should respect `type: ignore` comments.
 ---
----When set to false, type: ignore comments are treated like any other normal comment and can't be used to suppress ty errors (you have to use ty: ignore instead).
+---When set to `false`, `type: ignore` comments are treated like any other normal
+---comment and can't be used to suppress ty errors (you have to use `ty: ignore` instead).
 ---
----Setting this option can be useful when using ty alongside other type checkers or when you prefer using ty: ignore over type: ignore.
+---Setting this option can be useful when using ty alongside other type checkers or when
+---you prefer using `ty: ignore` over `type: ignore`.
 ---
 ---Default value: `true`
 ---@field ["respect-type-ignore-comments"]? boolean
----This setting controls when ty infers return types for functions without an explicit return type annotation.
----  "never": Do not infer return types from function bodies. Unannotated functions will have an inferred return type of Unknown.
----  "always": Infer return types for unannotated functions and methods.
+---This setting controls when ty infers return types for functions without an explicit
+---return type annotation.
+---  - `"never"`: Do not infer return types from function bodies. Unannotated functions
+---    will have an inferred return type of `Unknown`.
+---  - `"always"`: Infer return types for unannotated functions and methods.
 ---
 ---Enabling return type inference will never override explicit return type annotations.
----Lambda functions are not affected by this setting and their return type will always be inferred.
+---Lambda functions are not affected by this setting and their return type will always
+---be inferred.
 ---
----Return types for generator functions and asynchronous functions are currently not inferred, but we plan to change this soon.
+---Return types for generator functions and asynchronous functions are currently not
+---inferred, but we plan to change this soon.
 ---
----Functions in stubs and `if TYPE_CHECKING` blocks are never considered for return type inference.
+---Functions in stubs and `if TYPE_CHECKING` blocks are never considered for return type
+---inference.
 ---
 ---Default value: `"never"`
 ---@field ["return-type-inference"]? _.ty.settings.defs.ReturnTypeInference
----Configure ty's behavior regarding type inference and narrowing of equality checks.
----Defaults to false.
+---Configure ty's behavior regarding type inference and narrowing of equality
+---checks. Defaults to `false`.
 ---
----By default, ty makes various assumptions about equality checks
----that match the intuitions of most Python programmers, but may not be fully sound in all situations.
----Enabling this option makes ty more conservative about these assumptions,
----making it less likely to infer Literal[True] or Literal[False] as the result of an equality check.
----This has various effects on type checking, including fewer type narrowing opportunities
----and more conservative assumptions regarding control flow.
+---By default, ty makes various assumptions about equality checks that match the
+---intuitions of most Python programmers, but may not be fully sound in all situations.
+---Enabling this option makes ty more conservative about these assumptions, making it
+---less likely to infer `Literal[True]` or `Literal[False]` as the result of an
+---equality check. This has various effects on type checking, including fewer type
+---narrowing opportunities and more conservative assumptions regarding control flow.
 ---
----One way in which ty will by default make unsound assumptions is
----by narrowing an object x of type str to Literal["a"] after an if x == "a" check.
----This is unsound because a subclass of str with value "a" will (by default) compare equal to "a",
----but will not be of type Literal["a"]:
+---One way in which ty will by default make unsound assumptions is by narrowing an
+---object `x` of type `str` to `Literal["a"]` after an `if x == "a"` check. This is
+---unsound because a subclass of `str` with value `"a"` will (by default) compare equal
+---to `"a"`, but will not be of type `Literal["a"]`:
 ---
+---```pycon
 --->>> # `Literal["a"]` can only be inhabited by instances of exactly `str`, not
 --->>> # subclasses, but str subclasses compare equal by default:
 --->>> class StringSubclass(str): ...
@@ -2795,9 +2768,12 @@
 ---...
 --->>> MyEnum.A == "a"
 ---True
+---```
 ---
----Enabling this option prevents the unsound narrowing of x to Literal["a"], and instead keeps it as str:
+---Enabling this option prevents the unsound narrowing of `x` to `Literal["a"]`,
+---and instead keeps it as `str`:
 ---
+---```python
 ---from typing import Literal
 ---
 ---def parse(value: str) -> Literal["a"] | None:
@@ -2806,23 +2782,26 @@
 ---    if value == "a":
 ---        return value
 ---    return None
+---```
 ---
----Another assumption ty makes by default is that subclasses will never override __eq__ or __ne__.
----This allows ty to narrow the following union based on an equality check,
----despite the fact that an instance of a subclass of Foo could compare equal to None,
----and it's perfectly valid to pass an instance of a subclass into the x parameter of this function:
+---Another assumption ty makes by default is that subclasses will never override `__eq__` or
+---`__ne__`. This allows ty to narrow the following union based on an equality check, despite
+---the fact that an instance of a subclass of `Foo` could compare equal to `None`, and it's
+---perfectly valid to pass an instance of a subclass into the `x` parameter of this function:
 ---
+---```python
 ---def narrow(x: Foo | None, other: Foo) -> None:
 ---    if x == other:
 ---        # with this option enabled, `x` will still have type `Foo | None` here,
 ---        # since it is legal to subclass `Foo` and override its `__eq__` method.
 ---        reveal_type(x)
+---```
 ---
----Many operations in Python implicitly call __eq__ under the hood;
----enabling this option will also impact those operations.
----For example, this option will also impact narrowing from in checks,
----and narrowing in match statements that use value patterns:
+---Many operations in Python implicitly call `__eq__` under the hood; enabling this option
+---will also impact those operations. For example, this option will also impact narrowing from
+---`in` checks, and narrowing in `match` statements that use value patterns:
 ---
+---```python
 ---def narrow_in(x: Foo | None, other: list[Foo]) -> None:
 ---    if x in other:
 ---        # with this option enabled, `x` will still have type `Foo | None` here,
@@ -2837,35 +2816,47 @@
 ---            # since this `case` branch will be taken by any object that compares
 ---            # equal to `"a"`, including subclasses of `str`.
 ---            reveal_type(x)
+---```
 ---
 ---Default value: `false`
 ---@field ["strict-equality-semantics"]? boolean
----Whether ty should use strict narrowing for unspecialized generic classes in isinstance() and issubclass() checks, match class patterns, and TypeIs checks.
+---Whether ty should use strict narrowing for unspecialized generic classes in
+---`isinstance()` and `issubclass()` checks, `match` class patterns, and `TypeIs` checks.
 ---
----When enabled, ty narrows to the top materialization of the class.
----For example, isinstance(value, list) narrows a value of type object to Top[list[Unknown]],
----representing the (infinite) union of all possible list specializations.
----Iterating over the list would yield values of type object.
+---When enabled, ty narrows to the top materialization of the class. For example,
+---`isinstance(value, list)` narrows a value of type `object` to `Top[list[Unknown]]`,
+---representing the (infinite) union of all possible `list` specializations. Iterating
+---over the list would yield values of type `object`.
 ---
----When disabled, ty uses gradual generic narrowing, preserving compatible type arguments from the original type where possible.
----For example, isinstance(value, list) narrows a value of type Sequence[int] to list[int].
----If no specialization is available, the same check narrows a value of type object to list[Unknown];
----items of any type can then be appended to the list.
----Class patterns such as case list(): follow the same behavior.
+---When disabled, ty uses gradual generic narrowing, preserving compatible type
+---arguments from the original type where possible. For example,
+---`isinstance(value, list)` narrows a value of type `Sequence[int]` to `list[int]`.
+---If no specialization is available, the same check narrows a value of type `object`
+---to `list[Unknown]`; items of any type can then be appended to the list. Class
+---patterns such as `case list():` follow the same behavior.
 ---
 ---Default value: `false`
 ---@field ["strict-generic-narrowing"]? boolean
 
 
 
+---@alias _.ty.settings.defs.PythonPlatform string | "all" | "darwin" | "linux" | "win32"
+
+
+
+---@alias _.ty.settings.defs.SupportedPythonVersion "3.7" | "3.8" | "3.9" | "3.10" | "3.11" | "3.12" | "3.13" | "3.14" | "3.15"
+
+
+
 ---@class (exact) _.ty.settings.defs.EnvironmentOptions
 ---User-provided paths that should take first priority in module resolution.
 ---
----This is an advanced option that should usually only be used for first-party
----or third-party modules that are not installed into your Python environment in a conventional way.
----Use the python option to specify the location of your Python environment.
+---This is an advanced option that should usually only be used for first-party or third-party
+---modules that are not installed into your Python environment in a conventional way.
+---Use the `python` option to specify the location of your Python environment.
 ---
----This option is similar to mypy's MYPYPATH environment variable and pyright's stubPath configuration setting.
+---This option is similar to mypy's `MYPYPATH` environment variable and pyright's `stubPath`
+---configuration setting.
 ---
 ---Default value: `[]`
 ---@field ["extra-paths"]? _.ty.settings.defs.RelativePathBuf[]
@@ -2875,7 +2866,6 @@
 ---to resolve third-party (and, in some cases, first-party) imports in your code.
 ---
 ---This can be a path to:
----
 ---  - A Python interpreter, e.g. `.venv/bin/python3`
 ---  - A virtual environment directory, e.g. `.venv`
 ---  - A system Python [`sys.prefix`] directory, e.g. `/usr`
@@ -2897,16 +2887,16 @@
 ---Default value: `nil`
 ---@field python? _.ty.settings.defs.RelativePathBuf
 ---Specifies the target platform that will be used to analyze the source code.
----If specified, ty will understand conditions based on comparisons with sys.platform,
----such as are commonly found in typeshed to reflect the differing contents of the standard library across platforms.
----If all is specified, ty will assume that the source code can run on any platform.
+---If specified, ty will understand conditions based on comparisons with `sys.platform`, such
+---as are commonly found in typeshed to reflect the differing contents of the standard library across platforms.
+---If `all` is specified, ty will assume that the source code can run on any platform.
 ---
----If no platform is specified, ty will use the current platform:
----  win32 for Windows
----  darwin for macOS
----  android for Android
----  ios for iOS
----  linux for everything else
+---  If no platform is specified, ty will use the current platform:
+---  - `win32` for Windows
+---  - `darwin` for macOS
+---  - `android` for Android
+---  - `ios` for iOS
+---  - `linux` for everything else
 ---
 ---Default value: `<current-platform>`
 ---@field ["python-platform"]? _.ty.settings.defs.PythonPlatform
@@ -2924,8 +2914,8 @@
 ---to determine a value:
 ---  1. Check for the `project.requires-python` setting in a `pyproject.toml` file
 ---     and use the minimum version from the specified range
----  2. Check for an activated or configured Python environment
----     and attempt to infer the Python version of that environment
+---  2. Try to infer the version from the configured or automatically discovered Python environment.
+---     This will often be either a project-local `.venv` or a system interpreter on `PATH`.
 ---  3. Fall back to the default value (see below)
 ---
 ---A script uses its inline `environment.python-version` first, then `requires-python`.
@@ -2941,16 +2931,16 @@
 ---
 ---Accepts a list of directory paths searched in priority order (first has highest priority).
 ---
----If left unspecified, ty will try to detect common project layouts and initialize root accordingly.
----The project root (.) is always included.
----Additionally, the following directories are included if they exist and
----are not packages (i.e. they do not contain __init__.py or __init__.pyi files):
----  ./src
----  ./<project-name> (if a ./<project-name>/<project-name> directory exists)
----  ./python
+---If left unspecified, ty will try to detect common project layouts and initialize `root` accordingly.
+---The project root (`.`) is always included. Additionally, the following directories are included
+---if they exist and are not packages (i.e. they do not contain `__init__.py` or `__init__.pyi` files):
+---  * `./src`
+---  * `./<project-name>` (if a `./<project-name>/<project-name>` directory exists)
+---  * `./python`
 ---
----Scripts with inline metadata have no first-party roots by default because they are single-file programs.
----Set root = ["."] to allow importing local modules.
+---Scripts with inline metadata have no first-party roots by default because they are
+---single-file programs. Set `root = ["."]` in the script's `[tool.ty.environment]` table
+---to import sibling modules.
 ---
 ---Default value: `nil`
 ---@field root? _.ty.settings.defs.RelativePathBuf[]
@@ -2966,25 +2956,28 @@
 ---@class (exact) _.ty.settings.defs.OverrideOptions
 ---A list of file and directory patterns to exclude from this override.
 ---
----Patterns follow a syntax similar to .gitignore.
+---Patterns follow a syntax similar to `.gitignore`.
 ---Exclude patterns take precedence over include patterns within the same override.
 ---
----If not specified, defaults to [] (excludes no files).
+---If not specified, defaults to `[]` (excludes no files).
 ---
 ---Default value: `nil`
 ---@field exclude? string[]
 ---A list of file and directory patterns to include for this override.
 ---
----The include option follows a similar syntax to .gitignore but reversed:
----Including a file or directory will make it so that it (and its contents) are affected by this override.
+---The `include` option follows a similar syntax to `.gitignore` but reversed:
+---Including a file or directory will make it so that it (and its contents)
+---are affected by this override.
 ---
----If not specified, defaults to ["**"] (matches all files).
+---If not specified, defaults to `["**"]` (matches all files).
 ---
 ---Default value: `nil`
 ---@field include? string[]
 ---Rule overrides for files matching the include/exclude patterns.
 ---
----These rules will be merged with the global rules, with override rules taking precedence for matching files. You can set rules to different severity levels or disable them entirely.
+---These rules will be merged with the global rules, with override rules
+---taking precedence for matching files. You can set rules to different
+---severity levels or disable them entirely.
 ---
 ---Default value: `{}`
 ---@field rules? _.ty.settings.defs.Rules
@@ -2994,77 +2987,142 @@
 
 ---Configuration override that applies to specific files based on glob patterns.
 ---
----An override allows you to apply different rule configurations to specific files or directories.
----Multiple overrides can match the same file, with later overrides take precedence.
----Override rules take precedence over global rules for matching files.
+---An override allows you to apply different rule configurations to specific
+---files or directories. Multiple overrides can match the same file, with
+---later overrides take precedence. Override rules take precedence over global
+---rules for matching files.
 ---@alias _.ty.settings.defs.OverridesOptions _.ty.settings.defs.OverrideOptions[]
+
+
+
+---@alias _.ty.settings.defs.ProjectManager "none" | "uv"
+
+
+
+---@alias _.ty.settings.defs.ScriptProjectManager "none" | "uv"
+
+
+
+---@class (exact) _.ty.settings.defs.ProjectManagerOptions
+---The project manager to use for discovering the project's workspace and Python environment.
+---
+---This setting is in preview and may change between ty releases.
+---
+---  - With `"none"` (the default), ty discovers the project and Python environment itself.
+---  - With `"uv"`, ty uses [uv](https://docs.astral.sh/uv/) to discover the workspace root,
+---    Python environment, and dependency metadata. The environment must already be synchronized;
+---    ty does not install project dependencies. uv may update the lockfile. This requires
+---    uv 0.12.3 or newer.
+---
+---An explicit `TY_UV` takes precedence over this setting. If your editor marks the workspace
+---as untrusted, ty discovers the project without running uv.
+---
+---**Default value**: `"none"`
+---@field project? _.ty.settings.defs.ProjectManager
+---The project manager to use for scripts with PEP 723 inline metadata.
+---
+---This setting is in preview and may change between ty releases.
+---
+---  - With `"none"` (the default), ty looks for imported packages in your Python environment.
+---    Install any third-party packages the script needs in that environment.
+---  - With `"uv"`, each script gets its own Python environment. ty uses
+---    [uv](https://docs.astral.sh/uv/) to install the script's declared dependencies there
+---    and resolves imports from that environment. This requires uv 0.12.3 or newer.
+---
+---If a script has an inline `[tool.ty]` table, its `project-manager.script` setting
+---takes precedence. Otherwise, the script inherits the project's value.
+---When checking untrusted code with `ty check`, pass `--config 'project-manager.script="none"'`
+---to disable script synchronization. To disable both script synchronization and uv workspace
+---discovery, set the `TY_UV` environment variable to `off`. `TY_UV` takes precedence over
+---`--config`. If your editor marks the workspace as untrusted, ty disables both automatically.
+---
+---`uv check` sets `TY_UV=1`, so it always enables script synchronization.
+---
+---**Default value**: `"none"`
+---@field script? _.ty.settings.defs.ScriptProjectManager
 
 
 
 ---@class (exact) _.ty.settings.defs.SrcOptions
 ---A list of file and directory patterns to exclude from type checking.
 ---
----Patterns follow a syntax similar to .gitignore:
----  ./src/ matches only a directory
----  ./src matches both files and directories
----  src matches files or directories named src
----  * matches any (possibly empty) sequence of characters (except /).
----  ** matches zero or more path components. This sequence must form a single path component, so both **a and b** are invalid and will result in an error. A sequence of more than two consecutive * characters is also invalid.
----  ? matches any single character except /
----  [abc] matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode, so e.g. [0-9] specifies any character between 0 and 9 inclusive. An unclosed bracket is invalid.
----  !pattern negates a pattern (undoes the exclusion of files that would otherwise be excluded)
+---Patterns follow a syntax similar to `.gitignore`:
+---  - `./src/` matches only a directory
+---  - `./src` matches both files and directories
+---  - `src` matches files or directories named `src`
+---  - `*` matches any (possibly empty) sequence of characters (except `/`).
+---  - `**` matches zero or more path components when it forms a whole component. For example,
+---    `src/**/test.py` matches both `src/test.py` and `src/unit/test.py`. In `b**`, the stars
+---    match only within one component. The `**` must end the component, so `**a` is invalid.
+---    More than two consecutive stars are also invalid.
+---  - `?` matches one UTF-8 byte except `/`. For example, `?.py` matches `a.py`, and
+---    `??.py` matches `é.py` because `é` takes two bytes.
+---  - A bracket expression matches one byte from a set or range. For example, `[abc]` matches
+---    `a`, `b`, or `c`, and `[0-9]` matches an ASCII digit. An unclosed bracket is invalid.
+---  - `!pattern` negates a pattern (undoes the exclusion of files that would otherwise be excluded)
 ---
----All paths are anchored relative to the project root (src only matches <project_root>/src and not <project_root>/test/src).
----To exclude any directory or file named src, use **/src instead.
+---All paths are anchored relative to the project root (`src` only
+---matches `<project_root>/src` and not `<project_root>/test/src`).
+---To exclude any directory or file named `src`, use `**/src` instead.
 ---
 ---By default, ty excludes commonly ignored directories:
----  **/.bzr/
----  **/.direnv/
----  **/.eggs/
----  **/.git/
----  **/.git-rewrite/
----  **/.hg/
----  **/.mypy_cache/
----  **/.nox/
----  **/.pants.d/
----  **/.pytype/
----  **/.ruff_cache/
----  **/.svn/
----  **/.tox/
----  **/.venv/
----  **/__pypackages__/
----  **/_build/
----  **/buck-out/
----  **/dist/
----  **/node_modules/
----  **/venv/
+---  - `**/.bzr/`
+---  - `**/.direnv/`
+---  - `**/.eggs/`
+---  - `**/.git/`
+---  - `**/.git-rewrite/`
+---  - `**/.hg/`
+---  - `**/.mypy_cache/`
+---  - `**/.nox/`
+---  - `**/.pants.d/`
+---  - `**/.pytype/`
+---  - `**/.ruff_cache/`
+---  - `**/.svn/`
+---  - `**/.tox/`
+---  - `**/.venv/`
+---  - `**/__pypackages__/`
+---  - `**/_build/`
+---  - `**/buck-out/`
+---  - `**/dist/`
+---  - `**/node_modules/`
+---  - `**/venv/`
 ---
----You can override any default exclude by using a negated pattern. For example, to re-include dist use exclude = ["!dist"]
+---You can override any default exclude by using a negated pattern. For example,
+---to re-include `dist` use `exclude = ["!dist"]`
 ---
 ---Default value: `nil`
 ---@field exclude? string[]
----Whether to exclude files containing PEP 723 inline script metadata
----unless they are explicitly passed on the command line.
+---Whether to exclude files containing PEP 723 inline script metadata unless they are
+---explicitly passed on the command line.
 ---
 ---Default value: `false`
 ---@field ["exclude-scripts"]? boolean
----A list of files and directories to check. The include option follows a similar syntax to .gitignore but reversed:
----Including a file or directory will make it so that it (and its contents) are type checked.
----  ./src/ matches only a directory
----  ./src matches both files and directories
----  src matches a file or directory named src
----  * matches any (possibly empty) sequence of characters (except /).
----  ** matches zero or more path components. This sequence must form a single path component, so both **a and b** are invalid and will result in an error. A sequence of more than two consecutive * characters is also invalid.
----  ? matches any single character except /
----  [abc] matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode, so e.g. [0-9] specifies any character between 0 and 9 inclusive. An unclosed bracket is invalid.
+---A list of files and directories to check. The `include` option
+---follows a similar syntax to `.gitignore` but reversed:
+---Including a file or directory will make it so that it (and its contents)
+---are type checked.
 ---
----All paths are anchored relative to the project root (src only matches <project_root>/src and not <project_root>/test/src).
+---  - `./src/` matches only a directory
+---  - `./src` matches both files and directories
+---  - `src` matches a file or directory named `src`
+---  - `*` matches any (possibly empty) sequence of characters (except `/`).
+---  - `**` matches zero or more path components when it forms a whole component. For example,
+---    `src/**/test.py` matches both `src/test.py` and `src/unit/test.py`. In `b**`, the stars
+---    match only within one component. The `**` must end the component, so `**a` is invalid.
+---    More than two consecutive stars are also invalid.
+---  - `?` matches one UTF-8 byte except `/`. For example, `?.py` matches `a.py`, and
+---    `??.py` matches `é.py` because `é` takes two bytes.
+---  - A bracket expression matches one byte from a set or range. For example, `[abc]` matches
+---    `a`, `b`, or `c`, and `[0-9]` matches an ASCII digit. An unclosed bracket is invalid.
 ---
----exclude takes precedence over include.
+---All paths are anchored relative to the project root (`src` only
+---matches `<project_root>/src` and not `<project_root>/test/src`).
+---`exclude` takes precedence over `include`.
 ---
 ---Default value: `nil`
 ---@field include? string[]
----Whether to automatically exclude files that are ignored by .ignore, .gitignore, .git/info/exclude, and global gitignore files.
+---Whether to automatically exclude files that are ignored by `.ignore`,
+---`.gitignore`, `.git/info/exclude`, and global `gitignore` files.
 ---Enabled by default.
 ---
 ---Default value: `true`
@@ -3072,8 +3130,41 @@
 
 
 
+---@alias _.ty.settings.defs.OutputFormat
+---The default full mode will print `pretty` diagnostics.
+---
+---That is, color will be used when printing to a `tty`.
+---Moreover, diagnostic messages may include additional
+---context and annotations on the input to help understand the message.
+---| "full"
+---Print diagnostics in a concise mode.
+---
+---This will guarantee that each diagnostic is printed on
+---a single line. Only the most important or primary aspects
+---of the diagnostic are included. Contextual information is
+---dropped.
+---
+---This may use color when printing to a `tty`.
+---| "concise"
+---Print diagnostics in the JSON format expected by GitLab [Code Quality] reports.
+---
+---[Code Quality]: https://docs.gitlab.com/ci/testing/code_quality/#code-quality-report-format
+---| "gitlab"
+---Print diagnostics in the format used by [GitHub Actions] workflow error annotations.
+---
+---[GitHub Actions]: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#setting-an-error-message
+---| "github"
+---Print diagnostics as a JUnit-style XML report.
+---| "junit"
+---Print diagnostics as a [SARIF] report.
+---
+---[SARIF]: https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html
+---| "sarif"
+
+
+
 ---@class (exact) _.ty.settings.defs.TerminalOptions
----Use exit code 1, even if all diagnostics only had warning severity.
+---Use exit code 1, even if all diagnostics only had `warning` severity.
 ---
 ---Default value: `true`
 ---@field ["error-on-warning"]? boolean
@@ -3085,20 +3176,19 @@
 
 
 ---@class (exact) _.ty.settings.ty.configuration
----@field analysis? _.ty.settings.defs.AnalysisOptions
 ---Path to the JSON file that records existing lint diagnostics for this project.
----Relative paths are resolved against the project root.
----Use `ty check --update-baseline` to create or update the file.
+---Relative paths are resolved against the project root. Use `ty check --update-baseline`
+---to create or update the file.
 ---
----Diagnostic baselines are in preview.
----The file format may change between ty releases.
+---Diagnostic baselines are in preview. The file format may change between ty releases.
 ---
 ---Default value: `nil`
 ---@field baseline? _.ty.settings.defs.RelativePathBuf
+---@field rules? _.ty.settings.defs.Rules
+---@field analysis? _.ty.settings.defs.AnalysisOptions
 ---@field environment? _.ty.settings.defs.EnvironmentOptions
 ---@field overrides? _.ty.settings.defs.OverridesOptions
 ---@field ["project-manager"]? _.ty.settings.defs.ProjectManagerOptions
----@field rules? _.ty.settings.defs.Rules
 ---@field src? _.ty.settings.defs.SrcOptions
 ---@field terminal? _.ty.settings.defs.TerminalOptions
 
@@ -3119,12 +3209,13 @@
 
 ---These settings control how code completions offered by ty work.
 ---@class (exact) _.ty.settings.ty.completions
----Whether to include auto-import suggestions in code completions.
----That is, code completions will include symbols not currently in scope but available in your environment.
+---Whether to include auto-import suggestions in code completions. That is, code completions will
+---include symbols not currently in scope but available in your environment.
 ---
 ---Default value: `true`
 ---@field autoImport? boolean
----Whether accepting a function, method, or class completion also inserts parentheses and places the cursor inside them.
+---Whether accepting a function, method, or class completion also inserts parentheses and places the
+---cursor inside them.
 ---
 ---Default value: `false`
 ---@field completeFunctionParentheses? boolean
@@ -3132,45 +3223,43 @@
 
 
 ---@class (exact) _.ty.settings.ty
----In-editor configuration of ty's settings.
----The inline settings always take precedence over the settings from configuration files,
----including the configuration specified with `configurationFile`.
+---In-editor configuration of ty's settings. The inline settings always take precedence over the settings from configuration files,
+---including the configuration specified with [`configurationFile`](#configurationfile).
+---
+---Consult [the configuration reference](../configuration.md) for a list of all supported configuration options.
 ---
 ---Default value: `nil`
 ---@field configuration? _.ty.settings.ty.configuration
----The path to a ty.toml configuration file.
----ty will use the specified configuration over any automatically discovered configuration.
----ty will expand a tilde ~ at the start of a string to the user's home directory,
----as well as variables like $A or ${A}.
+---The path to a `ty.toml` configuration file. ty will use the specified configuration over any automatically discovered configuration.
+---ty will expand a tilde `~` at the start of a string to the user's home directory, as well as variables like `$A` or `${A}`.
 ---
----While ty configuration can be included in a pyproject.toml file, it is not allowed in this context.
+---While ty configuration can be included in a `pyproject.toml` file, it is not allowed in this context.
 ---
 ---Default value: `nil`
 ---@field configurationFile? string
----Whether to disable the language services for the ty language server
----like code completion, hover, go to definition, etc.
+---Whether to disable language services in the ty language server, such as code completion, hover,
+---and go to definition.
 ---
----This is useful if you want to use ty exclusively for type checking
----and want to use another language server for features
----like code completion, hover, go to definition, etc.
+---This is useful if you want to use ty exclusively for type checking and want to use
+---another language server for those features.
 ---
 ---Default value: `false`
 ---@field disableLanguageServices? boolean
 ---Determines the scope of the diagnostics reported by the language server.
 ---
----Setting this to off is useful if you want to use ty exclusively for the language server features
+---Setting this to `off` is useful if you want to use ty exclusively for the language server features
 ---like code completion, hover, go to definition, etc.
 ---
----  off: Diagnostics are disabled.
----  openFilesOnly: Diagnostics are reported only for files that are currently open in the editor.
----  workspace: Diagnostics are reported for all files in the workspace.
+---  - `off`: Diagnostics are disabled.
+---  - `openFilesOnly`: Diagnostics are reported only for files that are currently open in the editor.
+---  - `workspace`: Diagnostics are reported for all files in the workspace.
 ---
 ---Default value: `"openFilesOnly"`
 ---@field diagnosticMode? "off" | "workspace" | "openFilesOnly"
 ---Whether to show syntax error diagnostics.
 ---
----This is useful when using ty with other language servers,
----allowing the user to refer to syntax errors from only one source.
+---When using ty alongside other language servers, you can use this setting to see syntax errors from
+---only one source.
 ---
 ---Default value: `true`
 ---@field showSyntaxErrors? boolean
@@ -3186,14 +3275,16 @@
 
 
 ---@class (exact) _.ty.init_options.experimental
----Control how ty uses uv:
----  off: Do not use uv.
----  scripts: Use uv to create and update environments for standalone scripts with PEP 723 inline metadata.
----  on: Use uv for project discovery and standalone script environments.
+---Control how ty uses [uv](https://docs.astral.sh/uv/):
 ---
----This feature is experimental and may change.
----Enabling it requires uv 0.12.3 or later.
----All uv integrations are disabled when `untrustedWorkspace` is `true`.
+---  - `off`: Do not use uv.
+---  - `scripts`: Use uv to create and update environments for [standalone scripts](../scripts.md#in-your-editor) with
+---      [inline metadata (PEP 723)](https://peps.python.org/pep-0723/).
+---  - `on`: Use uv for project discovery and standalone script environments.
+---
+---This feature is experimental and may change. Enabling it requires
+---[uv 0.12.3 or later](https://docs.astral.sh/uv/getting-started/installation/). All uv integrations are disabled when
+---[`untrustedWorkspace`](#untrustedworkspace) is `true`.
 ---
 ---Default value: `nil`
 ---@field useUv? "off" | "scripts" | "on"
@@ -3202,10 +3293,17 @@
 
 ---Editor settings
 ---Initialization options
+---
+---The following settings are read when ty is initialized in an editor. Changing them requires
+---restarting the language server.
+---
+---For VS Code users, most of these settings are defined in the `ty.*` namespace as usual, but for other
+---editors, they would need to be provided in a separate field of the configuration that corresponds to
+---the initialization options. Refer to the examples below for how to set these options in different
+---editors.
 ---@class (exact) ty.init_options
 ---@field experimental? _.ty.init_options.experimental
----Path to the file to which the language server writes its log messages.
----By default, ty writes log messages to stderr.
+---Path to the file to which the language server writes its log messages. By default, ty writes log messages to stderr.
 ---
 ---Default value: `nil`
 ---@field logFile? string
@@ -3213,8 +3311,8 @@
 ---
 ---Default value: `"info"`
 ---@field logLevel? "trace" | "debug" | "info" | "warn" | "error"
----Whether the language server should treat the workspace as untrusted.
----When true, ty does not run external commands. This disables all uv integrations.
+---Whether the language server should treat the workspace as untrusted. When `true`, ty does not run
+---external commands. This disables all uv integrations.
 ---
 ---Default value: `false`
 ---@field untrustedWorkspace? boolean
