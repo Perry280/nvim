@@ -1,4 +1,4 @@
--- ty 1.0.0
+-- ty 1.1.0
 
 
 
@@ -418,7 +418,7 @@
 ---A `Final` symbol must be initialized with a value at the time of declaration or in a subsequent
 ---assignment. At module or function scope, the assignment must occur in the same scope. In a class
 ---body, the assignment may occur in `__init__`. Protocol members are declarations of an interface and
----do not require a value.
+---do not require a value. `Final` declarations in stub files can also omit the value.
 ---@field ["final-without-value"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `error`**
@@ -593,7 +593,7 @@
 ---
 ---For example, if a Python class defines non-empty `__slots__`, this will impact the memory layout of
 ---instances of that class. Multiple inheritance from more than one different class defining non-empty
----`__slots__` is not allowed:
+---`__slots__` can cause a layout conflict:
 ---
 ---```python
 ---class A:
@@ -1022,7 +1022,7 @@
 ---parameter is positional-only, but do so incorrectly.
 ---
 ---The "legacy convention" for specifying positional-only parameters was specified in
----[PEP 484][pep-484]. It states that parameters with names starting with `__` should be considered
+---[PEP 484][pep-484]. Parameters whose names start but do not end with `__` should be considered
 ---positional-only by type checkers. [PEP 570][pep-570], introduced in Python 3.8, added dedicated
 ---syntax for specifying positional-only parameters, rendering the legacy convention obsolete. However,
 ---some codebases may still use the legacy convention for compatibility with older Python versions.
@@ -1285,7 +1285,7 @@
 ---Type narrowing functions must accept at least one positional argument (non-static methods must
 ---accept another in addition to `self`/`cls`).
 ---
----Extra parameters/arguments are allowed but do not affect narrowing.
+---Extra parameters are allowed. They can affect the narrowed type but are not narrowing targets.
 ---@field ["invalid-type-guard-definition"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `error`**
@@ -1455,6 +1455,10 @@
 ---variables, and sometimes the preferred `__repr__` for an enum may include non-identifier characters.
 ---
 ---Enable this rule to enforce consistent enum naming.
+---**Fix safety**
+---
+---This rule's autofix is always marked as unsafe because the runtime name may intentionally differ
+---from the variable name.
 ---@field ["mismatched-enum-name"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `ignore`**
@@ -1476,6 +1480,11 @@
 ---variables.
 ---
 ---Enable this rule to enforce consistent namedtuple naming.
+---
+---**Fix safety**
+---
+---This rule's autofix is always marked as unsafe because the runtime name may intentionally differ
+---from the variable name.
 ---@field ["mismatched-namedtuple-name"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `warn`**
@@ -1487,8 +1496,18 @@
 ---
 ---**Why is this bad?**
 ---
----The name argument sets the newtype's `__name__`. A typo can make the type appear under an unexpected
----name in diagnostics.
+---The `name` argument sets the newtype's `__name__`. A typo can make the type appear under an
+---unexpected name in diagnostics.
+---
+---**Fix safety**
+---
+---This rule's autofix is usually marked as safe. ty marks it as unsafe if either of the following
+---conditions holds:
+---  - The definition is outside module scope in a non-stub file. Changing the name can break pickling in
+---    these scenarios.
+---  - The `name` argument is more complex than a single string literal or a simple variable name like
+---    `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
+---    side effects.
 ---@field ["mismatched-newtype-name"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `warn`**
@@ -1500,17 +1519,27 @@
 ---
 ---**Why is this bad?**
 ---
----The name argument identifies the parameter specification in a callable's signature. A mismatch can
+---The `name` argument identifies the parameter specification in a callable's signature. A mismatch can
 ---make it harder to connect that signature to the definition.
+---
+---**Fix safety**
+---
+---This rule's autofix is usually marked as safe. ty marks it as unsafe if either of the following
+---conditions holds:
+---  - The definition is outside module scope in a non-stub file. Changing the name can break pickling in
+---    these scenarios.
+---  - The `name` argument is more complex than a single string literal or a simple variable name like
+---    `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
+---    side effects.
 ---@field ["mismatched-paramspec-name"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `ignore`**
 ---
 ---**What it does**
 ---
----Checks for `builtins.sentinel` and `typing_extensions.Sentinel` definitions
----whose name argument does not match the variable they are assigned to.
----In class scope, the name can be unqualified or include the full enclosing class path.
+---Checks for `builtins.sentinel` and `typing_extensions.Sentinel` definitions whose `name` argument
+---does not match the variable they are assigned to. In class scope, the name can be unqualified or
+---include the full enclosing class path.
 ---
 ---**Why is this bad?**
 ---
@@ -1521,6 +1550,11 @@
 ---This rule is disabled by default because sentinel names are not required to match their assigned variables,
 ---and sometimes the preferred __repr__ for a sentinel may include non-identifier characters.
 ---Enable this rule to enforce consistent sentinel naming.
+---
+---**Fix safety**
+---
+---This rule's autofix is always marked as unsafe because the runtime name may intentionally differ
+---from the variable name.
 ---@field ["mismatched-sentinel-name"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `warn`**
@@ -1533,6 +1567,16 @@
 ---**Why is this bad?**
 ---
 ---A mismatched name can be a typo and can make a type alias's runtime representation confusing.
+---
+---**Fix safety**
+---
+---This rule's autofix is usually marked as safe. ty marks it as unsafe if either of the following
+---conditions holds:
+---  - The definition is outside module scope in a non-stub file. Changing the name can break pickling in
+---    these scenarios.
+---  - The `name` argument is more complex than a single string literal or a simple variable name like
+---    `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
+---    side effects.
 ---@field ["mismatched-type-alias-name"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `warn`**
@@ -1545,6 +1589,16 @@
 ---**Why is this bad?**
 ---
 ---A mismatched name can be a typo and can make a `TypedDict`'s runtime representation confusing.
+---
+---**Fix safety**
+---
+---This rule's autofix is usually marked as safe. ty marks it as unsafe if either of the following
+---conditions holds:
+---  - The definition is outside module scope in a non-stub file. Changing the name can break pickling in
+---    these scenarios.
+---  - The `typename` argument is more complex than a single string literal or a simple variable name
+---    like `x`. Replacing a more complex expression can remove comments between adjacent literals or
+---    skip side effects.
 ---@field ["mismatched-typeddict-name"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `warn`**
@@ -1557,6 +1611,16 @@
 ---**Why is this bad?**
 ---
 ---A mismatched name can be a typo and can make a `TypeVar`'s runtime representation confusing.
+---
+---**Fix safety**
+---
+---This rule's autofix is usually marked as safe. ty marks it as unsafe if either of the following
+---conditions holds:
+---  - The definition is outside module scope in a non-stub file. Changing the name can break pickling in
+---    these scenarios.
+---  - The `name` argument is more complex than a single string literal or a simple variable name like
+---    `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
+---    side effects.
 ---@field ["mismatched-typevar-name"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `warn`**
@@ -1569,6 +1633,16 @@
 ---**Why is this bad?**
 ---
 ---A mismatched name can be a typo and can make a `TypeVarTuple`'s runtime representation confusing.
+---
+---**Fix safety**
+---
+---This rule's autofix is usually marked as safe. ty marks it as unsafe if either of the following
+---conditions holds:
+---  - The definition is outside module scope in a non-stub file. Changing the name can break pickling in
+---    these scenarios.
+---  - The `name` argument is more complex than a single string literal or a simple variable name like
+---    `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
+---    side effects.
 ---@field ["mismatched-typevartuple-name"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `error`**
@@ -3226,7 +3300,7 @@
 ---In-editor configuration of ty's settings. The inline settings always take precedence over the settings from configuration files,
 ---including the configuration specified with [`configurationFile`](#configurationfile).
 ---
----Consult [the configuration reference](../configuration.md) for a list of all supported configuration options.
+---Consult [the configuration reference](./configuration.md) for a list of all supported configuration options.
 ---
 ---Default value: `nil`
 ---@field configuration? _.ty.settings.ty.configuration
