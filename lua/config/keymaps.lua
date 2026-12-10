@@ -71,25 +71,6 @@ if _G.user_is_root then
     set('n', '<leader>tf', function() open_term('floating') end, { desc = 'Open terminal in a new floating window', })
 
     -- netrw
-    set('n', '<C-n>', '<Cmd>Ex<CR>2j', { desc = 'Open netrw in current directory' })
+    set('n', '<C-n>', '<Cmd>Ex<CR>', { desc = 'Open netrw in current directory' })
     set('n', '<leader>N', '<Cmd>e .<CR>', { desc = 'Open netrw in root directory' })
-
-    vim.api.nvim_create_autocmd('FileType', {
-        pattern = 'netrw',
-        callback = function(args)
-            local bufnr = args.buf
-            ---@param lhs string
-            ---@param rhs string | function
-            ---@param opts vim.keymap.set.Opts
-            local function bind(lhs, rhs, opts)
-                ---@type vim.keymap.set.Opts
-                local kopts = { buf = bufnr, remap = true, }
-                set('n', lhs, rhs, opts and vim.tbl_deep_extend('force', opts, kopts) or kopts)
-            end
-
-            bind('n', '%', { desc = 'Create new file' })
-            bind('h', '-', { desc = 'Go up a directory' })
-            bind('l', '<CR>2j', { desc = 'Go down a directory or open a file in a buffer' })
-        end
-    })
 end

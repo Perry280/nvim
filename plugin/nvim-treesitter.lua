@@ -2,6 +2,7 @@ vim.opt.foldenable = false
 vim.g.no_plugin_maps = true
 
 local set = require('utils').keys.set
+local treesitter = require('nvim-treesitter')
 local repeat_move = require('nvim-treesitter-textobjects.repeatable_move')
 local select_textobject = require('nvim-treesitter-textobjects.select').select_textobject
 local move = require('nvim-treesitter-textobjects.move')
@@ -22,7 +23,8 @@ local parsers = {
     'vimdoc',
 }
 
-require('nvim-treesitter').install(parsers)
+
+treesitter.install(parsers)
 require('nvim-treesitter-textobjects').setup({
     select = {
         lookahead = true,
@@ -56,9 +58,9 @@ vim.api.nvim_create_autocmd('FileType', {
     callback = function(args)
         if not require('utils').treesitter.lang_for(parsers, args.match) then return end
         if not pcall(vim.treesitter.start) then return end
-        vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+        vim.wo[0][0].foldexpr = vim.treesitter.foldexpr
         vim.wo[0][0].foldmethod = 'expr'
-        vim.bo.indentexpr = 'v:lua.require("nvim-treesitter").indentexpr()'
+        vim.bo.indentexpr = treesitter.indentexpr
 
         ---@type vim.keymap.set.Opts
         local opts = { buf = args.buf, }

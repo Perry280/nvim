@@ -1,5 +1,5 @@
 local g                    = vim.g
-local opt                  = vim.opt
+local o                    = vim.o
 
 g.c_syntax_for_h           = true
 g.c_functions              = true
@@ -14,82 +14,70 @@ g.loaded_python3_provider  = 0
 g.loaded_ruby_provider     = 0
 
 g.editorconfig             = false
-g.loaded_netrw             = not _G.user_is_root and 1 or nil
-g.loaded_netrwPlugin       = not _G.user_is_root and 1 or nil
+g.loaded_nvim_dir_plugin   = not _G.user_is_root and 1 or nil
+g.loaded_netrw             = 1
 g.loaded_shada_plugin      = 1
 g.loaded_gzip              = 1
-g.loaded_spec              = 1
 g.loaded_tar               = 1
 g.loaded_tarPlugin         = 1
 g.loaded_tutor_mode_plugin = 1
 g.loaded_zipPlugin         = 1
-g.loaded_zip               = 1
+g.loaded_nvim_zip_plugin   = 1
 g.loaded_spellfile_plugin  = 1
 
--- opt.shada                  = ''
--- opt.shadafile              = 'NONE'
+-- o.shada                  = ''
+-- o.shadafile              = 'NONE'
 
-opt.autocomplete           = _G.user_is_root
-opt.complete               = '.,w,b,o'
-opt.completeopt            = 'menu,popup,menuone,noselect,fuzzy,preview'
-opt.pumheight              = 10
+o.autocomplete             = _G.user_is_root
+o.complete                 = '.,w,b,o'
+o.completeopt              = 'menu,popup,menuone,noselect,fuzzy,preview'
+o.pumheight                = 10
 
-opt.wildoptions            = 'pum,fuzzy'
-opt.wildmode               = 'full:noselect'
+o.wildoptions              = 'pum,fuzzy'
+o.wildmode                 = 'full:noselect'
 
-opt.foldenable             = false
--- opt.foldmethod             = 'expr'
--- opt.foldexpr               = 'v:lua.vim.treesitter.foldexpr()'
+o.foldenable               = false
+-- o.foldmethod             = 'expr'
+-- o.foldexpr               = vim.treesitter.foldexpr
 
-opt.cursorline             = true
-opt.number                 = true
-opt.relativenumber         = true
-opt.signcolumn             = 'yes:1'
+o.cursorline               = true
+o.number                   = true
+o.relativenumber           = true
+o.signcolumn               = 'yes:1'
 
-opt.termguicolors          = _G.is_terminal_emulator
+o.termguicolors            = _G.is_terminal_emulator
 
----@alias WinborderOptions
----| "bold"    Bold line box.
----| "double"  Double-line box.
----| "none"    No border.
----| "rounded" Like "single", but with rounded corners ("╭" etc.).
----| "shadow"  Drop shadow effect, by blending with the background.
----| "single"  Single-line box.
----| "solid"   Adds padding by a single whitespace cell.
----| string    Comma-separated list of exactly 8 characters in clockwise order starting from topleft.
+o.winborder                = 'none'
+o.fillchars                = 'eob: '
 
----@type WinborderOptions
-opt.winborder              = 'none'
-opt.fillchars              = 'eob: '
+o.scrolloff                = 20
+o.sidescrolloff            = 10
+o.splitbelow               = true
+o.splitright               = true
 
-opt.scrolloff              = 20
-opt.sidescrolloff          = 10
-opt.splitbelow             = true
-opt.splitright             = true
+o.clipboard                = 'unnamedplus'
+o.swapfile                 = false
+o.undofile                 = true
+o.history                  = 1000
 
-opt.clipboard              = 'unnamedplus'
-opt.swapfile               = false
-opt.undofile               = true
-opt.history                = 1000
+o.expandtab                = true
+o.tabstop                  = 4
+o.softtabstop              = 4
+o.shiftwidth               = 4
 
-opt.expandtab              = true
-opt.tabstop                = 4
-opt.softtabstop            = 4
-opt.shiftwidth             = 4
-
-opt.breakindent            = true
-opt.smartindent            = true
-opt.cindent                = true
+o.breakindent              = true
+o.smartindent              = true
+o.cindent                  = true
 -- opt.cinoptions             =
 -- '>s,e0,n0,f0,{0,}0,^0,L-1,:s,=s,l0,b0,gs,hs,N0,E0,ps,ts,is,+s,c3,C0,/0,(2s,us,U0,w0,W0,k0,m0,j0,J0,)20,*70,#0,P0'
-opt.formatoptions          = 'tcqnj'
-opt.wrap                   = false
-opt.syntax                 = 'ON'
+o.formatoptions            = 'tcqnj'
+o.wrap                     = false
+o.syntax                   = 'ON'
 
-opt.mouse                  = 'a'
-opt.ignorecase             = true
-opt.smartcase              = true
-opt.inccommand             = 'split'
+o.mouse                    = 'a'
+o.ignorecase               = true
+o.smartcase                = true
+o.inccommand               = 'split'
 -- opt.confirm                = true
 -- opt.timeoutlen             = 400
-opt.splitkeep              = 'screen'
+o.splitkeep                = 'screen'

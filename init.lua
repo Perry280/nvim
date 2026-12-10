@@ -5,7 +5,6 @@ _G.on_windows           = vim.uv.os_uname().sysname == "Windows_NT"
 _G.user_is_root         = not _G.on_windows and (vim.uv.os_get_passwd() or {}).uid == 0
 _G.is_terminal_emulator = vim.uv.os_uname().sysname ~= 'Linux' or (vim.env.TERM ~= nil and vim.env.TERM ~= 'linux')
 
-
 require('config')
 require('lsp')
 
@@ -19,8 +18,13 @@ vim.lsp.enable({
 })
 
 if _G.user_is_root then
-    vim.opt.loadplugins = false
-    vim.cmd.runtime('plugin/netrwPlugin.vim')
+    vim.o.loadplugins = false
+    vim.cmd.runtime('plugin/autoread.lua')
+    vim.cmd.runtime('plugin/dir.lua')
+    vim.cmd.runtime('plugin/man.lua')
+    vim.cmd.runtime('plugin/matchit.vim')
+    vim.cmd.runtime('plugin/matchparen.lua')
+    vim.cmd.runtime('plugin/osc52.lua')
 
     local parsers = {
         'c',
@@ -35,7 +39,7 @@ if _G.user_is_root then
         callback = function(args)
             if not require('utils').treesitter.lang_for(parsers, args.match) then return end
             if not pcall(vim.treesitter.start) then return end
-            vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+            vim.wo[0][0].foldexpr = vim.treesitter.foldexpr
             vim.wo[0][0].foldmethod = 'expr'
         end,
     })

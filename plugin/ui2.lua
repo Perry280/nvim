@@ -1,5 +1,6 @@
 local ui2 = require('vim._core.ui2')
--- ui2.enable()
+vim.o.messagesopt = "hit-enter,history:500,maxheight:50,pager:<CR>,progress:c,timeout:5000"
+
 ui2.enable({
     enable = true,
     msg = {
@@ -31,15 +32,11 @@ ui2.enable({
             wmsg = 'msg',
             typed_cmd = 'cmd',
         },
-        cmd = {
-            height = 0.5,
-        },
         dialog = {
             height = 0.5,
         },
         msg = {
             height = 0.3,
-            timeout = 5000,
         },
         pager = {
             height = 0.5,
@@ -61,17 +58,17 @@ vim.api.nvim_create_autocmd('FileType', {
     end,
 })
 
-local msgs = require('vim._core.ui2.messages')
-local orig_set_pos = msgs.set_pos
-msgs.set_pos = function(tgt)
-    orig_set_pos(tgt)
-    if (tgt == 'msg' or tgt == nil) and vim.api.nvim_win_is_valid(ui2.wins.msg) then
-        pcall(vim.api.nvim_win_set_config, ui2.wins.msg, {
-            relative = 'editor',
-            anchor = 'NE',
-            row = 1,
-            col = vim.o.columns - 1,
-            border = 'rounded',
-        })
-    end
-end
+-- local msgs = require('vim._core.ui2.messages')
+-- local orig_set_pos = msgs.set_pos
+-- msgs.set_pos = function(tgt)
+--     orig_set_pos(tgt)
+--     if (tgt == 'msg' or tgt == nil) and vim.api.nvim_win_is_valid(ui2.wins.msg) then
+--         pcall(vim.api.nvim_win_set_config, ui2.wins.msg, {
+--             relative = 'editor',
+--             anchor = 'NE',
+--             row = 1,
+--             col = vim.o.columns - 1,
+--             border = 'rounded',
+--         })
+--     end
+-- end
