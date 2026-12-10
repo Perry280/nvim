@@ -205,7 +205,7 @@ return {
             reload_workspace(bufnr)
         end, { desc = 'Reload current cargo workspace' })
 
-        require('utils').keys.set('n', '<leader>lr', function()
+        require('utils').keys.set('n', '<leader>grR', function()
             reload_workspace(bufnr)
         end, { desc = 'Reload current cargo workspace', buf = bufnr })
     end,

@@ -1,7 +1,8 @@
-local g                    = vim.g
-local o                    = vim.o
+local g = vim.g
+local o = vim.o
 
-g.c_syntax_for_h           = true
+
+g.filetype_h               = 'c';
 g.c_functions              = true
 g.c_function_pointers      = true
 
@@ -27,6 +28,8 @@ g.loaded_spellfile_plugin  = 1
 
 -- o.shada                  = ''
 -- o.shadafile              = 'NONE'
+
+o.shortmess                = 'aoOstTCFu'
 
 o.autocomplete             = _G.user_is_root
 o.complete                 = '.,w,b,o'

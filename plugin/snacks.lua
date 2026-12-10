@@ -65,8 +65,9 @@ require('snacks').setup(opts)
 local set = require('utils').keys.set
 
 if opts.explorer.enabled then
-    vim.g.loaded_netrw = 1
-    vim.g.loaded_netrwPlugin = 1
+    vim.g.loaded_nvim_dir_plugin = 1
+    vim.g.loaded_netrw           = 1
+
 
     local SE = Snacks.explorer
     set('n', '<leader>fe', function()
@@ -79,6 +80,7 @@ if opts.picker.enabled then
     set('n', '<leader>ff', function() SP.smart({ multi = { "files", }, }) end, { desc = 'Snacks: find files', })
     set('n', '<leader>fg', SP.grep, { desc = 'Snacks: grep', })
     set('n', '<leader>fb', SP.buffers, { desc = 'Snacks: buffers', })
+
     set('n', '<leader>fs', function()
         SP.lsp_symbols({
             layout = {
@@ -87,6 +89,7 @@ if opts.picker.enabled then
             },
         })
     end, { desc = 'Snacks: symbols', })
+
     set('n', '<leader>fr', function()
         SP.lsp_references({
             layout = {
@@ -95,6 +98,7 @@ if opts.picker.enabled then
             },
         })
     end, { desc = 'Snacks: references', })
+
     set('n', '<leader>fd', function()
         SP.diagnostics_buffer({
             layout = {
@@ -103,6 +107,7 @@ if opts.picker.enabled then
             },
         })
     end, { desc = 'Snacks: diagnostics buffer', })
+
     set('n', '<leader>fD', function()
         SP.diagnostics({
             layout = {
@@ -111,6 +116,7 @@ if opts.picker.enabled then
             },
         })
     end, { desc = 'Snacks: diagnostics', })
+
     set('n', '<leader>fG', function()
         SP.git_status({ win = { input = { keys = nil, }, }, })
     end, { desc = 'Snacks: git status', })

@@ -5,21 +5,21 @@ ui2.enable({
     enable = true,
     msg = {
         targets = {
-            [''] = 'msg',
-            empty = 'cmd',
+            [''] = 'cmd',
             bufwrite = 'cmd',
-            confirm = 'cmd',
-            emsg = 'pager',
-            echo = 'msg',
-            echomsg = 'cmd',
-            echoerr = 'pager',
             completion = 'cmd',
+            confirm = 'cmd',
+            echo = 'msg',
+            echoerr = 'pager',
+            echomsg = 'cmd',
+            empty = 'cmd',
+            emsg = 'pager',
             list_cmd = 'pager',
             lua_error = 'pager',
             lua_print = 'msg',
             progress = 'pager',
-            rpc_error = 'pager',
             quickfix = 'msg',
+            rpc_error = 'pager',
             search_cmd = 'cmd',
             search_count = 'cmd',
             shell_cmd = 'pager',
@@ -30,7 +30,6 @@ ui2.enable({
             verbose = 'pager',
             wildlist = 'cmd',
             wmsg = 'msg',
-            typed_cmd = 'cmd',
         },
         dialog = {
             height = 0.5,
@@ -58,17 +57,17 @@ vim.api.nvim_create_autocmd('FileType', {
     end,
 })
 
--- local msgs = require('vim._core.ui2.messages')
--- local orig_set_pos = msgs.set_pos
--- msgs.set_pos = function(tgt)
---     orig_set_pos(tgt)
---     if (tgt == 'msg' or tgt == nil) and vim.api.nvim_win_is_valid(ui2.wins.msg) then
---         pcall(vim.api.nvim_win_set_config, ui2.wins.msg, {
---             relative = 'editor',
---             anchor = 'NE',
---             row = 1,
---             col = vim.o.columns - 1,
---             border = 'rounded',
---         })
---     end
--- end
+local msgs = require('vim._core.ui2.messages')
+local orig_set_pos = msgs.set_pos
+msgs.set_pos = function(tgt, focus)
+    orig_set_pos(tgt, focus)
+    if (tgt == 'msg' or tgt == nil) and vim.api.nvim_win_is_valid(ui2.wins.msg) then
+        pcall(vim.api.nvim_win_set_config, ui2.wins.msg, {
+            relative = 'editor',
+            anchor = 'NE',
+            row = 1,
+            col = vim.o.columns - 1,
+            border = 'rounded',
+        } --[[@as vim.api.keyset.win_config]])
+    end
+end

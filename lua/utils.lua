@@ -8,50 +8,56 @@ local M = {
 
 -- KEYS
 
+---@type vim.keymap.set.Opts
+M.keys.default_opts = { noremap = true, silent = true, }
+
 ---@param mode string | string[]
 ---@param lhs string
 ---@param rhs string | function
 ---@param opts? vim.keymap.set.Opts
 function M.keys.set(mode, lhs, rhs, opts)
-    ---@type vim.keymap.set.Opts
-    local kopts = { noremap = true, silent = true, }
     vim.keymap.set(
         mode,
         lhs,
         rhs,
-        opts and vim.tbl_deep_extend('force', kopts, opts) or kopts
+        opts
+        and vim.tbl_deep_extend('force', M.keys.default_opts, opts)
+        or M.keys.default_opts
     )
 end
 
 -- LOG
 
+---@type integer
 M.log.max_size = 10 * 1024 * 1024
 
 ---@param max_size? integer
 function M.log.trim(max_size)
     max_size = max_size or M.log.max_size
     assert(
-        type(max_size) == "number" and max_size >= 0,
-        "utils: log.trim: max_size must be a non negative integer"
+        type(max_size) == 'number' and max_size >= 0,
+        'utils: log.trim: max_size must be a non negative integer'
     )
 
     ---@return string[]
     local function get_log_files()
-        local state_dir = vim.fn.stdpath("state")
+        local state_dir = vim.fn.stdpath('state')
         ---@type string[]
         local files = {}
+
         for name, type in vim.fs.dir(state_dir) do
-            if type == "file" and name:match("%.log$") then
-                table.insert(files, state_dir .. "/" .. name)
+            if type == 'file' and name:match('%.log$') then
+                table.insert(files, state_dir .. '/' .. name)
             end
         end
+
         return files
     end
 
     for _, path in ipairs(get_log_files()) do
         local stat = vim.uv.fs_stat(path)
         if stat and stat.size > max_size then
-            local fd = vim.uv.fs_open(path, "w", 438)
+            local fd = vim.uv.fs_open(path, 'w', tonumber('666', 8))
             if fd then vim.uv.fs_close(fd) end
         end
     end
@@ -62,12 +68,14 @@ end
 ---@param size? number
 ---@return vim.api.keyset.win_config
 local function horizontal_window_config(size)
+    ---@type vim.api.keyset.win_config
     return { split = 'below', height = M.windows.height(size), }
 end
 
 ---@param size? number
 ---@return vim.api.keyset.win_config
 local function vertical_window_config(size)
+    ---@type vim.api.keyset.win_config
     return { split = 'right', width = M.windows.width(size), }
 end
 
@@ -91,6 +99,7 @@ end
 function M.terminal.open_term(direction, size)
     ---@type vim.api.keyset.win_config
     local win_config = nil
+
     if direction == 'horizontal' then
         win_config = horizontal_window_config(size)
     elseif direction == 'vertical' then
@@ -157,7 +166,7 @@ local function compute_size(size, direction)
     if size < 1 then
         return math.floor(available_space * size)
     else
-        assert(size <= available_space, 'Required window size is too large.')
+        assert(size <= available_space, 'Requested window size is too large.')
         return math.floor(size)
     end
 end

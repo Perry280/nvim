@@ -182,7 +182,7 @@ local method_config = {
 
             vim.api.nvim_create_user_command('LspMoniker', show_monikers, {})
 
-            set('n', '<leader>lm', show_monikers, { buf = bufnr, desc = 'LSP: Show monikers', })
+            set('n', '<leader>grm', show_monikers, { buf = bufnr, desc = 'LSP: Show monikers', })
         end
     },
     {
@@ -219,21 +219,23 @@ diagnostic.config({
     update_in_insert = false,
 })
 
+local diagnostic_enabled = true
 local virtual_lines_enabled = true
 
 set('n', '<leader>dt', function()
-    if not diagnostic.is_enabled() then return end
-    virtual_lines_enabled = not virtual_lines_enabled
-    diagnostic.config({
-        virtual_lines = (virtual_lines_enabled and { current_line = true }),
-        -- virtual_text = (not virtual_lines_enabled and { current_line = true }),
-    })
+    if diagnostic_enabled then
+        virtual_lines_enabled = not virtual_lines_enabled
+        diagnostic.config({
+            virtual_lines = virtual_lines_enabled and { current_line = true },
+            -- virtual_text = not virtual_lines_enabled and { current_line = true },
+        })
+    end
 end, { desc = 'Toggle diagnostics virtual texts', })
 
-set('n', '<leader>dT',
-    function() diagnostic.enable(not diagnostic.is_enabled()) end,
-    { desc = 'Toggle diagnostics', }
-)
+set('n', '<leader>dT', function()
+    diagnostic_enabled = not diagnostic_enabled
+    diagnostic.enable(diagnostic_enabled)
+end, { desc = 'Toggle diagnostics', })
 
 vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(args)

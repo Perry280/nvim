@@ -82,7 +82,7 @@ return {
                     }
                     -- library = vim.api.nvim_get_runtime_file('', true),
                 },
-            }
+            } --[[@as _.lua_ls.settings.Lua]]
         )
     end,
 }

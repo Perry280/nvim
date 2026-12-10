@@ -48,7 +48,7 @@
 ---| 'trailspace'
 ---| 'visits'
 
----@type table<MiniPlugins, table>
+---@type table<MiniPlugins, boolean | table>
 local active_plugins = {
     -- ai = { silent = true, },
     comment = { options = { ignore_blank_line = true, }, },
@@ -59,7 +59,7 @@ local active_plugins = {
             signs = { add = '│', change = '│', delete = '│' },
         },
     },
-    icons = {},
+    icons = true,
     pairs = {
         mappings = {
             ['('] = { action = 'open', pair = '()', neigh_pattern = '^[^\\][^%w%)]$' },
@@ -76,16 +76,18 @@ local active_plugins = {
         },
     },
     surround = { respect_selection_type = true, },
-    visits = {},
+    visits = true,
 }
 
 for plugin, opts in pairs(active_plugins) do
-    require('mini.' .. plugin).setup(opts)
+    if opts then
+        require('mini.' .. plugin).setup(type(opts) == 'table' and opts or nil)
+    end
 end
 
 local set = require('utils').keys.set
 
-if active_plugins.visits ~= nil then
+if active_plugins.visits then
     local label = 'main'
     set('n', '<leader>a', function() MiniVisits.add_label(label) end, { desc = 'MiniVisits: add label', })
     set('n', '<leader>r', function() MiniVisits.remove_label(label) end, { desc = 'MiniVisits: remove label', })
@@ -101,6 +103,6 @@ if active_plugins.visits ~= nil then
     end, { desc = 'MiniVisits: previous labeled buffer', })
 end
 
-if active_plugins.icons ~= nil then
+if active_plugins.icons then
     MiniIcons.mock_nvim_web_devicons()
 end
