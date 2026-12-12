@@ -18,9 +18,6 @@ vim.lsp.enable({
 })
 
 if _G.user_is_root then
-    vim.o.loadplugins = false
-    vim.cmd.runtime({ 'plugin/{autoread,dir,man,matchit,matchparen,osc52,ui2,undotree}.{lua,vim}', bang = true })
-
     local parsers = {
         'c',
         'lua',

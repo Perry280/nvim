@@ -16,10 +16,7 @@ M.keys.default_opts = { noremap = true, silent = true, }
 ---@param rhs string | function
 ---@param opts? vim.keymap.set.Opts
 function M.keys.set(mode, lhs, rhs, opts)
-    vim.keymap.set(
-        mode,
-        lhs,
-        rhs,
+    vim.keymap.set(mode, lhs, rhs,
         opts
         and vim.tbl_deep_extend('force', M.keys.default_opts, opts)
         or M.keys.default_opts
@@ -107,19 +104,19 @@ function M.terminal.open_term(direction, size)
     elseif direction == 'floating' then
         win_config = floating_window_config(size)
     else
-        error('ERROR: Invalid direction.')
+        error('utils: terminal.open_term: Invalid direction.')
     end
 
     local bufnr = vim.api.nvim_create_buf(false, false)
     if bufnr == 0 then
-        error('ERROR: could not create terminal buffer')
+        error('utils: terminal.open_term: Could not create terminal buffer')
     end
 
     win_config.win = vim.api.nvim_get_current_win()
     local winnr = vim.api.nvim_open_win(bufnr, true, win_config)
     if winnr == 0 then
         vim.api.nvim_buf_delete(bufnr, { force = true, unload = false })
-        error('ERROR: could not open terminal windows')
+        error('utils: terminal.open_term: Could not open terminal windows')
     end
     vim.api.nvim_set_current_buf(bufnr)
 
@@ -128,13 +125,14 @@ function M.terminal.open_term(direction, size)
         vim.api.nvim_win_close(winnr, true)
         vim.api.nvim_buf_delete(bufnr, { force = true, unload = false })
         if jobnr == 0 then
-            error('Error: could not open terminal: jobstart() arguments are invalid')
+            error('utils: terminal.open_term: Could not start terminal: jobstart() arguments are invalid')
         elseif jobnr == -1 then
-            error('Error: could not open terminal: jobstart() argument {cmd} cannot be executed')
+            error('utils: terminal.open_term: Could not start terminal: jobstart() argument {cmd} cannot be executed')
         end
     end
-    -- print('bufnr: ' .. bufnr .. '\nwinnr: ' .. winnr .. '\njobnr: ' .. jobnr)
     -- vim.cmd.terminal()
+
+    -- vim.notify(('Terminal started\nBuffer: %d\nWindow: %d\nJob: %d'):format(bufnr, winnr, jobnr))
     vim.cmd.startinsert()
 end
 
@@ -158,15 +156,15 @@ M.windows.fallback_window_size = 1 / 3
 ---@return integer
 local function compute_size(size, direction)
     size = size or M.windows.fallback_window_size
-    assert(size > 0, 'Window size must be greater than 0.')
-    assert(direction == 'horizontal' or direction == 'vertical', 'Invalid direction.')
+    assert(size > 0, 'utils: compute_size: Window size must be greater than 0.')
+    assert(direction == 'horizontal' or direction == 'vertical', 'utils: compute_size: Invalid direction.')
 
     local available_space = direction == 'vertical' and vim.o.columns or vim.o.lines
 
     if size < 1 then
         return math.floor(available_space * size)
     else
-        assert(size <= available_space, 'Requested window size is too large.')
+        assert(size <= available_space, 'utils: compute_size: Requested window size is too large.')
         return math.floor(size)
     end
 end

@@ -1718,7 +1718,6 @@
 ---
 ---**Why is this bad?**
 ---
----
 ---Importing a missing name from an existing module raises `ImportError` at runtime. Check the spelling
 ---of the imported name and whether the installed version of the module provides it.
 ---@field ["missing-module-member"]? _.ty.settings.defs.Level
@@ -2691,7 +2690,7 @@
 ---Calling an `async def` function returns a coroutine object. If the coroutine is never awaited, the
 ---body of the async function will never execute, which is almost always a bug. Python emits a
 ---`RuntimeWarning: coroutine was never awaited` at runtime in this case.
----@field ["unused-awaitable"]? _.ty.settings.defs.Level
+---@field ["unused-coroutine"]? _.ty.settings.defs.Level
 ---
 ---**Default level: `warn`**
 ---
@@ -2804,8 +2803,8 @@
 ---Lambda functions are not affected by this setting and their return type will always
 ---be inferred.
 ---
----Return types for generator functions and asynchronous functions are currently not
----inferred, but we plan to change this soon.
+---Return types for generator functions are currently not inferred, but we plan to
+---change this soon.
 ---
 ---Functions in stubs and `if TYPE_CHECKING` blocks are never considered for return type
 ---inference.
@@ -3086,7 +3085,7 @@
 ---  - With `"uv"`, ty uses [uv](https://docs.astral.sh/uv/) to discover the workspace root,
 ---    Python environment, and dependency metadata. The environment must already be synchronized;
 ---    ty does not install project dependencies. uv may update the lockfile. This requires
----    uv 0.12.3 or newer.
+---    uv 0.13.2 or newer.
 ---
 ---An explicit `TY_UV` takes precedence over this setting. If your editor marks the workspace
 ---as untrusted, ty discovers the project without running uv.
@@ -3101,7 +3100,7 @@
 ---    Install any third-party packages the script needs in that environment.
 ---  - With `"uv"`, each script gets its own Python environment. ty uses
 ---    [uv](https://docs.astral.sh/uv/) to install the script's declared dependencies there
----    and resolves imports from that environment. This requires uv 0.12.3 or newer.
+---    and resolves imports from that environment. This requires uv 0.13.2 or newer.
 ---
 ---If a script has an inline `[tool.ty]` table, its `project-manager.script` setting
 ---takes precedence. Otherwise, the script inherits the project's value.
@@ -3135,9 +3134,8 @@
 ---    `a`, `b`, or `c`, and `[0-9]` matches an ASCII digit. An unclosed bracket is invalid.
 ---  - `!pattern` negates a pattern (undoes the exclusion of files that would otherwise be excluded)
 ---
----All paths are anchored relative to the project root (`src` only
----matches `<project_root>/src` and not `<project_root>/test/src`).
----To exclude any directory or file named `src`, use `**/src` instead.
+---Relative patterns start at the project root. `src` matches only `<project_root>/src`,
+---while `**/src` matches at any depth. A leading `/`, as in `/src`, denotes an absolute path.
 ---
 ---By default, ty excludes commonly ignored directories:
 ---  - `**/.bzr/`
@@ -3166,8 +3164,9 @@
 ---
 ---Default value: `nil`
 ---@field exclude? string[]
----Whether to exclude files containing PEP 723 inline script metadata unless they are
----explicitly passed on the command line.
+---Whether to exclude files containing PEP 723 inline script metadata.
+---
+---ty checks scripts passed explicitly on the command line unless you use `--force-exclude`.
 ---
 ---Default value: `false`
 ---@field ["exclude-scripts"]? boolean
@@ -3357,7 +3356,7 @@
 ---  - `on`: Use uv for project discovery and standalone script environments.
 ---
 ---This feature is experimental and may change. Enabling it requires
----[uv 0.12.3 or later](https://docs.astral.sh/uv/getting-started/installation/). All uv integrations are disabled when
+---[uv 0.13.2 or later](https://docs.astral.sh/uv/getting-started/installation/). All uv integrations are disabled when
 ---[`untrustedWorkspace`](#untrustedworkspace) is `true`.
 ---
 ---Default value: `nil`

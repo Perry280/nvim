@@ -16,19 +16,24 @@ local set = require('utils').keys.set
 local method_config = {
     {
         method = 'textDocument/codeLens',
-        enabled = true,
+        enabled = false,
         config = function(client, bufnr)
+            local cl = lsp.codelens
+            local cl_enabled = false
+
             local client_id = client.id
             local filter = { bufnr = bufnr, id = client_id, }
-            local cl = lsp.codelens
+            local cl_opts = { client_id = client_id }
+
+            cl.enable(cl_enabled, filter)
 
             set('n', 'grx', function()
-                local cl_enabled = cl.is_enabled(filter)
-                cl.enable(not cl_enabled, filter)
-                if not cl_enabled then
-                    cl.run({ client_id = client_id })
+                cl_enabled = not cl_enabled
+                cl.enable(cl_enabled, filter)
+                if cl_enabled then
+                    cl.run(cl_opts)
                 end
-            end, { buf = bufnr, })
+            end, { buf = bufnr, desc = 'LSP: toggle code lens' })
         end,
     },
     {
@@ -42,26 +47,26 @@ local method_config = {
         method = 'textDocument/declaration',
         enabled = true,
         config = function(_, bufnr)
-            set('n', 'grD', buf.declaration, { buf = bufnr, })
+            set('n', 'grD', buf.declaration, { buf = bufnr, desc = 'LSP: Go to declaration', })
         end,
     },
     {
         method = 'textDocument/definition',
         enabled = true,
         config = function(_, bufnr)
-            set('n', 'grd', buf.definition, { buf = bufnr, })
+            set('n', 'grd', buf.definition, { buf = bufnr, desc = 'LSP: Go to definition', })
         end,
     },
     {
         method = 'textDocument/documentHighlight',
         enabled = false,
         config = function(_, bufnr)
-            vim.api.nvim_create_autocmd({ "CursorHold" }, {
+            vim.api.nvim_create_autocmd('CursorHold', {
                 buf = bufnr,
                 callback = buf.document_highlight,
             })
 
-            vim.api.nvim_create_autocmd({ "CursorMoved" }, {
+            vim.api.nvim_create_autocmd('CursorMoved', {
                 buf = bufnr,
                 callback = buf.clear_references,
             })
@@ -74,13 +79,12 @@ local method_config = {
             local win = vim.api.nvim_get_current_win()
             vim.wo[win][0].foldexpr = vim.lsp.foldexpr
         end,
-
     },
     {
         method = 'textDocument/formatting',
         enabled = true,
         config = function(client, bufnr)
-            local format = function()
+            local function format()
                 buf.format({
                     bufnr = bufnr,
                     id = client.id,
@@ -94,33 +98,15 @@ local method_config = {
                 })
             end
 
-            local group = vim.api.nvim_create_augroup(
-                ('LspFormat.%d.%d'):format(bufnr, client.id),
-                { clear = true }
-            )
-
-            vim.api.nvim_create_autocmd('BufWritePre', { group = group, buf = bufnr, callback = format })
-
-            vim.api.nvim_create_autocmd('LspDetach', {
-                group = group,
-                buf = bufnr,
-                callback = function(args)
-                    if args.data.client_id == client.id then
-                        vim.schedule(function()
-                            pcall(vim.api.nvim_del_augroup_by_id, group)
-                        end)
-                    end
-                end,
-            })
-
-            set('n', 'grf', format, { buf = bufnr, desc = 'LSP: format buffer' })
+            vim.api.nvim_create_autocmd('BufWritePre', { buf = bufnr, callback = format })
+            set('n', 'grf', format, { buf = bufnr, desc = 'LSP: Format buffer' })
         end,
     },
     {
         method = 'textDocument/inlayHint',
         enabled = false,
         config = function(_, bufnr)
-            lsp.inlay_hint.enable(true, { bufnr = bufnr })
+            lsp.inlay_hint.enable(true, { bufnr = bufnr, })
         end,
     },
     {
@@ -131,7 +117,9 @@ local method_config = {
                 'textDocument/inlineValue',
                 vim.lsp.util.make_text_document_params(bufnr),
                 function(err)
-                    if err then error(tostring(err)) end
+                    if err then
+                        error(tostring(err))
+                    end
                 end,
                 bufnr
             )
@@ -146,9 +134,9 @@ local method_config = {
     },
     {
         method = 'textDocument/moniker',
-        enabled = true,
+        enabled = false,
         config = function(client, bufnr)
-            local show_monikers = function()
+            local function show_monikers()
                 local win = vim.api.nvim_get_current_win()
                 client:request(
                     'textDocument/moniker',
@@ -180,8 +168,7 @@ local method_config = {
                 )
             end
 
-            vim.api.nvim_create_user_command('LspMoniker', show_monikers, {})
-
+            vim.api.nvim_buf_create_user_command(bufnr, 'LspMoniker', show_monikers, {})
             set('n', '<leader>grm', show_monikers, { buf = bufnr, desc = 'LSP: Show monikers', })
         end
     },
@@ -223,19 +210,19 @@ local diagnostic_enabled = true
 local virtual_lines_enabled = true
 
 set('n', '<leader>dt', function()
-    if diagnostic_enabled then
-        virtual_lines_enabled = not virtual_lines_enabled
-        diagnostic.config({
-            virtual_lines = virtual_lines_enabled and { current_line = true },
-            -- virtual_text = not virtual_lines_enabled and { current_line = true },
-        })
-    end
-end, { desc = 'Toggle diagnostics virtual texts', })
+    if diagnostic_enabled then return end
+
+    virtual_lines_enabled = not virtual_lines_enabled
+    diagnostic.config({
+        virtual_lines = virtual_lines_enabled and { current_line = true },
+        -- virtual_text = not virtual_lines_enabled and { current_line = true },
+    })
+end, { desc = 'Diagnostics: Toggle diagnostics virtual texts', })
 
 set('n', '<leader>dT', function()
     diagnostic_enabled = not diagnostic_enabled
     diagnostic.enable(diagnostic_enabled)
-end, { desc = 'Toggle diagnostics', })
+end, { desc = 'Diagnostics: Toggle diagnostics', })
 
 vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(args)
@@ -252,9 +239,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
         for _, m in ipairs(method_config) do
             -- vim.notify(
-            --     m.method .. " " .. client.name ..
-            --     "\nEnabled: " .. tostring(m.enabled) ..
-            --     "\nSupport: " .. tostring(client:supports_method(m.method))
+            --     ('LSP client: %s\nMethod: %s\nEnabled: %s\nSupported: %s')
+            --     :format(m.method, client.name, tostring(m.enabled), tostring(client:supports_method(m.method)))
             -- )
             if m.enabled and client:supports_method(m.method) then
                 m.config(client, bufnr)

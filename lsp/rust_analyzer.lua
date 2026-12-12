@@ -33,7 +33,7 @@ local function user_sysroot_src()
     return vim.tbl_get(vim.lsp.config['rust_analyzer'], 'settings', 'rust-analyzer', 'cargo', 'sysrootSrc')
 end
 
----@type table<string, string|false>
+---@type table<string, string | false>
 local sysroot_cache = {}
 
 ---@return string | nil
@@ -59,12 +59,12 @@ local workspace_cache = {}
 ---@param fname string
 ---@return string | nil
 local function is_library(fname)
-    local user_home = vim.fs.normalize(vim.env.HOME)
-    local cargo_home = os.getenv('CARGO_HOME') or user_home .. '/.cargo'
+    local home = os.getenv('CARGO_HOME') or vim.fs.normalize(vim.env.HOME)
+    local cargo_home = home .. '/.cargo'
     local registry = cargo_home .. '/registry/src'
     local git_registry = cargo_home .. '/git/checkouts'
 
-    local rustup_home = os.getenv 'RUSTUP_HOME' or user_home .. '/.rustup'
+    local rustup_home = home .. '/.rustup'
     local toolchains = rustup_home .. '/toolchains'
 
     local sysroot_src = user_sysroot_src() or default_sysroot_src()
@@ -82,9 +82,7 @@ return {
     cmd = { 'rust-analyzer' },
     filetypes = { 'rust' },
     root_dir = function(bufnr, on_dir)
-        if not executable_exists('cargo') then
-            return
-        end
+        if not executable_exists('cargo') then return end
 
         local fname = vim.api.nvim_buf_get_name(bufnr)
         local reused_dir = is_library(fname)
@@ -94,9 +92,6 @@ return {
         end
 
         local cargo_crate_dir = vim.fs.root(fname, { 'Cargo.toml' })
-        ---@type string?
-        local cargo_workspace_root = nil
-
         if cargo_crate_dir == nil then
             on_dir(
                 vim.fs.root(fname, { 'rust-project.json' })
@@ -110,6 +105,8 @@ return {
             return
         end
 
+        ---@type string | nil
+        local cargo_workspace_root = nil
         local cmd = {
             'cargo',
             'metadata',
@@ -177,11 +174,10 @@ return {
         },
     },
     before_init = function(init_params, config)
-        -- See https://github.com/rust-lang/rust-analyzer/blob/eb5da56d839ae0a9e9f50774fa3eb78eb0964550/docs/dev/lsp-extensions.md?plain=1#L26
         if config.settings and config.settings['rust-analyzer'] then
             init_params.initializationOptions = config.settings['rust-analyzer']
         end
-        ---@param command table{ title: string, command: string, arguments: any[] }
+        ---@param command { title: string, command: string, arguments: any[] }
         vim.lsp.commands['rust-analyzer.runSingle'] = function(command)
             local r = command.arguments[1]
             local cmd = { 'cargo', unpack(r.args.cargoArgs) }
@@ -190,7 +186,6 @@ return {
             end
 
             local proc = vim.system(cmd, { cwd = r.args.cwd, env = r.args.environment })
-
             local result = proc:wait()
 
             if result.code == 0 then
@@ -203,10 +198,10 @@ return {
     on_attach = function(_, bufnr)
         vim.api.nvim_buf_create_user_command(bufnr, 'LspCargoReload', function()
             reload_workspace(bufnr)
-        end, { desc = 'Reload current cargo workspace' })
+        end, { desc = 'rust-analyzer: Reload current cargo workspace' })
 
         require('utils').keys.set('n', '<leader>grR', function()
             reload_workspace(bufnr)
-        end, { desc = 'Reload current cargo workspace', buf = bufnr })
+        end, { buf = bufnr, desc = 'rust-analyzer: Reload current cargo workspace', })
     end,
 }

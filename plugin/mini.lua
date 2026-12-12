@@ -50,7 +50,6 @@
 
 ---@type table<MiniPlugins, boolean | table>
 local active_plugins = {
-    -- ai = { silent = true, },
     comment = { options = { ignore_blank_line = true, }, },
     cursorword = { delay = 80, },
     diff = { -- │
@@ -88,19 +87,30 @@ end
 local set = require('utils').keys.set
 
 if active_plugins.visits then
-    local label = 'main'
-    set('n', '<leader>a', function() MiniVisits.add_label(label) end, { desc = 'MiniVisits: add label', })
-    set('n', '<leader>r', function() MiniVisits.remove_label(label) end, { desc = 'MiniVisits: remove label', })
-    set('n', '<leader>p', function()
-        MiniVisits.select_path(nil, { filter = label, })
-    end, { desc = 'MiniVisits: labeled buffers', })
+    local label = 'core'
+    set('n', '<leader>va', function()
+        MiniVisits.add_label(label)
+    end, { desc = 'MiniVisits: Add label to current buffer', })
+
+    set('n', '<leader>vr', function()
+        MiniVisits.remove_label(label)
+    end, { desc = 'MiniVisits: Remove label from current buffer', })
+
+    set('n', '<leader>vc', function()
+        MiniVisits.remove_path("")
+    end, { desc = 'MiniVisits: Clear lables from all buffers', })
+
+    set('n', '<leader>vp', function()
+        MiniVisits.select_path(nil, { filter = label, }) -- snacks_picker_input
+    end, { desc = 'MiniVisits: Labeled buffers', })
 
     set('n', '<C-n>', function()
-        MiniVisits.iterate_paths('forward', nil, { filter = label, warp = true, })
-    end, { desc = 'MiniVisits: next labeled buffer', })
+        MiniVisits.iterate_paths('forward', nil, { filter = label, wrap = true, })
+    end, { desc = 'MiniVisits: Next labeled buffer', })
+
     set('n', '<C-p>', function()
-        MiniVisits.iterate_paths('backward', nil, { filter = label, warp = true, })
-    end, { desc = 'MiniVisits: previous labeled buffer', })
+        MiniVisits.iterate_paths('backward', nil, { filter = label, wrap = true, })
+    end, { desc = 'MiniVisits: Previous labeled buffer', })
 end
 
 if active_plugins.icons then

@@ -4,16 +4,15 @@ local function get_plugins(which)
     local pkg_iter = vim.iter(vim.pack.get())
 
     if which ~= 'all' then
-        if which == 'active' then
-            ---@diagnostic disable-next-line: undefined-field
-            pkg_iter = pkg_iter:filter(function(x) return x.active end)
-        else
-            ---@diagnostic disable-next-line: undefined-field
-            pkg_iter = pkg_iter:filter(function(x) return not x.active end)
-        end
+        local active_pkg_requested = which == 'active'
+        ---@param x vim.pack.PlugData
+        pkg_iter = pkg_iter:filter(function(x)
+            return x.active == active_pkg_requested
+        end)
     end
 
-    ---@diagnostic disable-next-line: undefined-field, missing-return-value
+    ---@param x vim.pack.PlugData
+    ---@diagnostic disable-next-line: missing-return-value
     return pkg_iter:map(function(x) return x.spec.name end):totable()
 end
 

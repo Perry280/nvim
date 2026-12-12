@@ -17,7 +17,8 @@ set('n', '<leader>R', vim.cmd.restart, { desc = 'Restart' })
 
 set('n', '<leader>s', vim.cmd.wall, { desc = 'Save' })
 set('n', '<leader>q', vim.cmd.xall, { desc = 'Save and quit' })
-set('n', '<leader>bd', vim.cmd.bdelete, { desc = 'Force close buffer' })
+set('n', '<leader>bd', vim.cmd.bdelete, { desc = 'Delete current buffer from the buffer list' })
+set('n', '<leader>bw', vim.cmd.bwipeout, { desc = 'Copmletely delete current buffer' })
 set('n', 'ì', vim.cmd.nohlsearch, { desc = 'Turn off highlight' })
 set('n', '<leader>^', vim.cmd.checkhealth, { desc = 'Open checkhealth' })
 
@@ -41,16 +42,10 @@ set('t', '<M-k>', '<C-\\><C-N><C-W>k', { desc = 'Jump to buffer above' })
 set('t', '<M-l>', '<C-\\><C-N><C-W>l', { desc = 'Jump to buffer to the' })
 set('t', '<M-j>', '<C-\\><C-N><C-W>j', { desc = 'Jump to buffer below' })
 
-set('n', '<C-Up>', function() vim.cmd.resize('+2') end, { desc = 'Increase height of the current window' })
-set('n', '<C-Down>', function() vim.cmd.resize('-2') end, { desc = 'Decrease height of the current window' })
-
-set('n', '<C-Right>', function()
-    vim.cmd.resize({ '+2', mods = { vertical = true, }, })
-end, { desc = 'Increase width of the current window' })
-
-set('n', '<C-Left>', function()
-    vim.cmd.resize({ '-2', mods = { vertical = true, }, })
-end, { desc = 'Decrease width of the current window' })
+set('n', '<C-Up>', '<Cmd>resize +2<CR>', { desc = 'Increase height of the current window' })
+set('n', '<C-Down>', '<Cmd>resize -2<CR>', { desc = 'Decrease height of the current window' })
+set('n', '<C-Right>', '<Cmd>vertical resize +2<CR>', { desc = 'Increase width of the current window' })
+set('n', '<C-Left>', '<Cmd>vertical resize -2<CR>', { desc = 'Decrease width of the current window' })
 
 set({ 'i', 'c' }, '<M-h>', '<Left>', { desc = 'Same as <Left>' })
 set({ 'i', 'c' }, '<M-j>', '<Down>', { desc = 'Same as <Down>' })
@@ -69,11 +64,7 @@ set('t', '<C-q>', '<C-\\><C-N>', { desc = 'Switch to normal mode' })
 
 if _G.user_is_root then
     -- Terminal
-    set('n', '<leader>tt', function()
-        vim.cmd.tabnew()
-        vim.cmd.terminal()
-        vim.cmd.startinsert()
-    end, { desc = 'Open terminal in a new tab', })
+    set('n', '<leader>tt', '<Cmd>tabnew<CR><Cmd>terminal<CR>i', { desc = 'Open terminal in a new tab', })
 
     local open_term = require('utils').terminal.open_term
     set('n', '<leader>th', function() open_term('horizontal') end, { desc = 'Open terminal in a new horizontal buffer', })

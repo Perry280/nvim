@@ -11,12 +11,15 @@ local function switch_source_header(bufnr, client)
         method_name --[[@as LspRequest]],
         vim.lsp.util.make_text_document_params(bufnr),
         function(err, result)
-            if err then error(tostring(err)) end
+            if err then
+                error(tostring(err))
+            end
 
             if not result then
                 vim.notify('Corresponding file cannot be determined')
                 return
             end
+
             vim.cmd.edit(vim.uri.to_fname(result))
         end,
         bufnr
@@ -75,7 +78,11 @@ return {
         -- offsetEncoding = { 'utf-8', 'utf-16' },
     },
     get_language_id = function(_, ftype)
-        local t = { objc = 'objective-c', objcpp = 'objective-cpp', cuda = 'cuda-cpp' }
+        local t = {
+            objc = 'objective-c',
+            objcpp = 'objective-cpp',
+            cuda = 'cuda-cpp',
+        }
         return t[ftype] or ftype
     end,
     -- ---@type clangd.settings
@@ -88,24 +95,21 @@ return {
         end
     end,
     on_attach = function(client, bufnr)
-        vim.api.nvim_buf_create_user_command(bufnr, 'LspClangdSwitchSourceHeader',
-            function() switch_source_header(bufnr, client) end,
-            { desc = 'Switch between source/header' }
-        )
+        vim.api.nvim_buf_create_user_command(bufnr, 'LspClangdSwitchSourceHeader', function()
+            switch_source_header(bufnr, client)
+        end, { desc = 'clangd: Switch between source/header' })
 
-        vim.api.nvim_buf_create_user_command(bufnr, 'LspClangdShowSymbolInfo',
-            function() symbol_info(bufnr, client) end,
-            { desc = 'Show symbol info' }
-        )
+        vim.api.nvim_buf_create_user_command(bufnr, 'LspClangdShowSymbolInfo', function()
+            symbol_info(bufnr, client)
+        end, { desc = 'clangd: Show symbol info' })
 
         local set = require('utils').keys.set
-        set('n', 'grh',
-            function() switch_source_header(bufnr, client) end,
-            { buf = bufnr, desc = 'Switch between source/header', }
-        )
-        set('n', 'grs',
-            function() symbol_info(bufnr, client) end,
-            { buf = bufnr, desc = 'Show symbol info' }
-        )
+        set('n', 'grh', function()
+            switch_source_header(bufnr, client)
+        end, { buf = bufnr, desc = 'clangd: Switch between source/header', })
+
+        set('n', 'grs', function()
+            symbol_info(bufnr, client)
+        end, { buf = bufnr, desc = 'clangd: Show symbol info' })
     end,
 }

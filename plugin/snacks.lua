@@ -71,15 +71,15 @@ if opts.explorer.enabled then
 
     local SE = Snacks.explorer
     set('n', '<leader>fe', function()
-        SE.open({ win = { list = { keys = { ['o'] = false, ['<C-t>'] = false, }, }, }, })
+        SE.open({ win = { list = { keys = { ['o'] = false, --[[['<C-t>'] = false,]] }, }, }, })
     end, { desc = 'Snacks: explorer', })
 end
 
 if opts.picker.enabled then
     local SP = Snacks.picker
-    set('n', '<leader>ff', function() SP.smart({ multi = { "files", }, }) end, { desc = 'Snacks: find files', })
-    set('n', '<leader>fg', SP.grep, { desc = 'Snacks: grep', })
-    set('n', '<leader>fb', SP.buffers, { desc = 'Snacks: buffers', })
+    set('n', '<leader>ff', function() SP.smart({ multi = { "files", }, }) end, { desc = 'Snacks: Find files', })
+    set('n', '<leader>fg', SP.grep, { desc = 'Snacks: Grep', })
+    set('n', '<leader>fb', SP.buffers, { desc = 'Snacks: Buffers', })
 
     set('n', '<leader>fs', function()
         SP.lsp_symbols({
@@ -88,7 +88,7 @@ if opts.picker.enabled then
                 layout = { width = 1 / 4, },
             },
         })
-    end, { desc = 'Snacks: symbols', })
+    end, { desc = 'Snacks: Symbols', })
 
     set('n', '<leader>fr', function()
         SP.lsp_references({
@@ -97,7 +97,7 @@ if opts.picker.enabled then
                 layout = { width = 1 / 3, },
             },
         })
-    end, { desc = 'Snacks: references', })
+    end, { desc = 'Snacks: References', })
 
     set('n', '<leader>fd', function()
         SP.diagnostics_buffer({
@@ -106,7 +106,7 @@ if opts.picker.enabled then
                 layout = { height = 1 / 3, },
             },
         })
-    end, { desc = 'Snacks: diagnostics buffer', })
+    end, { desc = 'Snacks: Diagnostics buffer', })
 
     set('n', '<leader>fD', function()
         SP.diagnostics({
@@ -115,11 +115,11 @@ if opts.picker.enabled then
                 layout = { height = 1 / 3, },
             },
         })
-    end, { desc = 'Snacks: diagnostics', })
+    end, { desc = 'Snacks: Diagnostics', })
 
     set('n', '<leader>fG', function()
         SP.git_status({ win = { input = { keys = nil, }, }, })
-    end, { desc = 'Snacks: git status', })
+    end, { desc = 'Snacks: Git status', })
 end
 
 if opts.terminal.enabled then
@@ -144,6 +144,6 @@ if opts.terminal.enabled then
         interactive = false,
     }
     local ST_open = Snacks.terminal.open
-    set('n', '<leader>th', function() ST_open(nil, horizontal_term_opts) end, { desc = 'Snacks: horizonal terminal', })
-    set('n', '<leader>tv', function() ST_open(nil, vertical_term_opts) end, { desc = 'Snacks: vertical terminal', })
+    set('n', '<leader>th', function() ST_open(nil, horizontal_term_opts) end, { desc = 'Snacks: Horizonal terminal', })
+    set('n', '<leader>tv', function() ST_open(nil, vertical_term_opts) end, { desc = 'Snacks: Vertical terminal', })
 end
