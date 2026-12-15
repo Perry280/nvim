@@ -11,7 +11,7 @@ ui2.enable({
             confirm = 'cmd',
             echo = 'cmd',
             echoerr = 'msg',
-            echomsg = 'cmd',
+            echomsg = 'msg',
             empty = 'cmd',
             emsg = 'msg',
             list_cmd = 'cmd',
@@ -29,7 +29,7 @@ ui2.enable({
             undo = 'cmd',
             verbose = 'cmd',
             wildlist = 'cmd',
-            wmsg = 'cmd',
+            wmsg = 'msg',
         },
         dialog = {
             height = 0.5,

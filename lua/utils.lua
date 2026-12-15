@@ -36,26 +36,15 @@ function M.log.trim(max_size)
         'utils: log.trim: max_size must be a non negative integer'
     )
 
-    ---@return string[]
-    local function get_log_files()
-        local state_dir = vim.fn.stdpath('state')
-        ---@type string[]
-        local files = {}
-
-        for name, type in vim.fs.dir(state_dir) do
-            if type == 'file' and name:match('%.log$') then
-                table.insert(files, state_dir .. '/' .. name)
+    local state_dir = vim.fn.stdpath('state')
+    for name, type in vim.fs.dir(state_dir) do
+        if type == 'file' and name:match('%.log$') then
+            local path = state_dir .. '/' .. name
+            local stat = vim.uv.fs_stat(path)
+            if stat and stat.size > max_size then
+                local fd = vim.uv.fs_open(path, 'w', tonumber('666', 8))
+                if fd then vim.uv.fs_close(fd) end
             end
-        end
-
-        return files
-    end
-
-    for _, path in ipairs(get_log_files()) do
-        local stat = vim.uv.fs_stat(path)
-        if stat and stat.size > max_size then
-            local fd = vim.uv.fs_open(path, 'w', tonumber('666', 8))
-            if fd then vim.uv.fs_close(fd) end
         end
     end
 end
@@ -120,19 +109,18 @@ function M.terminal.open_term(direction, size)
     end
     vim.api.nvim_set_current_buf(bufnr)
 
-    local jobnr = vim.fn.jobstart(vim.o.shell, { term = true, })
-    if jobnr == 0 or jobnr == -1 then
-        vim.api.nvim_win_close(winnr, true)
-        vim.api.nvim_buf_delete(bufnr, { force = true, unload = false })
-        if jobnr == 0 then
-            error('utils: terminal.open_term: Could not start terminal: jobstart() arguments are invalid')
-        elseif jobnr == -1 then
-            error('utils: terminal.open_term: Could not start terminal: jobstart() argument {cmd} cannot be executed')
-        end
-    end
-    -- vim.cmd.terminal()
+    -- local jobnr = vim.fn.jobstart(vim.o.shell, { term = true, })
+    -- if jobnr == 0 or jobnr == -1 then
+    --     vim.api.nvim_win_close(winnr, true)
+    --     vim.api.nvim_buf_delete(bufnr, { force = true, unload = false })
+    --     if jobnr == 0 then
+    --         error('utils: terminal.open_term: Could not start terminal: jobstart() arguments are invalid')
+    --     elseif jobnr == -1 then
+    --         error('utils: terminal.open_term: Could not start terminal: jobstart() argument {cmd} cannot be executed')
+    --     end
+    -- end
+    vim.cmd.terminal()
 
-    -- vim.notify(('Terminal started\nBuffer: %d\nWindow: %d\nJob: %d'):format(bufnr, winnr, jobnr))
     vim.cmd.startinsert()
 end
 
