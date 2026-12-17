@@ -1,15 +1,17 @@
 ---@param bufnr integer
 local function reload_workspace(bufnr)
     local clients = vim.lsp.get_clients({ bufnr = bufnr, name = 'rust_analyzer' })
+
     for _, client in ipairs(clients) do
-        vim.notify('Reloading Cargo Workspace')
+        vim.notify('[rust-analyzer] Reloading Cargo Workspace')
         local method_name = 'rust-analyzer/reloadWorkspace'
+
         client:request(
             method_name --[[@as LspRequest]],
             nil,
             function(err)
                 if err then error(tostring(err)) end
-                vim.notify('Cargo workspace reloaded')
+                vim.notify('[rust-analyzer] Cargo workspace reloaded')
             end,
             0
         )
@@ -22,7 +24,7 @@ local function executable_exists(command)
     local exists = vim.fn.executable(command) == 1
 
     if not exists then
-        vim.notify_once(('[rust_analyzer] %s not found.'):format(command), vim.log.levels.WARN)
+        vim.notify_once(('[rust-analyzer] %s not found.'):format(command), vim.log.levels.WARN)
     end
 
     return exists
@@ -43,7 +45,9 @@ local function default_sysroot_src()
         local cwd = vim.fn.getcwd()
         if sysroot_cache[cwd] == nil then
             local ok, result = pcall(function()
-                return vim.system({ 'rustc', '--print', 'sysroot' }, { text = true }):wait()
+                return vim
+                    .system({ 'rustc', '--print', 'sysroot' }, { text = true, env = { RUSTUP_AUTO_INSTALL = '0' } })
+                    :wait()
             end)
             sysroot_cache[cwd] = ok and result.code == 0 and result.stdout and vim.trim(result.stdout) or false
         end
@@ -117,7 +121,7 @@ return {
             cargo_crate_dir .. '/Cargo.toml',
         }
 
-        vim.system(cmd, { text = true }, function(output)
+        vim.system(cmd, { text = true, env = { RUSTUP_AUTO_INSTALL = '0' } }, function(output)
             if output.code == 0 then
                 if output.stdout then
                     local result = vim.json.decode(output.stdout)
@@ -177,10 +181,13 @@ return {
         if config.settings and config.settings['rust-analyzer'] then
             init_params.initializationOptions = config.settings['rust-analyzer']
         end
+
         ---@param command { title: string, command: string, arguments: any[] }
         vim.lsp.commands['rust-analyzer.runSingle'] = function(command)
             local r = command.arguments[1]
+            ---@type string[]
             local cmd = { 'cargo', unpack(r.args.cargoArgs) }
+
             if r.args.executableArgs and #r.args.executableArgs > 0 then
                 vim.list_extend(cmd, { '--', unpack(r.args.executableArgs) })
             end

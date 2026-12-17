@@ -1,3 +1,5 @@
+if _G.user_is_root then return end
+
 ---@diagnostic disable: undefined-global
 
 ---@alias Snacks
@@ -54,8 +56,13 @@ local opts = {
     rename = { enabled = true, },
     scope = {
         enabled = true,
-        treesitter = {
-            blocks = { enabled = true, },
+        treesitter = { blocks = { enabled = true, }, },
+        keys = {
+            textobject = {
+                ii = { treesitter = { blocks = { enabled = true } }, },
+                ai = { treesitter = { blocks = { enabled = true } }, },
+            },
+            jump = { ['[i'] = nil, [']i'] = nil, },
         },
     },
     terminal = { enabled = true, },
@@ -70,56 +77,52 @@ if opts.explorer.enabled then
 
 
     local SE = Snacks.explorer
-    set('n', '<leader>fe', function()
-        SE.open({ win = { list = { keys = { ['o'] = false, --[[['<C-t>'] = false,]] }, }, }, })
-    end, { desc = 'Snacks: explorer', })
+    local snacks_explorer_opts = {
+        win = {
+            list = {
+                keys = {
+                    ['o'] = false,
+                    --[[['<C-t>'] = false,]]
+                },
+            },
+        },
+    }
+
+    set('n', '<leader>fe', function() SE.open(snacks_explorer_opts) end, { desc = 'Snacks: explorer', })
 end
 
 if opts.picker.enabled then
     local SP = Snacks.picker
+    local vertical_win = {
+        layout = {
+            preset = 'right',
+            layout = { width = 1 / 4, },
+        },
+    }
+    local horizontal_win = {
+        layout = {
+            preset = 'bottom',
+            layout = { width = 1 / 3, },
+        },
+    }
+    local floating_win = { win = { input = { keys = nil, }, }, }
+
     set('n', '<leader>ff', function() SP.smart({ multi = { "files", }, }) end, { desc = 'Snacks: Find files', })
     set('n', '<leader>fg', SP.grep, { desc = 'Snacks: Grep', })
     set('n', '<leader>fb', SP.buffers, { desc = 'Snacks: Buffers', })
 
-    set('n', '<leader>fs', function()
-        SP.lsp_symbols({
-            layout = {
-                preset = "right",
-                layout = { width = 1 / 4, },
-            },
-        })
-    end, { desc = 'Snacks: Symbols', })
-
-    set('n', '<leader>fr', function()
-        SP.lsp_references({
-            layout = {
-                preset = "bottom",
-                layout = { width = 1 / 3, },
-            },
-        })
-    end, { desc = 'Snacks: References', })
+    set('n', '<leader>fs', function() SP.lsp_symbols(vertical_win) end, { desc = 'Snacks: Symbols', })
+    set('n', '<leader>fr', function() SP.lsp_references(horizontal_win) end, { desc = 'Snacks: References', })
 
     set('n', '<leader>fd', function()
-        SP.diagnostics_buffer({
-            layout = {
-                preset = "bottom",
-                layout = { height = 1 / 3, },
-            },
-        })
-    end, { desc = 'Snacks: Diagnostics buffer', })
+        SP.diagnostics_buffer(horizontal_win)
+    end, { desc = 'Snacks: Diagnostics in buffer', })
 
     set('n', '<leader>fD', function()
-        SP.diagnostics({
-            layout = {
-                preset = "bottom",
-                layout = { height = 1 / 3, },
-            },
-        })
-    end, { desc = 'Snacks: Diagnostics', })
+        SP.diagnostics(horizontal_win)
+    end, { desc = 'Snacks: Diagnostics in workspace', })
 
-    set('n', '<leader>fG', function()
-        SP.git_status({ win = { input = { keys = nil, }, }, })
-    end, { desc = 'Snacks: Git status', })
+    set('n', '<leader>fG', function() SP.git_status(floating_win) end, { desc = 'Snacks: Git status', })
 end
 
 if opts.terminal.enabled then

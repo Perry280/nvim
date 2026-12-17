@@ -5,6 +5,7 @@ local function get_plugins(which)
 
     if which ~= 'all' then
         local active_pkg_requested = which == 'active'
+
         ---@param x vim.pack.PlugData
         pkg_iter = pkg_iter:filter(function(x)
             return x.active == active_pkg_requested

@@ -29,6 +29,8 @@ g.loaded_spellfile_plugin  = 1
 -- o.shada                  = ''
 -- o.shadafile              = 'NONE'
 
+o.updatetime               = 100
+
 o.shortmess                = 'aoOstTCFu'
 
 o.autocomplete             = _G.user_is_root

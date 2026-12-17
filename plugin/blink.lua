@@ -1,3 +1,5 @@
+if _G.user_is_root then return end
+
 local cmp = require('blink.cmp')
 
 cmp.build():pwait()

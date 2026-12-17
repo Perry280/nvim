@@ -1,3 +1,5 @@
+if _G.user_is_root then return end
+
 vim.opt.showmode = false
 
 local function get_distro()

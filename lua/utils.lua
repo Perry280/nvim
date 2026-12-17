@@ -16,11 +16,11 @@ M.keys.default_opts = { noremap = true, silent = true, }
 ---@param rhs string | function
 ---@param opts? vim.keymap.set.Opts
 function M.keys.set(mode, lhs, rhs, opts)
-    vim.keymap.set(mode, lhs, rhs,
-        opts
+    opts = opts
         and vim.tbl_deep_extend('force', M.keys.default_opts, opts)
         or M.keys.default_opts
-    )
+
+    vim.keymap.set(mode, lhs, rhs, opts)
 end
 
 -- LOG
@@ -31,19 +31,22 @@ M.log.max_size = 10 * 1024 * 1024
 ---@param max_size? integer
 function M.log.trim(max_size)
     max_size = max_size or M.log.max_size
-    assert(
-        type(max_size) == 'number' and max_size >= 0,
-        'utils: log.trim: max_size must be a non negative integer'
-    )
+    assert(max_size >= 0, 'utils: log.trim: max_size must be a non negative integer')
 
     local state_dir = vim.fn.stdpath('state')
+
     for name, type in vim.fs.dir(state_dir) do
         if type == 'file' and name:match('%.log$') then
             local path = state_dir .. '/' .. name
             local stat = vim.uv.fs_stat(path)
+
             if stat and stat.size > max_size then
                 local fd = vim.uv.fs_open(path, 'w', tonumber('666', 8))
-                if fd then vim.uv.fs_close(fd) end
+
+                if fd then
+                    vim.uv.fs_close(fd)
+                    vim.notify(("Log file trimmed\nLog: %s\nSize: %d"):format(path, stat.size))
+                end
             end
         end
     end
@@ -68,7 +71,8 @@ end
 ---@param size? number
 ---@return vim.api.keyset.win_config
 local function floating_window_config(size)
-    local padding = (1 - (size or M.windows.fallback_window_size)) / 2
+    size = size or M.windows.fallback_window_size
+    local padding = size > 1 and size or (1 - size) / 2
     ---@type vim.api.keyset.win_config
     return {
         border = 'single',
@@ -80,21 +84,20 @@ local function floating_window_config(size)
     }
 end
 
----@param direction 'horizontal' | 'vertical' | 'floating'
----@param size? number
-function M.terminal.open_term(direction, size)
-    ---@type vim.api.keyset.win_config
-    local win_config = nil
+---@alias TerminalPosition 'horizontal' | 'vertical' | 'floating'
 
-    if direction == 'horizontal' then
-        win_config = horizontal_window_config(size)
-    elseif direction == 'vertical' then
-        win_config = vertical_window_config(size)
-    elseif direction == 'floating' then
-        win_config = floating_window_config(size)
-    else
-        error('utils: terminal.open_term: Invalid direction.')
-    end
+---@param position TerminalPosition
+---@param size? number
+function M.terminal.open_term(position, size)
+    local win_config_functions = {
+        horizontal = horizontal_window_config,
+        vertical = vertical_window_config,
+        floating = floating_window_config,
+    }
+
+    assert(win_config_functions[position] ~= nil, 'utils: terminal.open_term: Invalid position.')
+
+    local win_config = win_config_functions[position](size)
 
     local bufnr = vim.api.nvim_create_buf(false, false)
     if bufnr == 0 then
@@ -139,20 +142,26 @@ end
 ---@type number
 M.windows.fallback_window_size = 1 / 3
 
----@param size? number
----@param direction 'horizontal' | 'vertical'
----@return integer
-local function compute_size(size, direction)
-    size = size or M.windows.fallback_window_size
-    assert(size > 0, 'utils: compute_size: Window size must be greater than 0.')
-    assert(direction == 'horizontal' or direction == 'vertical', 'utils: compute_size: Invalid direction.')
+---@alias WindowPosition 'horizontal' | 'vertical'
 
-    local available_space = direction == 'vertical' and vim.o.columns or vim.o.lines
+---@param position WindowPosition
+---@param size? number
+---@return integer
+local function compute_size(position, size)
+    size = size or M.windows.fallback_window_size
+    local available_space = {
+        horizontal = vim.o.lines,
+        vertical = vim.o.columns,
+    }
+
+    assert(size > 0, 'utils: compute_size: Window size must be greater than 0.')
+    assert(available_space[position] ~= nil, 'utils: compute_size: Invalid direction.')
+
 
     if size < 1 then
-        return math.floor(available_space * size)
+        return math.floor(available_space[position] * size)
     else
-        assert(size <= available_space, 'utils: compute_size: Requested window size is too large.')
+        assert(size <= available_space[position], 'utils: compute_size: Requested window size is too large.')
         return math.floor(size)
     end
 end
@@ -160,13 +169,13 @@ end
 ---@param size? number
 ---@return integer
 function M.windows.height(size)
-    return compute_size(size, 'horizontal')
+    return compute_size('horizontal', size)
 end
 
 ---@param size? number
 ---@return integer
 function M.windows.width(size)
-    return compute_size(size, 'vertical')
+    return compute_size('vertical', size)
 end
 
 return M

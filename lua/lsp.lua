@@ -78,6 +78,7 @@ local method_config = {
         config = function(_, _)
             local win = vim.api.nvim_get_current_win()
             vim.wo[win][0].foldexpr = vim.lsp.foldexpr
+            vim.wo[win][0].foldmethod = 'expr'
         end,
     },
     {
@@ -181,6 +182,32 @@ local method_config = {
     },
 }
 
+vim.api.nvim_create_autocmd("LspAttach", {
+    callback = function(args)
+        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        if client == nil then
+            vim.notify('LspAttach autocommand failed.', vim.log.levels.ERROR)
+            return
+        end
+
+        local bufnr = args.buf
+
+        if _G.user_is_root then
+            set('i', '<C-Space>', '<C-x><C-o>', { buf = bufnr, })
+        end
+
+        for _, m in ipairs(method_config) do
+            -- vim.notify(
+            --     ('LSP client: %s\nMethod: %s\nEnabled: %s\nSupported: %s')
+            --     :format(m.method, client.name, tostring(m.enabled), tostring(client:supports_method(m.method)))
+            -- )
+            if m.enabled and client:supports_method(m.method) then
+                m.config(client, bufnr)
+            end
+        end
+    end,
+})
+
 diagnostic.config({
     signs = {
         text = _G.is_terminal_emulator and {
@@ -223,28 +250,3 @@ set('n', '<leader>dT', function()
     diagnostic_enabled = not diagnostic_enabled
     diagnostic.enable(diagnostic_enabled)
 end, { desc = 'Diagnostics: Toggle diagnostics', })
-
-vim.api.nvim_create_autocmd("LspAttach", {
-    callback = function(args)
-        local client = vim.lsp.get_client_by_id(args.data.client_id)
-        if client == nil then
-            error('LspAttach autocommand failed.')
-        end
-
-        local bufnr = args.buf
-
-        if _G.user_is_root then
-            set('i', '<C-Space>', '<C-x><C-o>', { buf = bufnr, })
-        end
-
-        for _, m in ipairs(method_config) do
-            -- vim.notify(
-            --     ('LSP client: %s\nMethod: %s\nEnabled: %s\nSupported: %s')
-            --     :format(m.method, client.name, tostring(m.enabled), tostring(client:supports_method(m.method)))
-            -- )
-            if m.enabled and client:supports_method(m.method) then
-                m.config(client, bufnr)
-            end
-        end
-    end,
-})

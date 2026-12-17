@@ -1,3 +1,5 @@
+if _G.user_is_root then return end
+
 ---@diagnostic disable: undefined-global
 
 ---@alias MiniPlugins

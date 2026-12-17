@@ -2,8 +2,11 @@
 ---@param client vim.lsp.Client
 local function switch_source_header(bufnr, client)
     local method_name = 'textDocument/switchSourceHeader'
+
     if not client or not client:supports_method(method_name --[[@as LspMethod]]) then
-        vim.notify('Method ' .. method_name .. ' is not supported by any servers active on the current buffer')
+        vim.notify(
+            ('[clangd] Method %s is not supported by any servers active on the current buffer'):format(method_name)
+        )
         return
     end
 
@@ -16,7 +19,7 @@ local function switch_source_header(bufnr, client)
             end
 
             if not result then
-                vim.notify('Corresponding file cannot be determined')
+                vim.notify('[clangd] Corresponding file cannot be determined')
                 return
             end
 
@@ -30,8 +33,9 @@ end
 ---@param client vim.lsp.Client
 local function symbol_info(bufnr, client)
     local method_name = 'textDocument/symbolInfo'
+
     if not client or not client:supports_method(method_name --[[@as LspMethod]]) then
-        vim.notify('Clangd client not found', vim.log.levels.ERROR)
+        vim.notify('[clangd] Client not found', vim.log.levels.ERROR)
         return
     end
 

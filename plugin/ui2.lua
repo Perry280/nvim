@@ -1,5 +1,5 @@
-local ui2 = require('vim._core.ui2')
 vim.o.messagesopt = "hit-enter,history:500,maxheight:50,pager:<CR>,progress:c,timeout:5000"
+local ui2 = require('vim._core.ui2')
 
 ui2.enable({
     enable = true,
@@ -47,6 +47,7 @@ vim.api.nvim_create_autocmd('FileType', {
     pattern = 'msg',
     callback = function()
         local win = ui2.wins and ui2.wins.msg
+
         if win and vim.api.nvim_win_is_valid(win) then
             vim.api.nvim_set_option_value(
                 'winhighlight',
@@ -61,6 +62,7 @@ local msgs = require('vim._core.ui2.messages')
 local orig_set_pos = msgs.set_pos
 msgs.set_pos = function(tgt, focus)
     orig_set_pos(tgt, focus)
+
     if (tgt == 'msg' or tgt == nil) and vim.api.nvim_win_is_valid(ui2.wins.msg) then
         pcall(vim.api.nvim_win_set_config, ui2.wins.msg, {
             relative = 'editor',
