@@ -30,12 +30,12 @@ local function executable_exists(command)
     return exists
 end
 
----@return string | nil
+---@return string?
 local function user_sysroot_src()
     return vim.tbl_get(vim.lsp.config['rust_analyzer'], 'settings', 'rust-analyzer', 'cargo', 'sysrootSrc')
 end
 
----@type table<string, string | false>
+---@type { [string]: string | false }
 local sysroot_cache = {}
 
 ---@return string | nil
@@ -57,20 +57,16 @@ local function default_sysroot_src()
     return sysroot and vim.fs.joinpath(sysroot, 'lib/rustlib/src/rust/library') or nil
 end
 
----@type table<string, string>
+---@type { [string]: string }
 local workspace_cache = {}
 
 ---@param fname string
----@return string | nil
+---@return string?
 local function is_library(fname)
     local home = os.getenv('CARGO_HOME') or vim.fs.normalize(vim.env.HOME)
-    local cargo_home = home .. '/.cargo'
-    local registry = cargo_home .. '/registry/src'
-    local git_registry = cargo_home .. '/git/checkouts'
-
-    local rustup_home = home .. '/.rustup'
-    local toolchains = rustup_home .. '/toolchains'
-
+    local toolchains = home .. '/.rustup/toolchains'
+    local registry = home .. '/.cargo/registry/src'
+    local git_registry = home .. '/.cargo/git/checkouts'
     local sysroot_src = user_sysroot_src() or default_sysroot_src()
 
     for _, item in ipairs({ toolchains, registry, git_registry, sysroot_src }) do
@@ -109,7 +105,7 @@ return {
             return
         end
 
-        ---@type string | nil
+        ---@type string?
         local cargo_workspace_root = nil
         local cmd = {
             'cargo',
@@ -182,17 +178,16 @@ return {
             init_params.initializationOptions = config.settings['rust-analyzer']
         end
 
-        ---@param command { title: string, command: string, arguments: any[] }
         vim.lsp.commands['rust-analyzer.runSingle'] = function(command)
-            local r = command.arguments[1]
-            ---@type string[]
-            local cmd = { 'cargo', unpack(r.args.cargoArgs) }
+            ---@type rust_analyzer.CargoRunnableArgs
+            local r_args = command.arguments[1].args
+            local cmd = { 'cargo', unpack(r_args.cargoArgs) }
 
-            if r.args.executableArgs and #r.args.executableArgs > 0 then
-                vim.list_extend(cmd, { '--', unpack(r.args.executableArgs) })
+            if r_args.executableArgs and #r_args.executableArgs > 0 then
+                vim.list_extend(cmd, { '--', unpack(r_args.executableArgs) })
             end
 
-            local proc = vim.system(cmd, { cwd = r.args.cwd, env = r.args.environment })
+            local proc = vim.system(cmd, { cwd = r_args.cwd, env = r_args.environment })
             local result = proc:wait()
 
             if result.code == 0 then

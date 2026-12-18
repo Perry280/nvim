@@ -10,76 +10,117 @@
 ---```
 ---@field additionalArguments? string[]
 ---Allow boolean operators (like && and ||) to start a line.
+---
+---```lua
+---default = false
+---```
 ---@field binaryNextLine? boolean
 ---Indent patterns in case statements.
+---
+---```lua
+---default = false
+---```
 ---@field caseIndent? boolean
 ---Place function opening braces on a separate line.
+---
+---```lua
+---default = false
+---```
 ---@field funcNextLine? boolean
 ---Ignore shfmt config options in .editorconfig (always use language server config)
+---
+---```lua
+---default = false
+---```
 ---@field ignoreEditorconfig? boolean
----**([Deprecated](https://github.com/mvdan/sh/issues/658))** Keep column alignment padding.
----@field keepPadding? boolean
 ---Language dialect to use when parsing (bash/posix/mksh/bats).
 ---
 ---```lua
----default = "auto"
+---default = 'auto'
 ---```
----@field languageDialect? "auto" | "bash" | "posix" | "mksh" | "bats"
+---@field languageDialect? 'auto' | 'bash' | 'posix' | 'mksh' | 'bats'
 ---Controls the executable used for Shfmt formatting. An empty string will disable formatting.
 ---
 ---```lua
----default = "shfmt"
+---default = 'shfmt'
 ---```
 ---@field path? string
 ---Simplify code before formatting.
+---
+---```lua
+---default = false
+---```
 ---@field simplifyCode? boolean
 ---Follow redirection operators with a space.
+---
+---```lua
+---default = false
+---```
 ---@field spaceRedirects? boolean
 
 
 
 ---@class (exact) _.bashls.settings.BashIde
----Glob patterns excluded from background file discovery. Open files and sourced files can still be analyzed on demand.
+---Glob patterns excluded from background file discovery.
+---Sourced/open files remain available on demand.
 ---
 ---```lua
----default = { "**/node_modules/**", "**/.git/**" }
+---default = { '**/node_modules/**', '**/.git/**' }
 ---```
 ---@field backgroundAnalysisIgnore? string[]
----Maximum number of files to analyze in the background. Set to 0 to disable background analysis.
+---Maximum number of files to analyze in the background. Set to `0` to disable background analysis.
 ---
 ---```lua
 ---default = 500
 ---```
 ---@field backgroundAnalysisMaxFiles? number
----Enable diagnostics for source errors. Ignored if includeAllWorkspaceSymbols is true.
+---Enable diagnostics for source errors. Ignored if `includeAllWorkspaceSymbols` is `true`.
+---
+---```lua
+---default = false
+---```
 ---@field enableSourceErrorDiagnostics? boolean
 ---Configure explainshell server endpoint in order to get hover documentation on flags and options.
+---And empty string will disable the feature.
 ---
 ---```lua
----default = ""
+---default = ''
 ---```
 ---@field explainshellEndpoint? string
----Glob pattern for finding and parsing shell script files in the workspace. Used by the background analysis features across files.
+---Glob pattern for finding and parsing shell script files in the workspace.
+---Used by the background analysis features across files.
 ---
 ---```lua
----default = "**/*@(.sh|.inc|.bash|.command)"
+---default = '**/*@(.sh|.inc|.bash|.command)'
 ---```
 ---@field globPattern? string
----Controls how symbols (e.g. variables and functions) are included and used for completion, documentation, and renaming. If false (default and recommended), then we only include symbols from sourced files (i.e. using non dynamic statements like 'source file.sh' or '. file.sh' or following ShellCheck directives). If true, then all symbols from the workspace are included.
+---Controls how symbols (e.g. variables and functions) are included and used for completion, documentation, and renaming.
+---If `false`, then we only include symbols from sourced files (i.e. using non dynamic statements
+---like `'source file.sh'` or `'. file.sh'` or following ShellCheck directives).
+---If `true`, then all symbols from the workspace are included.
+---
+---```lua
+---default = false
+---```
 ---@field includeAllWorkspaceSymbols? boolean
----Controls the log level of the language server.
+---Log level for the server.
+---To set the right log level from the start please also use the environment variable `'BASH_IDE_LOG_LEVEL'`.
 ---
 ---```lua
----default = "info"
+---default = 'info'
 ---```
----@field logLevel? "debug" | "info" | "warning" | "error"
----Additional ShellCheck arguments. Note that we already add the following arguments: --shell, --format, and --external-sources (if shellcheckExternalSources is true).
+---@field logLevel? 'debug' | 'info' | 'warning' | 'error'
+---Additional ShellCheck arguments.
+---Note that we already add the following arguments:
+---`--shell`, `--format`, and `--external-sources` (if `shellcheckExternalSources` is `true`).
 ---
 ---```lua
----default = ""
+---default = {}
 ---```
----@field shellcheckArguments? string
----Controls whether ShellCheck is invoked with --external-sources. When enabled (default), ShellCheck follows source directives to lint referenced files. On projects with many cross-sourcing scripts this can cause unbounded memory growth. Set to false to disable.
+---@field shellcheckArguments? string[]
+---Controls whether ShellCheck is invoked with `--external-sources`. When enabled (default),
+---ShellCheck follows source directives to lint referenced files. On projects with many
+---cross-sourcing scripts this can cause unbounded memory growth. Set to false to disable.
 ---
 ---```lua
 ---default = true
@@ -88,7 +129,7 @@
 ---Controls the executable used for ShellCheck linting information. An empty string will disable linting.
 ---
 ---```lua
----default = "shellcheck"
+---default = 'shellcheck'
 ---```
 ---@field shellcheckPath? string
 ---@field shfmt? _.bashls.settings.BashIde.Shfmt

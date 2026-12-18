@@ -20,14 +20,16 @@ return {
         ty = {
             configuration = {
                 rules = {
-                    ["import-not-found"] = "ignore",
-                    ["missing-override-decorator"] = "warn",
-                    ["missing-type-argument"] = "warn",
+                    ['import-not-found'] = 'ignore',
+                    ['missing-override-decorator'] = 'warn',
+                    ['missing-type-argument'] = 'warn',
                 },
                 analysis = {
-                    ["return-type-inference"] = "always",
+                    ['return-type-inference'] = 'always',
                 },
             },
+
+
         },
     },
     -- ---@type ty.init_options

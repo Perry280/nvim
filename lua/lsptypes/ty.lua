@@ -1,4 +1,4 @@
--- ty 1.3.0
+-- ty 1.5.0
 
 
 
@@ -21,7 +21,7 @@
 
 
 
----@alias _.ty.settings.defs.Level "ignore" | "warn" | "error"
+---@alias _.ty.settings.defs.Level 'ignore' | 'warn' | 'error'
 
 
 
@@ -43,9 +43,6 @@
 ---Configure a default severity level for all rules.
 ---Individual rule settings override this default.
 ---@field all? _.ty.settings.defs.Level
----
----**Default level: `error`**
----
 ---**What it does**
 ---
 ---Checks for methods decorated with both `@abstractmethod` and `@final`.
@@ -55,10 +52,11 @@
 ---An abstract method must be overridden for a subclass to become concrete, but a final method cannot
 ---be overridden. Combining the decorators therefore makes it impossible for a subclass to provide a
 ---concrete implementation.
----@field ["abstract-and-final-method"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['abstract-and-final-method']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for direct instantiation of protocol classes and classes with unimplemented abstract methods.
@@ -68,16 +66,17 @@
 ---Abstract methods describe behavior that a subclass must implement before it can be instantiated.
 ---Classes using `ABCMeta` enforce this at runtime. ty also checks classes without `ABCMeta` and
 ---rejects direct instantiation of protocols.
----@field ["abstract-class-instantiation"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['abstract-class-instantiation']? _.ty.settings.defs.Level
 ---**What it does**
 ---
----Checks for calls to abstract `@classmethod`s or `@staticmethod`s with "trivial bodies" when accessed
+---Checks for calls to abstract `@classmethod`s or `@staticmethod`s with 'trivial bodies' when accessed
 ---on the class object itself.
 ---
----"Trivial bodies" are bodies that solely consist of `...`, `pass`, a docstring, and/or
+---'Trivial bodies' are bodies that solely consist of `...`, `pass`, a docstring, and/or
 ---`raise NotImplementedError`.
 ---
 ---**Why is this bad?**
@@ -94,10 +93,11 @@
 ---
 ---Calling abstract classmethods or staticmethods via `type[X]` is allowed, since the actual runtime
 ---type could be a concrete subclass with an implementation.
----@field ["abstract-method-call"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['abstract-method-call']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `@final` classes that have unimplemented abstract methods.
@@ -112,10 +112,11 @@
 ---classes that have `ABCMeta` (or a subclass of it) as their metaclass. However, type checkers also
 ---enforce this for classes that do not use `ABCMeta`, since the intent for the class to be abstract is
 ---clear from the use of `@abstractmethod`.
----@field ["abstract-method-in-final-class"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['abstract-method-in-final-class']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for protocol classes with members that will lead to ambiguous interfaces.
@@ -126,10 +127,11 @@
 ---protocol method's `self` or `cls` receiver, leads to an ambiguous interface which may lead to the
 ---type checker inferring unexpected things. It's recommended to ensure that all members of a protocol
 ---class are explicitly declared.
----@field ["ambiguous-protocol-member"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['ambiguous-protocol-member']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `assert_type()` calls where the actual type is an unspellable subtype of the asserted
@@ -142,10 +144,11 @@
 ---it to infer more precise types than can be expressed in user annotations. ty emits a different error
 ---code to [`type-assertion-failure`](#type-assertion-failure) in these situations so that users can easily differentiate between
 ---the two cases.
----@field ["assert-type-unspellable-subtype"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['assert-type-unspellable-subtype']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `ty: ignore` comments that don't specify which rules to ignore.
@@ -155,17 +158,18 @@
 ---A blanket `ty: ignore` comment suppresses every type-checking diagnostic on the applicable line or
 ---file. Specifying rule codes documents which diagnostics are expected and prevents the comment from
 ---silencing unrelated errors.
----@field ["blanket-ignore-comment"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['blanket-ignore-comment']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects calls to objects where ty knows that the object is callable, but cannot determine what the
 ---signature of the callable object is.
 ---
 ---Specifically, this diagnostic emits errors on calls to objects inferred as having the type
----`Top[Callable[..., T]]`. This type represents the "infinite union" of all callable types with return
+---`Top[Callable[..., T]]`. This type represents the 'infinite union' of all callable types with return
 ---type `T`.
 ---
 ---**Why is this bad?**
@@ -175,10 +179,11 @@
 ---callable, but we don't know its precise signature. `Top[Callable[..., object]]` represents the set
 ---of all possible callable types (including, e.g., functions that take no arguments and functions that
 ---require arguments), so no specific set of arguments can be guaranteed to be valid.
----@field ["call-to-function-with-unknown-signature"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['call-to-function-with-unknown-signature']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks whether a variable has been declared as two conflicting types.
@@ -187,10 +192,11 @@
 ---
 ---A variable with two conflicting declarations likely indicates a mistake. Moreover, it could lead to
 ---incorrect or ill-defined type inference for other code that relies on these variables.
----@field ["conflicting-declarations"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['conflicting-declarations']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for class definitions where the metaclass of the class being created would not be a subclass
@@ -199,10 +205,11 @@
 ---**Why is this bad?**
 ---
 ---Such a class definition raises a `TypeError` at runtime.
----@field ["conflicting-metaclass"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['conflicting-metaclass']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for class definitions that inherit (directly or indirectly) from themselves.
@@ -211,10 +218,11 @@
 ---
 ---It is impossible to resolve a consistent [method resolution order] for a class that inherits from
 ---itself.
----@field ["cyclic-class-definition"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['cyclic-class-definition']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for circular type alias definitions.
@@ -225,10 +233,11 @@
 ---`list[Tree]`. An alias cannot expand directly to itself or include itself as a union member. This
 ---applies to implicit type aliases, aliases annotated with `TypeAlias`, `type` statements, and aliases
 ---created with `TypeAliasType`.
----@field ["cyclic-type-alias-definition"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['cyclic-type-alias-definition']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for uses of deprecated items
@@ -236,10 +245,11 @@
 ---**Why is this bad?**
 ---
 ---Deprecated items should no longer be used.
----@field ["deprecated"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['deprecated']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects `cast` calls where the inferred type of the value is disjoint from the destination type.
@@ -251,7 +261,7 @@
 ---```pycon
 --->>> class StrAndInt(int, str): ...
 ---Traceback (most recent call last):
----  File "<python-input-0>", line 1, in <module>
+---  File '<python-input-0>', line 1, in <module>
 ---    class StrAndInt(int, str): ...
 ---TypeError: multiple bases have instance lay-out conflict
 ---```
@@ -262,7 +272,7 @@
 ---
 ---**Why is this bad?**
 ---
----`cast()` is deliberately designed as an "escape hatch" in the type system that is neither validated
+---`cast()` is deliberately designed as an 'escape hatch' in the type system that is neither validated
 ---at runtime nor, by default, by type checkers. While upcasting to a supertype is always sound, and
 ---casting to a subtype can be sound in some situations if accompanied by careful validation checks,
 ---`cast()` is also deliberately designed to allow unsound narrowing, and most useful applications of
@@ -275,10 +285,11 @@
 ---
 ---This rule therefore provides a means for codebases to partially validate their uses of `cast()`
 ---without banning the API -- or even banning all unsound uses of the API -- entirely.
----@field ["disjoint-cast"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['disjoint-cast']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `TypeIs[T]` return annotations where `T` is disjoint from and [not assignable to] the
@@ -289,10 +300,11 @@
 ---When a `TypeIs[T]` function returns `True`, ty narrows the argument to the values that match both
 ---its existing type and `T`. If no value can belong to both types simultaneously, the check can never
 ---truthfully return `True` for an argument of the declared parameter type.
----@field ["disjoint-type-is-narrowing"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['disjoint-type-is-narrowing']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---It detects division by zero.
@@ -300,10 +312,11 @@
 ---**Why is this bad?**
 ---
 ---Dividing by zero raises a `ZeroDivisionError` at runtime.
----@field ["division-by-zero"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['division-by-zero']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for class definitions with duplicate bases.
@@ -311,10 +324,11 @@
 ---**Why is this bad?**
 ---
 ---Class definitions with duplicate bases raise `TypeError` at runtime.
----@field ["duplicate-base"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['duplicate-base']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for dataclass definitions with more than one field annotated with `KW_ONLY`.
@@ -325,10 +339,11 @@
 ---can only be used once per dataclass.
 ---
 ---Attempting to annotate two different fields with it will lead to a runtime error.
----@field ["duplicate-kw-only"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['duplicate-kw-only']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects decorator applications that replace a function with `Any` or another [dynamic type].
@@ -348,14 +363,14 @@
 ---    return function
 ---
 ---
----# error: "Decorator returns `Unknown`"
+---# error: 'Decorator returns `Unknown`'
 ---@untyped_decorator
 ---def stringify(value: int) -> str:
 ---    return str(value)
 ---
 ---
 ---# No type error is reported, even though `stringify` expects an integer.
----stringify("not an integer")
+---stringify('not an integer')
 ---```
 ---
 ---This rule identifies the point where a decorator erases useful type information, before that
@@ -364,10 +379,11 @@
 ---[`ANN201`][ann201] and [`ANN202`][ann202] can complain about missing annotations in your first-party
 ---code, they cannot identify instances where unsound types leak into your code due to missing type
 ---annotations in third-party code installed into `site-packages`.
----@field ["dynamic-function-decorator-return"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['dynamic-function-decorator-return']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for forward annotations that contain escape characters.
@@ -375,10 +391,11 @@
 ---**Why is this bad?**
 ---
 ---Static analysis tools like ty can't analyze type annotations that contain escape characters.
----@field ["escape-character-in-forward-annotation"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['escape-character-in-forward-annotation']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for experimental syntax that is not part of the Python typing specification.
@@ -392,10 +409,11 @@
 ---
 ---Conversely, if you are only using ty as your type checker, and if you are not relying on runtime
 ---inspection of type annotations, you can safely ignore this rule.
----@field ["experimental-syntax"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['experimental-syntax']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `@final` decorators applied to non-method functions.
@@ -404,10 +422,11 @@
 ---
 ---The `@final` decorator is only meaningful on methods and classes. Applying it to a module-level
 ---function or a nested function has no effect and is likely a mistake.
----@field ["final-on-non-method"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['final-on-non-method']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `Final` symbols that are declared without a value and are never assigned a value in their
@@ -419,10 +438,11 @@
 ---assignment. At module or function scope, the assignment must occur in the same scope. In a class
 ---body, the assignment may occur in `__init__`. Protocol members are declarations of an interface and
 ---do not require a value. `Final` declarations in stub files can also omit the value.
----@field ["final-without-value"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['final-without-value']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for [type expressions][type expression] written as two or more adjacent string literals.
@@ -430,10 +450,11 @@
 ---**Why is this bad?**
 ---
 ---ty can't resolve a string annotation when a [type expression] spans multiple string literals.
----@field ["implicit-string-concatenation-in-annotation"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['implicit-string-concatenation-in-annotation']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for imports where ty cannot resolve the module.
@@ -444,10 +465,11 @@
 ---
 ---These diagnostics can often be caused due to ty's Python environment or search paths being configured incorrectly.
 ---See the [import troubleshooting FAQ](https://docs.astral.sh/ty/reference/typing-faq/#why-cant-ty-resolve-my-imports) for more details.
----@field ["import-not-found"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['import-not-found']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects attribute overrides that change whether an inherited attribute is a class variable or an instance variable,
@@ -459,15 +481,16 @@
 ---**Why is this bad?**
 ---
 ---Pure class variables and instance variables have different access and assignment behavior.
----Overriding one with the other violates the [Liskov Substitution Principle][liskov-substitution-principle] ("LSP"),
+---Overriding one with the other violates the [Liskov Substitution Principle][liskov-substitution-principle] ('LSP'),
 ---because code that is valid for the superclass may no longer be valid for the subclass.
----@field ["incompatible-attribute-override"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['incompatible-attribute-override']? _.ty.settings.defs.Level
 ---**What it does**
 ---
----Detects method overrides that violate the [Liskov Substitution Principle][liskov-substitution-principle] ("LSP").
+---Detects method overrides that violate the [Liskov Substitution Principle][liskov-substitution-principle] ('LSP').
 ---The LSP states that an instance of a subtype should be substitutable for an instance of its supertype.
 ---Applied to Python, this means:
 ---  1. All argument combinations a superclass method accepts must also be accepted by an overriding subclass method.
@@ -480,10 +503,11 @@
 ---
 ---Violating the Liskov Substitution Principle will lead to many of ty's assumptions and inferences being incorrect,
 ---which will mean that it will fail to catch many possible type errors in your code.
----@field ["incompatible-method-override"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['incompatible-method-override']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects overrides that narrow the type of a writable attribute.
@@ -492,10 +516,11 @@
 ---
 ---A subclass must accept every write allowed by the superclass. Narrowing a mutable attribute's type
 ---allows code using the superclass interface to invalidate the subclass's attribute type.
----@field ["incompatible-mutable-override"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['incompatible-mutable-override']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects overrides that change the readable type of an inherited property incompatibly,
@@ -506,10 +531,11 @@
 ---Code using the superclass interface must continue to work on subclass instances.
 ---A getter can return a more specific type, but a setter must accept every value accepted by the superclass.
 ---A writable attribute cannot be replaced by a read-only property.
----@field ["incompatible-property-override"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['incompatible-property-override']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for classes with an inconsistent [method resolution order] (MRO).
@@ -517,10 +543,11 @@
 ---**Why is this bad?**
 ---
 ---Classes with an inconsistent MRO will raise a `TypeError` at runtime.
----@field ["inconsistent-mro"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['inconsistent-mro']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for inconsistent use of decorators on overloaded methods.
@@ -532,10 +559,11 @@
 ---Python's runtime doesn't know about overloads, but it does have a different binding behavior for
 ---instance methods, class methods and staticmethods. Overloads therefore need to be consistent about
 ---their use of `@staticmethod` and `@classmethod` decorators.
----@field ["inconsistent-overload-decorator"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['inconsistent-overload-decorator']? _.ty.settings.defs.Level
 ---**What it does**
 ---Checks for overload implementations that are incompatible with one or more overloads.
 ---
@@ -546,10 +574,11 @@
 ---
 ---Callers rely on the overloads to know which arguments they can pass
 ---and what type to expect in return.
----@field ["inconsistent-overload-implementation"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['inconsistent-overload-implementation']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for attempts to use an out of bounds index to get an item from a container.
@@ -557,10 +586,11 @@
 ---**Why is this bad?**
 ---
 ---Using an out of bounds index will raise an `IndexError` at runtime.
----@field ["index-out-of-bounds"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['index-out-of-bounds']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for calls to `final()` that type checkers cannot interpret.
@@ -570,13 +600,14 @@
 ---The `final()` function is designed to be used as a decorator. When called directly as a function
 ---(e.g., `final(type(...))`), type checkers will not understand the application of `final` and will
 ---not prevent subclassing.
----@field ["ineffective-final"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['ineffective-final']? _.ty.settings.defs.Level
 ---**What it does**
 ---
----Checks for classes definitions which will fail at runtime due to "instance memory layout conflicts".
+---Checks for classes definitions which will fail at runtime due to 'instance memory layout conflicts'.
 ---
 ---This error is usually caused by attempting to combine multiple classes that define non-empty
 ---`__slots__` in a class's [Method Resolution Order][method-resolution-order] (MRO), or by attempting
@@ -597,11 +628,11 @@
 ---
 ---```python
 ---class A:
----    __slots__ = ("a", "b")
+---    __slots__ = ('a', 'b')
 ---
 ---
 ---class B:
----    __slots__ = ("a", "b")  # Even if the values are the same
+---    __slots__ = ('a', 'b')  # Even if the values are the same
 ---
 ---
 ---# TypeError: multiple bases have instance lay-out conflict
@@ -628,7 +659,7 @@
 ---
 ---
 ---class C:
----    __slots__ = ("a", "b")
+---    __slots__ = ('a', 'b')
 ---
 ---
 ---# fine
@@ -665,10 +696,11 @@
 ---Classes whose `__slots__` values cannot be determined statically are not always considered disjoint
 ---bases by ty. Static definitions can include string literals, fixed-length tuples, and literal lists,
 ---sets, or dictionaries of string literals.
----@field ["instance-layout-conflict"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['instance-layout-conflict']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects call arguments whose type is not assignable to the corresponding typed parameter.
@@ -678,10 +710,11 @@
 ---Passing an argument of a type the function (or callable object) does not accept violates the
 ---expectations of the function author. It may cause unexpected runtime errors within the body of the
 ---function.
----@field ["invalid-argument-type"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-argument-type']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for assignments where the type of the value is not [assignable to] the type of the assignee.
@@ -690,17 +723,18 @@
 ---
 ---Such assignments break the rules of the type system and weaken a type checker's ability to
 ---accurately reason about your code.
----@field ["invalid-assignment"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-assignment']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for assignments to class variables from instances and assignments to instance-only attributes
 ---from their class. Also checks for reads and writes of generic instance attributes through a generic
 ---class or a specialized generic alias.
 ---
----An "instance-only" variable is one which is only ever assigned to or declared when accessed via
+---An 'instance-only' variable is one which is only ever assigned to or declared when accessed via
 ---`self` in an instance method.
 ---
 ---A generic instance attribute has a type that depends on the class's type parameters. Specializing a
@@ -712,10 +746,11 @@
 ---
 ---Incorrect assignments break the rules of the type system and weaken a type checker's ability to
 ---accurately reason about your code.
----@field ["invalid-attribute-access"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-attribute-access']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `await` being used with types that are not [Awaitable][awaitable-abc].
@@ -723,10 +758,11 @@
 ---**Why is this bad?**
 ---
 ---Such expressions will lead to `TypeError` being raised at runtime.
----@field ["invalid-await"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-await']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for class definitions that have bases which will lead to exceptions at runtime.
@@ -735,10 +771,11 @@
 ---
 ---At runtime, a class base must either be an instance of `type` or have a valid `__mro_entries__`
 ---method. A class base that fails both criteria will lead to `TypeError` being raised at runtime.
----@field ["invalid-base"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-base']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for expressions used in `with` statements that do not implement the context manager protocol.
@@ -746,10 +783,11 @@
 ---**Why is this bad?**
 ---
 ---Such a statement will raise `TypeError` at runtime.
----@field ["invalid-context-manager"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-context-manager']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for invalid applications of the `@dataclass` decorator.
@@ -769,10 +807,11 @@
 ---  - `TypedDict` classes always create instances of `dict` at runtime when they are instantiated, so
 ---     applying the `@dataclass` decorator to these classes serves no useful purpose and is likely a
 ---     mistake.
----@field ["invalid-dataclass"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-dataclass']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for dataclass definitions where required positional-or-keyword fields are defined after
@@ -780,14 +819,15 @@
 ---
 ---**Why is this bad?**
 ---
----In dataclasses, all positional-or-keyword fields that are "required" (do not have default values)
+---In dataclasses, all positional-or-keyword fields that are 'required' (do not have default values)
 ---must be defined before any positional-or-keyword fields with default values. `@dataclass` raises
 ---`TypeError` at runtime if the generated `__init__` would place a required positional-or-keyword
 ---parameter after one with a default.
----@field ["invalid-dataclass-field-order"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-dataclass-field-order']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for dataclass definitions that have both `frozen=True` and a custom `__setattr__` or
@@ -799,10 +839,11 @@
 ---`FrozenInstanceError` to emulate immutability.
 ---
 ---Overriding either of these methods raises a runtime error.
----@field ["invalid-dataclass-override"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-dataclass-override']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks whether a dataclass's `__post_init__` method accepts the arguments passed by the generated
@@ -814,10 +855,11 @@
 ---`InitVar` field as a positional argument to the `__post_init__` method. If the number or kind of
 ---parameters is incompatible with that call, constructing an instance raises `TypeError`. If a
 ---parameter has an incompatible type, the method can receive a value it cannot handle.
----@field ["invalid-dataclass-post-init"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-dataclass-post-init']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for declarations where the inferred type of an existing symbol is not [assignable to] its
@@ -827,10 +869,11 @@
 ---
 ---Such declarations break the rules of the type system and weaken a type checker's ability to
 ---accurately reason about your code.
----@field ["invalid-declaration"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-declaration']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for enum members that have explicit type annotations.
@@ -843,10 +886,11 @@
 ---
 ---In CPython's `enum` module, annotated assignments with values are still treated as members at
 ---runtime, but the annotation will confuse readers of the code.
----@field ["invalid-enum-member-annotation"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['invalid-enum-member-annotation']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for exception handlers that catch non-exception classes.
@@ -854,10 +898,11 @@
 ---**Why is this bad?**
 ---
 ---Catching classes that do not inherit from `BaseException` will raise a `TypeError` at runtime.
----@field ["invalid-exception-caught"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-exception-caught']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for methods that are decorated with `@override` but do not override any method in a
@@ -867,10 +912,11 @@
 ---
 ---Decorating a method with `@override` declares to the type checker that the intention is that it
 ---should override a method from a superclass.
----@field ["invalid-explicit-override"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-explicit-override']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `return` statements where the value returned is inconsistent with the function's
@@ -880,10 +926,11 @@
 ---
 ---A caller relying on the annotated return type can receive a value of an unexpected type and fail at
 ---runtime.
----@field ["invalid-explicit-return"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-explicit-return']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for dataclasses with invalid frozen inheritance:
@@ -894,10 +941,11 @@
 ---**Why is this bad?**
 ---
 ---Python raises a `TypeError` at runtime when either of these inheritance patterns occurs.
----@field ["invalid-frozen-dataclass-subclass"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-frozen-dataclass-subclass']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks whether a generator function's return annotation allows the generator object it produces.
@@ -910,10 +958,11 @@
 ---`types.AsyncGeneratorType[Never, object]`. Other return-type annotations contradict what the
 ---function does; a caller relying on the annotated return type could receive a generator object
 ---instead of the expected type and fail at runtime.
----@field ["invalid-generator-return-type"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-generator-return-type']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for the creation of invalid generic classes.
@@ -922,10 +971,11 @@
 ---
 ---There are several requirements that you must follow when defining a generic class. Many of these
 ---result in `TypeError` being raised at runtime if they are violated.
----@field ["invalid-generic-class"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-generic-class']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for enum classes that are also generic.
@@ -935,10 +985,11 @@
 ---Enum classes cannot be generic. Python does not support generic enums: attempting to create one will
 ---either result in an immediate `TypeError` at runtime, or will create a class that cannot be
 ---specialized in the way that a normal generic class can.
----@field ["invalid-generic-enum"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-generic-enum']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `type: ignore` and `ty: ignore` comments that are syntactically incorrect.
@@ -946,16 +997,17 @@
 ---**Why is this bad?**
 ---
 ---A syntactically incorrect ignore comment is probably a mistake and is useless.
----@field ["invalid-ignore-comment"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['invalid-ignore-comment']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects nonempty functions that can reach the end of their body and implicitly return `None`,
 ---despite the fact that their return-type annotations do not allow `None` to be returned.
 ---
----This rule only covers functions with non-empty bodies. Functions with empty "stub" bodies are
+---This rule only covers functions with non-empty bodies. Functions with empty 'stub' bodies are
 ---covered by the separate [`invalid-implicit-return-in-function-with-stub-body`](#invalid-implicit-return-in-function-with-stub-body) rule.
 ---
 ---**Why is this bad?**
@@ -968,10 +1020,11 @@
 ---annotation is `None` or a supertype of `None`. For a synchronous generator function annotated with
 ---`Generator[YieldType, SendType, ReturnType]` or similar, an implicit return is only allowed if
 ---`ReturnType` is `None` or a supertype of `None`.
----@field ["invalid-implicit-return"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-implicit-return']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects functions with stub-like bodies whose return-type annotations exclude `None`.
@@ -996,10 +1049,11 @@
 ---  - Abstract methods decorated with `@abstractmethod`
 ---  - Overload declarations decorated with `@overload`
 ---  - Functions in `if TYPE_CHECKING` blocks
----@field ["invalid-implicit-return-in-function-with-stub-body"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-implicit-return-in-function-with-stub-body']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for type variables from outer scopes in an explicit annotation of the `self` parameter of
@@ -1012,16 +1066,17 @@
 ---make their meaning ambiguous. The
 ---[typing specification](https://typing.python.org/en/latest/spec/constructors.html#init-method)
 ---allows type variables scoped to `__init__` instead.
----@field ["invalid-init-type-variable"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-init-type-variable']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for parameters that appear to be attempting to use the legacy convention to specify that a
 ---parameter is positional-only, but do so incorrectly.
 ---
----The "legacy convention" for specifying positional-only parameters was specified in
+---The 'legacy convention' for specifying positional-only parameters was specified in
 ---[PEP 484][pep-484]. Parameters whose names start but do not end with `__` should be considered
 ---positional-only by type checkers. [PEP 570][pep-570], introduced in Python 3.8, added dedicated
 ---syntax for specifying positional-only parameters, rendering the legacy convention obsolete. However,
@@ -1036,10 +1091,11 @@
 ---In most cases, a type checker will not consider a parameter to be positional-only if it comes after
 ---a positional-or-keyword parameter, even if its name starts with `__`. This may be unexpected if the
 ---author intended to use the legacy convention.
----@field ["invalid-legacy-positional-parameter"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['invalid-legacy-positional-parameter']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for the creation of invalid legacy `TypeVar`s
@@ -1047,10 +1103,11 @@
 ---**Why is this bad?**
 ---
 ---There are several requirements that you must follow when creating a legacy `TypeVar`.
----@field ["invalid-legacy-type-variable"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-legacy-type-variable']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for invalid match patterns.
@@ -1061,10 +1118,11 @@
 ---  - Using a non-type object in a class pattern.
 ---  - Providing positional subpatterns when `__match_args__` is missing or has an invalid static type.
 ---  - Matching against `collections.abc.Callable` with positional subpatterns.
----@field ["invalid-match-pattern"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-match-pattern']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for arguments to `metaclass=` that are invalid.
@@ -1073,10 +1131,11 @@
 ---
 ---Python allows arbitrary expressions to be used as the argument to `metaclass=`. These expressions,
 ---however, need to be callable and accept the same arguments as `type.__new__`.
----@field ["invalid-metaclass"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-metaclass']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for imports that fail when calling a module-level `__getattr__` function.
@@ -1085,10 +1144,11 @@
 ---
 ---If a module defines `__getattr__`, Python calls it when a `from` import requests a name that is not
 ---otherwise defined. The import raises an exception if `__getattr__` cannot accept the requested name.
----@field ["invalid-module-getattr-call"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-module-getattr-call']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for invalid definitions of `typing.NamedTuple` and `collections.namedtuple` classes.
@@ -1097,10 +1157,11 @@
 ---
 ---An invalidly defined `NamedTuple` class may lead to the type checker drawing incorrect conclusions.
 ---It may also lead to errors at runtime, such as `ValueError`, `TypeError`, or `AttributeError`.
----@field ["invalid-named-tuple"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-named-tuple']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for subclass members that override inherited `NamedTuple` fields.
@@ -1109,10 +1170,11 @@
 ---
 ---Reusing an inherited `NamedTuple` field name in a subclass creates a class where tuple indexing and
 ---`repr()` still reflect the original field, while attribute access follows the subclass member.
----@field ["invalid-named-tuple-override"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['invalid-named-tuple-override']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for the creation of invalid `NewType`s
@@ -1120,10 +1182,11 @@
 ---**Why is this bad?**
 ---
 ---There are several requirements that you must follow when creating a `NewType`.
----@field ["invalid-newtype"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-newtype']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for default values that can't be assigned to the parameter's annotated type.
@@ -1132,10 +1195,11 @@
 ---
 ---This breaks the rules of the type system and weakens a type checker's ability to accurately reason
 ---about your code.
----@field ["invalid-parameter-default"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-parameter-default']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for the creation of invalid `ParamSpec`s
@@ -1143,10 +1207,11 @@
 ---**Why is this bad?**
 ---
 ---There are several requirements that you must follow when creating a `ParamSpec`.
----@field ["invalid-paramspec"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-paramspec']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for protocol classes that are invalid at runtime or do not satisfy the typing specification.
@@ -1155,10 +1220,11 @@
 ---
 ---An invalidly defined protocol class may lead to the type checker inferring unexpected things or
 ---accepting unsafe operations. Some invalid protocol definitions also raise `TypeError` at runtime.
----@field ["invalid-protocol"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-protocol']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `raise` statements that raise non-exceptions or use invalid causes for their raised
@@ -1169,10 +1235,11 @@
 ---Only subclasses or instances of `BaseException` can be raised. For an exception's cause, the same
 ---rules apply, except that `None` is also permitted. Violating these rules results in a `TypeError` at
 ---runtime.
----@field ["invalid-raise"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-raise']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects `super()` calls where:
@@ -1190,10 +1257,11 @@
 ---    - `issubclass(obj, type)` is `True`
 ---
 ---Violating this relationship will raise a `TypeError` at runtime.
----@field ["invalid-super-argument"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-super-argument']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for string-literal annotations where the string cannot be parsed as a Python expression.
@@ -1206,10 +1274,11 @@
 ---Type annotations are permitted to be string-literal expressions, in order to enable forward
 ---references to names not yet defined. However, it must be possible to parse the contents of that
 ---string literal as a normal Python expression.
----@field ["invalid-syntax-in-forward-annotation"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-syntax-in-forward-annotation']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for classes decorated with `@functools.total_ordering` that don't define any ordering method
@@ -1219,10 +1288,11 @@
 ---
 ---The `@total_ordering` decorator requires the class to define at least one ordering method. If none
 ---is defined, Python raises a `ValueError` at runtime.
----@field ["invalid-total-ordering"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-total-ordering']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for the creation of invalid `TypeAliasType`s
@@ -1230,10 +1300,11 @@
 ---**Why is this bad?**
 ---
 ---There are several requirements that you must follow when creating a `TypeAliasType`.
----@field ["invalid-type-alias-type"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-type-alias-type']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for invalid type arguments in explicit type specialization.
@@ -1243,10 +1314,11 @@
 ---Providing the wrong number of type arguments or type arguments that don't satisfy the type
 ---variable's bounds or constraints will lead to incorrect type inference and may indicate a
 ---misunderstanding of the generic type's interface.
----@field ["invalid-type-arguments"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-type-arguments']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for a value other than `False` assigned to the `TYPE_CHECKING` variable, or an annotation not
@@ -1259,10 +1331,11 @@
 ---`typing_extensions`, but it can also be defined locally. If defined locally, it must be assigned the
 ---value `False` at runtime; the type checker will consider its value to be `True`. If annotated, it
 ---must be annotated as a type that can accept `bool` values.
----@field ["invalid-type-checking-constant"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-type-checking-constant']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for expressions that are used as [type expressions] but cannot validly be interpreted as
@@ -1271,10 +1344,11 @@
 ---**Why is this bad?**
 ---
 ---Such expressions cannot be understood by ty. In some cases, they might raise errors at runtime.
----@field ["invalid-type-form"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-type-form']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for type guard functions without a first non-self-like non-keyword-only non-variadic
@@ -1286,10 +1360,11 @@
 ---accept another in addition to `self`/`cls`).
 ---
 ---Extra parameters are allowed. They can affect the narrowed type but are not narrowing targets.
----@field ["invalid-type-guard-definition"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-type-guard-definition']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for [type variables][type variable] whose bounds reference type variables.
@@ -1297,10 +1372,11 @@
 ---**Why is this bad?**
 ---
 ---The bound of a type variable must be a concrete type.
----@field ["invalid-type-variable-bound"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-type-variable-bound']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks that constrained [type variables] have at least two constraints and that none of their
@@ -1309,10 +1385,11 @@
 ---**Why is this bad?**
 ---
 ---A constrained type variable must have at least two constraints.
----@field ["invalid-type-variable-constraints"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-type-variable-constraints']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for [type variables] whose default type is not compatible with the type variable's bound or
@@ -1323,10 +1400,11 @@
 ---If a type variable has a bound, the default must be assignable to that bound (see: [bound rules]).
 ---If a type variable has constraints, the default must be one of the constraints (see:
 ---[constraint rules]).
----@field ["invalid-type-variable-default"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-type-variable-default']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects invalid `TypedDict` field declarations.
@@ -1335,10 +1413,11 @@
 ---
 ---`TypedDict` subclasses cannot redefine inherited fields incompatibly. Doing so breaks the subtype
 ---guarantees that `TypedDict` inheritance is meant to preserve.
----@field ["invalid-typed-dict-field"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-typed-dict-field']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects errors in `TypedDict` class headers, such as unexpected arguments or invalid base classes.
@@ -1348,10 +1427,11 @@
 ---The typing spec states that `TypedDict`s are not permitted to have custom metaclasses. Using `**`
 ---unpacking in a `TypedDict` header is also prohibited by ty, as it means that ty cannot statically
 ---determine whether keys in the `TypedDict` are intended to be required or optional.
----@field ["invalid-typed-dict-header"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-typed-dict-header']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for invalid keys when accessing or assigning items on a `TypedDict`.
@@ -1361,10 +1441,11 @@
 ---**Why is this bad?**
 ---
 ---Reading a missing key raises `KeyError`. Assigning to an undeclared key can silently add it to the dictionary.
----@field ["invalid-typed-dict-key"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-typed-dict-key']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects unsupported statements in `TypedDict` class bodies.
@@ -1379,16 +1460,17 @@
 ---**Why is this bad?**
 ---
 ---A `TypedDict` class declaration exists primarily for type-checking purposes. At runtime,
----"instantiating" a `TypedDict` simply creates an instance of `dict`. Any methods defined on the
----class, or any values assigned to fields in the class body, will not be available on "instances" of
+---'instantiating' a `TypedDict` simply creates an instance of `dict`. Any methods defined on the
+---class, or any values assigned to fields in the class body, will not be available on 'instances' of
 ---the `TypedDict`, and therefore likely indicate a mistake on the part of the author of the code.
----@field ["invalid-typed-dict-statement"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-typed-dict-statement']? _.ty.settings.defs.Level
 ---**What it does**
 ---
----Detects `yield` and `yield from` expressions where the "yield" or "send" type is incompatible with
+---Detects `yield` and `yield from` expressions where the 'yield' or 'send' type is incompatible with
 ---the generator function's annotated return type.
 ---
 ---**Why is this bad?**
@@ -1396,10 +1478,11 @@
 ---Yielding a value of a type that doesn't match the generator's declared yield type, or using
 ---`yield from` with a sub-iterator whose yield or send type is incompatible, is a type error that may
 ---cause downstream consumers of the generator to receive values of an unexpected type.
----@field ["invalid-yield"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['invalid-yield']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Reports invalid runtime checks against `Protocol` classes. This includes explicit calls
@@ -1410,10 +1493,11 @@
 ---**Why is this bad?**
 ---
 ---These calls (implicit or explicit) raise `TypeError` at runtime.
----@field ["isinstance-against-protocol"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['isinstance-against-protocol']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Reports runtime checks against `TypedDict` classes. This includes explicit calls to
@@ -1422,10 +1506,11 @@
 ---**Why is this bad?**
 ---
 ---Using a `TypedDict` class in these contexts raises `TypeError` at runtime.
----@field ["isinstance-against-typed-dict"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['isinstance-against-typed-dict']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects method overrides that rename a positional-or-keyword parameter or make it positional-only.
@@ -1434,10 +1519,11 @@
 ---
 ---Code that uses the base class's interface can pass the argument by keyword.
 ---The same call may raise `TypeError` on an instance of the subclass.
----@field ["lost-keyword-for-regular-parameter"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['lost-keyword-for-regular-parameter']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks whether the class name passed to a functional enum constructor, such as `Enum`, `IntEnum`, or
@@ -1459,10 +1545,11 @@
 ---
 ---This rule's autofix is always marked as unsafe because the runtime name may intentionally differ
 ---from the variable name.
----@field ["mismatched-enum-name"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['mismatched-enum-name']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks whether the `typename` passed to `typing.NamedTuple` or `collections.namedtuple` differs from
@@ -1485,10 +1572,11 @@
 ---
 ---This rule's autofix is always marked as unsafe because the runtime name may intentionally differ
 ---from the variable name.
----@field ["mismatched-namedtuple-name"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['mismatched-namedtuple-name']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks whether the name passed to `NewType` differs from the assigned variable, or if ty cannot
@@ -1508,10 +1596,11 @@
 ---  - The `name` argument is more complex than a single string literal or a simple variable name like
 ---    `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
 ---    side effects.
----@field ["mismatched-newtype-name"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['mismatched-newtype-name']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks whether the name passed to `ParamSpec` differs from the assigned variable, or if ty cannot
@@ -1531,10 +1620,11 @@
 ---  - The `name` argument is more complex than a single string literal or a simple variable name like
 ---    `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
 ---    side effects.
----@field ["mismatched-paramspec-name"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['mismatched-paramspec-name']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `builtins.sentinel` and `typing_extensions.Sentinel` definitions whose `name` argument
@@ -1555,10 +1645,11 @@
 ---
 ---This rule's autofix is always marked as unsafe because the runtime name may intentionally differ
 ---from the variable name.
----@field ["mismatched-sentinel-name"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['mismatched-sentinel-name']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks whether the name passed to `TypeAliasType` differs from the assigned variable, or if ty
@@ -1577,10 +1668,11 @@
 ---  - The `name` argument is more complex than a single string literal or a simple variable name like
 ---    `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
 ---    side effects.
----@field ["mismatched-type-alias-name"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['mismatched-type-alias-name']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks whether the name passed to the functional form of `TypedDict` differs from the assigned
@@ -1599,10 +1691,11 @@
 ---  - The `typename` argument is more complex than a single string literal or a simple variable name
 ---    like `x`. Replacing a more complex expression can remove comments between adjacent literals or
 ---    skip side effects.
----@field ["mismatched-typeddict-name"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['mismatched-typeddict-name']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks whether the name passed to `TypeVar` differs from the assigned variable, or if ty cannot
@@ -1621,10 +1714,11 @@
 ---  - The `name` argument is more complex than a single string literal or a simple variable name like
 ---    `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
 ---    side effects.
----@field ["mismatched-typevar-name"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['mismatched-typevar-name']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks whether the name passed to `TypeVarTuple` differs from the assigned variable, or if ty cannot
@@ -1643,10 +1737,11 @@
 ---  - The `name` argument is more complex than a single string literal or a simple variable name like
 ---    `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
 ---    side effects.
----@field ["mismatched-typevartuple-name"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['mismatched-typevartuple-name']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `@final` or `@override` decorators applied to the wrong definition of an overloaded
@@ -1657,10 +1752,11 @@
 ---
 ---These decorators apply to the whole method. Placing one on an individual overload suggests that only
 ---that overload is final or overrides a superclass method.
----@field ["misplaced-overload-decorator"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['misplaced-overload-decorator']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for missing required arguments in a call.
@@ -1668,10 +1764,11 @@
 ---**Why is this bad?**
 ---
 ---Failing to provide a required argument will raise a `TypeError` at runtime.
----@field ["missing-argument"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['missing-argument']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for references to attributes that ty cannot find on the object's type.
@@ -1683,10 +1780,11 @@
 ---Accessing an unbound attribute will raise an `AttributeError` at runtime.
 ---An unresolved attribute is not guaranteed to exist from the type alone,
 ---so this could also indicate that the object is not of the type that the user expects.
----@field ["missing-attribute"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['missing-attribute']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for imports from installable packages that the current project or PEP 723 script does not
@@ -1707,10 +1805,11 @@
 ---
 ---See uv's [guide to managing dependencies](https://docs.astral.sh/uv/concepts/projects/dependencies/)
 ---for how to add these declarations.
----@field ["missing-direct-dependency"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['missing-direct-dependency']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for names in a `from ... import ...` statement that ty cannot find in the resolved module.
@@ -1720,10 +1819,11 @@
 ---
 ---Importing a missing name from an existing module raises `ImportError` at runtime. Check the spelling
 ---of the imported name and whether the installed version of the module provides it.
----@field ["missing-module-member"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['missing-module-member']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for overloaded functions and methods without a required implementation. An implementation can
@@ -1739,10 +1839,11 @@
 ---The `@overload` definitions describe the calls a type checker should accept. A separate
 ---implementation handles those calls at runtime. Calling an overloaded function without an
 ---implementation raises `NotImplementedError`.
----@field ["missing-overload-implementation"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['missing-overload-implementation']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for methods that override a method or attribute in a superclass but are not decorated with
@@ -1756,10 +1857,11 @@
 ---Without an `@override` annotation, refactors can silently change whether a method is an override.
 ---Requiring `@override` on every override lets ty report when an intended override stops overriding
 ---anything, and when a method unexpectedly starts overriding a superclass member.
----@field ["missing-override-decorator"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['missing-override-decorator']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for assignments to declared attributes that have no matching `__slots__` entry on the class
@@ -1767,7 +1869,7 @@
 ---
 ---**Why is this bad?**
 ---
----Most Python objects store their attributes in an "instance dictionary". Assigning to a new attribute
+---Most Python objects store their attributes in an 'instance dictionary'. Assigning to a new attribute
 ---adds an entry to this dictionary; deleting that attribute removes it again. Accordingly, most Python
 ---objects allow for **arbitrary attributes to be set and read**. The advantage of this is that it
 ---allows for many dynamic features; the disadvantage is that it can be costly in terms of memory, and
@@ -1784,14 +1886,15 @@
 ---```
 ---
 ---Defining `__slots__` lets a class reserve space for a fixed set of instance attributes instead.
----Unless an instance dictionary is inherited from a base class or requested by including `"__dict__"`
+---Unless an instance dictionary is inherited from a base class or requested by including `'__dict__'`
 ---in `__slots__`, instances of the class have no dictionary in which to store additional attributes.
 ---Attempting to assign to an attribute not declared in `__slots__` will often raise `AttributeError`
 ---at runtime if the instance has no instance dictionary.
----@field ["missing-slot"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['missing-slot']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for cases where failing to provide a type argument for a generic type leads to the type being
@@ -1803,10 +1906,11 @@
 ---your code. For example, if a function is annotated as returning `list`, ty treats its return type as
 ---`list[Unknown]`. ty therefore accepts the result as an argument to `str.join`, which expects an
 ---iterable of strings, even if the function returns a list of integers at runtime:
----@field ["missing-type-argument"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['missing-type-argument']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects missing required keys when constructing `TypedDict` instances.
@@ -1815,10 +1919,11 @@
 ---
 ---`TypedDict` requires all non-optional keys to be provided during construction. Missing items can
 ---lead to a `KeyError` at runtime.
----@field ["missing-typed-dict-key"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['missing-typed-dict-key']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for reads or deletions of attributes that are present on some members of a union and missing from others.
@@ -1826,10 +1931,11 @@
 ---**Why is this bad?**
 ---
 ---Reading or deleting the attribute raises an `AttributeError` when the runtime value lacks it.
----@field ["missing-union-attribute"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['missing-union-attribute']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for calls to an overloaded function that do not match any of the overloads.
@@ -1839,10 +1945,11 @@
 ---Passing arguments that do not match any overloads of a function (or callable object) violates the
 ---expectations of the function author. It may cause unexpected runtime errors within the body of the
 ---function.
----@field ["no-matching-overload"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['no-matching-overload']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for class definitions that will fail due to non-callable `__init_subclass__` methods.
@@ -1851,10 +1958,65 @@
 ---
 ---If a class defines a non-callable `__init_subclass__` method/attribute, any attempt to subclass that
 ---class will raise a `TypeError` at runtime.
----@field ["non-callable-init-subclass"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
+---```lua
+---default = 'error'
+---```
+---@field ['non-callable-init-subclass']? _.ty.settings.defs.Level
+---**What it does**
 ---
+---Detects `match` statements that may not cover every possible subject value.
+---
+---**Why is this bad?**
+---
+---If no `case` matches, none of the `case` bodies runs, and execution continues after the `match`
+---statement. Missing a `case` can therefore leave a value unhandled, especially when a new member is
+---added to an enum or a union.
+---
+---**Known issues**
+---
+---A guard can prevent a `case` from running even when its pattern matches. ty currently counts a
+---guarded `case` toward exhaustiveness only if it can prove that the guard always succeeds when the
+---pattern matches. Here, every integer satisfies one of the two guards, but ty does not currently
+---attempt to combine the comparisons to prove that the `match` is exhaustive.
+---
+---```py
+---def describe_sign(value: int) -> None:
+---    match value:  # error: [non-exhaustive-match]
+---        case n if n >= 0:
+---            print('nonnegative')
+---        case n if n < 0:
+---            print('negative')
+---```
+---
+---Since the first branch handles every nonnegative integer, the last branch can use a wildcard
+---instead.
+---
+---```py
+---def describe_sign_complete(value: int) -> None:
+---    match value:
+---        case n if n >= 0:
+---            print('nonnegative')
+---        case _:
+---            print('negative')
+---```
+---
+---**Fix safety**
+---
+---
+---ty's autofix appends `case` branches that raise `NotImplementedError`. The fix is unsafe because
+---values that previously fell through the `match` now raise an exception. ty cannot infer what each
+---`case` branch should do, so after applying the fix you need to replace each placeholder with the
+---intended behavior.
+---
+---If `NotImplementedError` is shadowed from the builtin scope, ty will show the suggested `case`
+---branches when rendering the diagnostic on the command line, but will not offer a quick fix in an
+---IDE.
+---
+---```lua
+---default = 'ignore'
+---```
+---@field ['non-exhaustive-match']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Reports attempts to subscript `TypedDict` instances with a key of type `str`.
@@ -1866,10 +2028,11 @@
 ---infer a precise type for the subscript expression.
 ---
 ---`TypedDict`s that explicitly set the `extra_items` keyword are excluded from this check.
----@field ["non-literal-typed-dict-key"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['non-literal-typed-dict-key']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for calls to non-callable objects.
@@ -1877,10 +2040,11 @@
 ---**Why is this bad?**
 ---
 ---Calling a non-callable object will raise a `TypeError` at runtime.
----@field ["not-callable"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['not-callable']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for objects that are not iterable but are used in a context that requires them to be.
@@ -1888,10 +2052,11 @@
 ---**Why is this bad?**
 ---
 ---Iterating over an object that is not iterable will raise a `TypeError` at runtime.
----@field ["not-iterable"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['not-iterable']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for subscripting objects that do not support subscripting.
@@ -1899,10 +2064,11 @@
 ---**Why is this bad?**
 ---
 ---Subscripting an object that does not support it will raise a `TypeError` at runtime.
----@field ["not-subscriptable"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['not-subscriptable']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for methods on subclasses that override superclass methods decorated with `@final`.
@@ -1911,10 +2077,11 @@
 ---
 ---Decorating a method with `@final` declares to the type checker that it should not be overridden on
 ---any subclass.
----@field ["override-of-final-method"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['override-of-final-method']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for class variables on subclasses that override a superclass variable that has been declared
@@ -1924,10 +2091,11 @@
 ---
 ---Declaring a variable as `Final` indicates to the type checker that it should not be overridden on
 ---any subclass.
----@field ["override-of-final-variable"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['override-of-final-variable']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for calls which provide more than one argument for a single parameter.
@@ -1935,10 +2103,11 @@
 ---**Why is this bad?**
 ---
 ---Providing multiple values for a single parameter will raise a `TypeError` at runtime.
----@field ["parameter-already-assigned"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['parameter-already-assigned']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for keyword arguments in calls that match positional-only parameters of the callable.
@@ -1946,10 +2115,11 @@
 ---**Why is this bad?**
 ---
 ---Providing a positional-only parameter as a keyword argument will raise `TypeError` at runtime.
----@field ["positional-only-parameter-as-kwarg"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['positional-only-parameter-as-kwarg']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for possibly missing attributes.
@@ -1959,10 +2129,11 @@
 ---Expressions such as `x[y]` and `Foo()` call methods under the hood (`__getitem__` and
 ---`__new__`/`__init__` respectively). Calling a missing method can lead to an exception such as
 ---`TypeError` being raised at runtime.
----@field ["possibly-missing-attribute"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['possibly-missing-attribute']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for implicit calls to possibly missing methods.
@@ -1971,10 +2142,11 @@
 ---
 ---Expressions such as `x[y]` and `x * y` call methods under the hood (`__getitem__` and `__mul__`
 ---respectively). Calling a missing method will raise an `AttributeError` at runtime.
----@field ["possibly-missing-implicit-call"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['possibly-missing-implicit-call']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for imports of symbols that may be missing.
@@ -1982,10 +2154,11 @@
 ---**Why is this bad?**
 ---
 ---Importing a missing module or name will raise a `ModuleNotFoundError` or `ImportError` at runtime.
----@field ["possibly-missing-import"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['possibly-missing-import']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for accesses of submodules that might not've been imported.
@@ -1995,10 +2168,11 @@
 ---When module `a` has a submodule `b`, `import a` isn't generally enough to let you access `a.b.` You
 ---either need to explicitly `import a.b`, or else you need the `__init__.py` file of `a` to include
 ---`from . import b`. Without one of those, `a.b` is an `AttributeError`.
----@field ["possibly-missing-submodule"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['possibly-missing-submodule']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for references to names that are possibly not defined.
@@ -2006,23 +2180,25 @@
 ---**Why is this bad?**
 ---
 ---Using an undefined variable will raise a `NameError` at runtime.
----@field ["possibly-unresolved-reference"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['possibly-unresolved-reference']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for extra keyword arguments that Pydantic silently discards when a model uses
----`extra="ignore"`, either implicitly or explicitly.
+---`extra='ignore'`, either implicitly or explicitly.
 ---
 ---**Why is this bad?**
 ---
 ---A discarded argument has no effect on the constructed model, but it may indicate a misspelled field
 ---name or an incorrect assumption about the model's schema.
----@field ["pydantic-discarded-extra-argument"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['pydantic-discarded-extra-argument']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for raw-strings in type annotation positions.
@@ -2030,10 +2206,11 @@
 ---**Why is this bad?**
 ---
 ---Static analysis tools like ty can't analyze type annotations that use raw-string notation.
----@field ["raw-string-type-annotation"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['raw-string-type-annotation']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects redundant `cast` calls where the value already has the target type.
@@ -2041,10 +2218,11 @@
 ---**Why is this bad?**
 ---
 ---These casts have no effect and can be removed.
----@field ["redundant-cast"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['redundant-cast']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects boolean conditions where the condition can be statically inferred to be always true or
@@ -2067,10 +2245,11 @@
 ---and can often lead to incorrect behavior. If an `if` condition is inferred as always false,
 ---moreover, ty will infer all code within that `if` branch as being unreachable, and will not report
 ---any diagnostics on code in that region.
----@field ["redundant-condition"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['redundant-condition']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects boolean conditions where the condition can be statically inferred to be always true or
@@ -2086,7 +2265,7 @@
 ---    such as `1` or `0`.
 ---- Short-circuit evaluation means the condition can be guaranteed to be always truthy or always falsy
 ---    despite fixed truthiness not being guaranteed by the inferred type of the expression's value
----    (see "Short-circuiting boolean conditions" below for an example).
+---    (see 'Short-circuiting boolean conditions' below for an example).
 ---- The condition uses a walrus operator (`:=`). The assignment's side effect may be intentional, even
 ---    when its result has fixed truthiness.
 ---
@@ -2096,10 +2275,11 @@
 ---and can often lead to incorrect behavior. If an `if` condition is inferred as always false,
 ---moreover, ty will infer all code within that `if` branch as being unreachable, and will not report
 ---any diagnostics on code in that region.
----@field ["redundant-condition-strict"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['redundant-condition-strict']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for redundant combinations of the `ClassVar` and `Final` type qualifiers.
@@ -2111,10 +2291,11 @@
 ---
 ---Note that this diagnostic is not emitted for dataclass fields or protocol members, where
 ---`ClassVar[Final[int]]` has a distinct meaning from `Final[int]`.
----@field ["redundant-final-classvar"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['redundant-final-classvar']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for renamed rules in `ty: ignore` and `type: ignore[ty:...]` comments.
@@ -2123,10 +2304,11 @@
 ---
 ---When ty renames a rule, the old name still works in ignore comments.
 ---Prefer the current name to keep ignore comments consistent across your codebase.
----@field ["renamed-rule-in-ignore-comment"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['renamed-rule-in-ignore-comment']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for type variables in nested generic classes or functions that shadow type variables from an
@@ -2135,10 +2317,11 @@
 ---**Why is this bad?**
 ---
 ---Shadowing type variables makes the code confusing and is disallowed by the typing spec.
----@field ["shadowed-type-variable"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['shadowed-type-variable']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for functions and methods with only one `@overload` declaration.
@@ -2148,10 +2331,11 @@
 ---An overload describes one of several ways to call a function. If one signature describes all valid
 ---calls, keep the implementation and remove the overload declaration. In a stub file, keep the
 ---declaration and remove the `@overload` decorator.
----@field ["single-overload"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['single-overload']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Makes sure that the argument of `static_assert` is statically known to be true.
@@ -2160,10 +2344,11 @@
 ---
 ---A `static_assert` call represents an explicit request from the user for the type checker to emit an
 ---error if the argument cannot be verified to evaluate to `True` in a boolean context.
----@field ["static-assert-error"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['static-assert-error']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for classes that inherit from a dataclass with `order=True`.
@@ -2177,10 +2362,11 @@
 ---
 ---This violates the [Liskov Substitution Principle][liskov-substitution-principle] because child class
 ---instances cannot be used in all contexts where parent class instances are expected.
----@field ["subclass-of-dataclass-with-order"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['subclass-of-dataclass-with-order']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for classes that subclass final classes.
@@ -2188,10 +2374,11 @@
 ---**Why is this bad?**
 ---
 ---Decorating a class with `@final` declares to the type checker that it should not be subclassed.
----@field ["subclass-of-final-class"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['subclass-of-final-class']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for calls to `super()` inside methods of `NamedTuple` classes.
@@ -2199,10 +2386,11 @@
 ---**Why is this bad?**
 ---
 ---Using `super()` in a method of a `NamedTuple` class will raise an exception at runtime.
----@field ["super-call-in-named-tuple-method"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['super-call-in-named-tuple-method']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `TypeIs[T]` return annotations where `T` can overlap with the declared type of the
@@ -2242,10 +2430,11 @@
 ---is a `T`. Checking that `T` is [assignable to] the parameter type helps catch mistakes in the choice
 ---of `T`. A target that is too broad can be a sign that the annotation describes a different test from
 ---the one the function performs.
----@field ["suspicious-type-is-narrowing"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['suspicious-type-is-narrowing']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for calls that pass more positional arguments than the callable can accept.
@@ -2253,10 +2442,11 @@
 ---**Why is this bad?**
 ---
 ---Passing too many positional arguments will raise `TypeError` at runtime.
----@field ["too-many-positional-arguments"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['too-many-positional-arguments']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects suspicious truthiness tests of `Callable`-typed values and unions of callable types.
@@ -2267,10 +2457,11 @@
 ---If `predicate` is a variable inferred as having a `Callable` type, therefore, a boolean test such as
 ---`if predicate:` is usually not what you want; `if predicate()` (or similar) is usually what was
 ---intended.
----@field ["truthiness-test-of-callable"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['truthiness-test-of-callable']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects boolean conditions where variables typed as `Iterable`, `Iterator`, `Generator` or similar
@@ -2283,10 +2474,11 @@
 ---truthy if they do not define `__len__` or `__bool__`. The classic example of this is a generator:
 ---unevaluated generators in Python are always truthy, even if they do not yield any elements at
 ---runtime.
----@field ["truthiness-test-of-iterable"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['truthiness-test-of-iterable']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects truthiness checks of unions with `None` whose non-`None` part can also be falsy, like an
@@ -2303,10 +2495,11 @@
 ---object of type `int | None` can still be falsy even if it is an integer, since `0` is falsy. Boolean
 ---tests on objects of type `str | None`, `bytes | None`, or `list | None` have similar pitfalls: an
 ---empty string, bytestring, or list is also falsy in Python.
----@field ["truthiness-test-of-none-union"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['truthiness-test-of-none-union']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `assert_type()` and `assert_never()` calls where the actual type is not the same as the
@@ -2315,10 +2508,11 @@
 ---**Why is this bad?**
 ---
 ---`assert_type()` allows confirming the inferred type of a certain value.
----@field ["type-assertion-failure"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['type-assertion-failure']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects invalid `super()` calls where implicit arguments like the enclosing class or first method
@@ -2329,10 +2523,11 @@
 ---When `super()` is used without arguments, Python tries to find two things: the nearest enclosing
 ---class and the first argument of the immediately enclosing function (typically self or cls). If
 ---either of these is missing, the call will fail at runtime with a `RuntimeError`.
----@field ["unavailable-implicit-super-arguments"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['unavailable-implicit-super-arguments']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for type variables that are used in a scope where they are not bound to any enclosing generic
@@ -2341,10 +2536,11 @@
 ---**Why is this bad?**
 ---
 ---Using a type variable outside of a scope that binds it has no well-defined meaning.
----@field ["unbound-type-variable"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['unbound-type-variable']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for calls to `reveal_type` without importing it.
@@ -2352,10 +2548,11 @@
 ---**Why is this bad?**
 ---
 ---Using `reveal_type` without importing it will raise a `NameError` at runtime.
----@field ["undefined-reveal"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['undefined-reveal']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for keyword arguments in calls that don't match any parameter of the callable.
@@ -2363,10 +2560,11 @@
 ---**Why is this bad?**
 ---
 ---Providing an unknown keyword argument will raise `TypeError` at runtime.
----@field ["unknown-argument"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['unknown-argument']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `ty: ignore[code]` or `type: ignore[ty:code]` comments where `code` isn't a known lint
@@ -2376,10 +2574,11 @@
 ---
 ---A `ty: ignore[code]` or a `type: ignore[ty:code]` directive with a `code` that doesn't match any
 ---known rule will not suppress any type errors, and is probably a mistake.
----@field ["unknown-rule-in-ignore-comment"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['unknown-rule-in-ignore-comment']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Reports `TypedDict` constructions where an unknown key is or may be provided.
@@ -2388,10 +2587,11 @@
 ---
 ---An unexpected key in a constructor often means a field name was misspelled.
 ---Even an implicitly open `TypedDict` rejects an explicitly supplied key it does not declare.
----@field ["unknown-typed-dict-constructor-key"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['unknown-typed-dict-constructor-key']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects variables declared as `global` in an inner scope that have no explicit bindings or
@@ -2402,10 +2602,11 @@
 ---Function bodies with `global` statements can run in any order (or not at all), which makes it hard
 ---for static analysis tools to infer the types of globals without explicit definitions or
 ---declarations.
----@field ["unresolved-global"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['unresolved-global']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for references to names that are not defined.
@@ -2413,10 +2614,11 @@
 ---**Why is this bad?**
 ---
 ---Using an undefined variable will raise a `NameError` at runtime.
----@field ["unresolved-reference"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['unresolved-reference']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects variable assignments that unsoundly assign a type that is not a [subtype] of a variable's
@@ -2439,17 +2641,17 @@
 ---
 ---
 ---def returns_any() -> Any:
----    return "not an integer"
+---    return 'not an integer'
 ---
 ---
----# error: "Unsound assignment: `Any` is not a subtype of `int`"
+---# error: 'Unsound assignment: `Any` is not a subtype of `int`'
 ---my_integer: int = returns_any()
 ---
 ---# Fails at runtime, even though the type checker infers both operands as being of type `int`!
 ---my_integer + 42
 ---```
 ---
----This rule treats ["fully static"][fully-static] declared types as "typed boundaries" for your code.
+---This rule treats ['fully static'][fully-static] declared types as 'typed boundaries' for your code.
 ---With this rule enabled, ty would emit an error on the `my_integer: int = returns_any()` assignment,
 ---since the `returns_any()` call is inferred as having type `Any`, and `Any` is not a subtype of
 ---`int`. This helps prevent the unsoundness from spreading far from its original source (in this case,
@@ -2464,7 +2666,7 @@
 ---
 ---
 ---def returns_any() -> Any:
----    return "not an integer"
+---    return 'not an integer'
 ---
 ---
 ---explicitly_dynamic: Any = returns_any()  # no error
@@ -2478,10 +2680,11 @@
 ---```
 ---
 ---This rule works especially well when combined with ty's [`missing-type-argument`](#missing-type-argument) rule.
----@field ["unsound-assignment"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['unsound-assignment']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects `return` statements that unsoundly return a type that is not a [subtype] of the function's
@@ -2502,11 +2705,11 @@
 ---
 ---
 ---def returns_any() -> Any:
----    return "foo"
+---    return 'foo'
 ---
 ---
 ---def returns_int() -> int:
----    # error: "Unsound return statement: `Any` is not a subtype of `int`"
+---    # error: 'Unsound return statement: `Any` is not a subtype of `int`'
 ---    return returns_any()
 ---
 ---
@@ -2514,7 +2717,7 @@
 ---returns_int() + 42
 ---```
 ---
----This rule allows you to use ["fully static"][fully-static] return types as "typed boundaries" for
+---This rule allows you to use ['fully static'][fully-static] return types as 'typed boundaries' for
 ---your code. With this rule enabled, ty would emit an error on the `return returns_any()` statement in
 ---`returns_int`, since the `returns_any()` call is inferred as having type `Any`, and `Any` is not a
 ---subtype of `int`. This helps prevent the unsoundness from spreading far from its original source (in
@@ -2529,7 +2732,7 @@
 ---
 ---
 ---def returns_any() -> Any:
----    return "foo"
+---    return 'foo'
 ---
 ---
 ---# error: [missing-type-argument]
@@ -2547,17 +2750,18 @@
 ---This rule works especially well when combined with ty's [`missing-type-argument`](#missing-type-argument) and
 ---[`unsound-assignment`](#unsound-assignment) rules, as well as the Ruff rules [`ANN201`][ann201], [`ANN202`][ann202],
 ---[`ANN204`][ann204], [`ANN205`][ann205], and [`ANN206`][ann206]. Enabling all these rules at once
----effectively makes it much less likely that a `return` statement can lead to unsoundness "leaking"
+---effectively makes it much less likely that a `return` statement can lead to unsoundness 'leaking'
 ---out of a function unless that function has been *explicitly* annotated with a dynamic type in some
 ---way (`-> Any` or `-> tuple[Any]`, for example).
 ---
 ---This rule is analogous to mypy's [`no-any-return`][no-any-return] error code, which is enabled by
 ---mypy’s [`--strict`][mypy-strict] mode and can also be enabled on its own using mypy’s
 ---[`--warn-return-any`][warn-return-any] option.
----@field ["unsound-return"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['unsound-return']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Detects `yield` and `yield from` expressions that unsoundly yield a type that is not a [subtype] of
@@ -2577,11 +2781,11 @@
 ---
 ---
 ---def returns_any() -> Any:
----    return "not an integer"
+---    return 'not an integer'
 ---
 ---
 ---def integers() -> Generator[int]:
----    # error: "Unsound `yield`: `Any` is not a subtype of `int`"
+---    # error: 'Unsound `yield`: `Any` is not a subtype of `int`'
 ---    yield returns_any()
 ---
 ---
@@ -2589,7 +2793,7 @@
 ---sum(integers())
 ---```
 ---
----This rule treats ["fully static"][fully-static] yield types as "typed boundaries" for your code.
+---This rule treats ['fully static'][fully-static] yield types as 'typed boundaries' for your code.
 ---With this rule enabled, ty would emit an error on the `yield returns_any()` statement in `integers`,
 ---since the `returns_any()` call is inferred as having type `Any`, and `Any` is not a subtype of
 ---`int`. This helps prevent the unsoundness from spreading far from its original source (in this case,
@@ -2605,7 +2809,7 @@
 ---
 ---
 ---def returns_any() -> Any:
----    return "not an integer"
+---    return 'not an integer'
 ---
 ---
 ---def dynamic_yield_type() -> Generator[Any]:
@@ -2614,20 +2818,21 @@
 ---
 ---
 ---def static_yield_type() -> Generator[int, Any, Any]:
----    # error: "Unsound `yield`: `Any` is not a subtype of `int`"
+---    # error: 'Unsound `yield`: `Any` is not a subtype of `int`'
 ---    yield returns_any()
 ---```
 ---
 ---This rule works especially well when combined with ty's [`missing-type-argument`](#missing-type-argument) and
 ---[`unsound-assignment`](#unsound-assignment) rules, as well as the Ruff rules [`ANN201`][ann201], [`ANN202`][ann202],
 ---[`ANN204`][ann204], [`ANN205`][ann205], and [`ANN206`][ann206]. Enabling all these rules at once
----effectively makes it much less likely that a `yield` expression can lead to unsoundness "leaking"
+---effectively makes it much less likely that a `yield` expression can lead to unsoundness 'leaking'
 ---out of a function unless that function has been *explicitly* annotated with a dynamic type in some
 ---way (`-> Generator[Any]` or `-> Generator[tuple[Any]]`, for example).
----@field ["unsound-yield"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['unsound-yield']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for class definitions that have bases which are unsupported by ty.
@@ -2637,10 +2842,11 @@
 ---If a class has a base that is an instance of a complex type such as a union type, ty will not be
 ---able to resolve the [method resolution order] (MRO) for the class. This will lead to an inferior
 ---understanding of your codebase and unpredictable type-checking behavior.
----@field ["unsupported-base"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['unsupported-base']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for bool conversions where the object doesn't correctly implement `__bool__`.
@@ -2649,10 +2855,11 @@
 ---
 ---If an exception is raised when you attempt to evaluate the truthiness of an object, using the object
 ---in a boolean context will fail at runtime.
----@field ["unsupported-bool-conversion"]? _.ty.settings.defs.Level
 ---
----**Default level: `ignore`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['unsupported-bool-conversion']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for dynamic class definitions (using `type()`) that have bases which are unsupported by ty.
@@ -2665,10 +2872,11 @@
 ---If a dynamically created class has a base that is an unsupported type such as `type[T]`, ty will not
 ---be able to resolve the [method resolution order] (MRO) for the class. This may lead to an inferior
 ---understanding of your codebase and unpredictable type-checking behavior.
----@field ["unsupported-dynamic-base"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'ignore'
+---```
+---@field ['unsupported-dynamic-base']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for binary expressions, comparisons, and unary expressions where the operands don't support
@@ -2677,23 +2885,33 @@
 ---**Why is this bad?**
 ---
 ---Attempting to use an unsupported operator will raise a `TypeError` at runtime.
----@field ["unsupported-operator"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'error'
+---```
+---@field ['unsupported-operator']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for coroutines that are used as expression statements without being awaited.
+---
+---The rule recognizes `types.CoroutineType` (the type returned by calls to coroutine functions),
+---`collections.abc.Coroutine`, `typing.Coroutine`, and their explicit subclasses. It also recognizes
+---aliases of these types. A class that implements the `Coroutine` protocol without inheriting from
+---`Coroutine` does not trigger the rule.
+---
+---Other awaitables, such as `asyncio.Task` and `asyncio.Future`, can make progress without being
+---awaited and do not trigger this rule.
 ---
 ---**Why is this bad?**
 ---
 ---Calling an `async def` function returns a coroutine object. If the coroutine is never awaited, the
 ---body of the async function will never execute, which is almost always a bug. Python emits a
 ---`RuntimeWarning: coroutine was never awaited` at runtime in this case.
----@field ["unused-coroutine"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['unused-coroutine']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `ty: ignore` directives that are no longer applicable.
@@ -2702,10 +2920,11 @@
 ---
 ---A `ty: ignore` directive that no longer matches any diagnostic violations is likely included by
 ---mistake, and should be removed to avoid confusion.
----@field ["unused-ignore-comment"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['unused-ignore-comment']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for `type: ignore` directives that are no longer applicable.
@@ -2714,10 +2933,11 @@
 ---
 ---A `type: ignore` directive that no longer matches any diagnostic violations is likely included by
 ---mistake, and should be removed to avoid confusion.
----@field ["unused-type-ignore-comment"]? _.ty.settings.defs.Level
 ---
----**Default level: `warn`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['unused-type-ignore-comment']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for various `@overload`-decorated functions that have non-stub bodies.
@@ -2728,10 +2948,11 @@
 ---implementation function that follows the series of overloads. While it is not illegal to provide a
 ---body for an `@overload`-decorated function, it may indicate a misunderstanding of how the
 ---`@overload` decorator works.
----@field ["useless-overload-body"]? _.ty.settings.defs.Level
 ---
----**Default level: `error`**
----
+---```lua
+---default = 'warn'
+---```
+---@field ['useless-overload-body']? _.ty.settings.defs.Level
 ---**What it does**
 ---
 ---Checks for a step size of zero in slices when the operation is known to fail.
@@ -2739,11 +2960,15 @@
 ---**Why is this bad?**
 ---
 ---Python's built-in sequence types raise a `ValueError` when sliced with a step size of zero.
----@field ["zero-stepsize-in-slice"]? _.ty.settings.defs.Level
+---
+---```lua
+---default = 'error'
+---```
+---@field ['zero-stepsize-in-slice']? _.ty.settings.defs.Level
 
 
 
----@alias _.ty.settings.defs.ReturnTypeInference "never" | "always"
+---@alias _.ty.settings.defs.ReturnTypeInference 'never' | 'always'
 
 
 
@@ -2765,8 +2990,10 @@
 ---Glob patterns can be used in combinations with each other. For example, to suppress errors for
 ---any module where the first component contains the substring `test`, use `*test*.**`.
 ---
----Default value: `[]`
----@field ["allowed-unresolved-imports"]? string[]
+---```lua
+---default = []
+---```
+---@field ['allowed-unresolved-imports']? string[]
 ---A list of module glob patterns whose imports should be replaced with `typing.Any`.
 ---
 ---Unlike `allowed-unresolved-imports`, this setting replaces the module's type information
@@ -2781,8 +3008,10 @@
 ---
 ---When multiple patterns match, later entries take precedence.
 ---
----Default value: `[]`
----@field ["replace-imports-with-any"]? string[]
+---```lua
+---default = []
+---```
+---@field ['replace-imports-with-any']? string[]
 ---Whether ty should respect `type: ignore` comments.
 ---
 ---When set to `false`, `type: ignore` comments are treated like any other normal
@@ -2791,26 +3020,27 @@
 ---Setting this option can be useful when using ty alongside other type checkers or when
 ---you prefer using `ty: ignore` over `type: ignore`.
 ---
----Default value: `true`
----@field ["respect-type-ignore-comments"]? boolean
+---```lua
+---default = true
+---```
+---@field ['respect-type-ignore-comments']? boolean
 ---This setting controls when ty infers return types for functions without an explicit
 ---return type annotation.
----  - `"never"`: Do not infer return types from function bodies. Unannotated functions
+---  - `'never'`: Do not infer return types from function bodies. Unannotated functions
 ---    will have an inferred return type of `Unknown`.
----  - `"always"`: Infer return types for unannotated functions and methods.
+---  - `'always'`: Infer return types for unannotated functions and methods.
 ---
 ---Enabling return type inference will never override explicit return type annotations.
 ---Lambda functions are not affected by this setting and their return type will always
 ---be inferred.
 ---
----Return types for generator functions are currently not inferred, but we plan to
----change this soon.
----
 ---Functions in stubs and `if TYPE_CHECKING` blocks are never considered for return type
 ---inference.
 ---
----Default value: `"never"`
----@field ["return-type-inference"]? _.ty.settings.defs.ReturnTypeInference
+---```lua
+---default = 'never'
+---```
+---@field ['return-type-inference']? _.ty.settings.defs.ReturnTypeInference
 ---Configure ty's behavior regarding type inference and narrowing of equality
 ---checks. Defaults to `false`.
 ---
@@ -2822,37 +3052,37 @@
 ---narrowing opportunities and more conservative assumptions regarding control flow.
 ---
 ---One way in which ty will by default make unsound assumptions is by narrowing an
----object `x` of type `str` to `Literal["a"]` after an `if x == "a"` check. This is
----unsound because a subclass of `str` with value `"a"` will (by default) compare equal
----to `"a"`, but will not be of type `Literal["a"]`:
+---object `x` of type `str` to `Literal['a']` after an `if x == 'a'` check. This is
+---unsound because a subclass of `str` with value `'a'` will (by default) compare equal
+---to `'a'`, but will not be of type `Literal['a']`:
 ---
 ---```pycon
---->>> # `Literal["a"]` can only be inhabited by instances of exactly `str`, not
+--->>> # `Literal['a']` can only be inhabited by instances of exactly `str`, not
 --->>> # subclasses, but str subclasses compare equal by default:
 --->>> class StringSubclass(str): ...
 ---...
---->>> StringSubclass("a") == "a"
+--->>> StringSubclass('a') == 'a'
 ---True
 --->>>
 --->>> # This also applies to `StrEnum`s:
 --->>> from enum import StrEnum
 --->>> class MyEnum(StrEnum):
----...     A = "a"
+---...     A = 'a'
 ---...
---->>> MyEnum.A == "a"
+--->>> MyEnum.A == 'a'
 ---True
 ---```
 ---
----Enabling this option prevents the unsound narrowing of `x` to `Literal["a"]`,
+---Enabling this option prevents the unsound narrowing of `x` to `Literal['a']`,
 ---and instead keeps it as `str`:
 ---
 ---```python
 ---from typing import Literal
 ---
----def parse(value: str) -> Literal["a"] | None:
+---def parse(value: str) -> Literal['a'] | None:
 ---    # with `strict-equality-semantics = true`, no narrowing will occur here,
 ---    # and an error will be emitted on the `return` statement.
----    if value == "a":
+---    if value == 'a':
 ---        return value
 ---    return None
 ---```
@@ -2884,15 +3114,17 @@
 ---
 ---def narrow_match(x: str) -> None:
 ---    match x:
----        case "a":
+---        case 'a':
 ---            # with this option enabled, `x` will still have type `str` here,
 ---            # since this `case` branch will be taken by any object that compares
----            # equal to `"a"`, including subclasses of `str`.
+---            # equal to `'a'`, including subclasses of `str`.
 ---            reveal_type(x)
 ---```
 ---
----Default value: `false`
----@field ["strict-equality-semantics"]? boolean
+---```lua
+---default = false
+---```
+---@field ['strict-equality-semantics']? boolean
 ---Whether ty should use strict narrowing for unspecialized generic classes in
 ---`isinstance()` and `issubclass()` checks, `match` class patterns, and `TypeIs` checks.
 ---
@@ -2908,16 +3140,18 @@
 ---to `list[Unknown]`; items of any type can then be appended to the list. Class
 ---patterns such as `case list():` follow the same behavior.
 ---
----Default value: `false`
----@field ["strict-generic-narrowing"]? boolean
+---```lua
+---default = false
+---```
+---@field ['strict-generic-narrowing']? boolean
 
 
 
----@alias _.ty.settings.defs.PythonPlatform string | "all" | "darwin" | "linux" | "win32"
+---@alias _.ty.settings.defs.PythonPlatform string | 'all' | 'darwin' | 'linux' | 'win32'
 
 
 
----@alias _.ty.settings.defs.SupportedPythonVersion "3.7" | "3.8" | "3.9" | "3.10" | "3.11" | "3.12" | "3.13" | "3.14" | "3.15"
+---@alias _.ty.settings.defs.SupportedPythonVersion '3.7' | '3.8' | '3.9' | '3.10' | '3.11' | '3.12' | '3.13' | '3.14' | '3.15'
 
 
 
@@ -2931,8 +3165,10 @@
 ---This option is similar to mypy's `MYPYPATH` environment variable and pyright's `stubPath`
 ---configuration setting.
 ---
----Default value: `[]`
----@field ["extra-paths"]? _.ty.settings.defs.RelativePathBuf[]
+---```lua
+---default = []
+---```
+---@field ['extra-paths']? _.ty.settings.defs.RelativePathBuf[]
 ---Path to your project's Python environment or interpreter.
 ---
 ---ty uses the `site-packages` directory of your project's Python environment
@@ -2957,7 +3193,9 @@
 ---
 ---[`sys.prefix`]: https://docs.python.org/3/library/sys.html#sys.prefix
 ---
----Default value: `nil`
+---```lua
+---default = nil
+---```
 ---@field python? _.ty.settings.defs.RelativePathBuf
 ---Specifies the target platform that will be used to analyze the source code.
 ---If specified, ty will understand conditions based on comparisons with `sys.platform`, such
@@ -2971,11 +3209,13 @@
 ---  - `ios` for iOS
 ---  - `linux` for everything else
 ---
----Default value: `<current-platform>`
----@field ["python-platform"]? _.ty.settings.defs.PythonPlatform
+---```lua
+---default = <current-platform>
+---```
+---@field ['python-platform']? _.ty.settings.defs.PythonPlatform
 ---Specifies the version of Python that will be used to analyze the source code.
 ---The version should be specified as a string in the format `M.m` where `M` is the major version
----and `m` is the minor (e.g. `"3.7"` or `"3.12"`).
+---and `m` is the minor (e.g. `'3.7'` or `'3.12'`).
 ---If a version is provided, ty will generate errors if the source code makes use of language features
 ---that are not supported in that version.
 ---
@@ -2998,8 +3238,10 @@
 ---with `sys.version_info`. These are commonly found in typeshed, for example,
 ---to reflect the differing contents of the standard library across Python versions.
 ---
----Default value: `"3.15"`
----@field ["python-version"]? _.ty.settings.defs.SupportedPythonVersion
+---```lua
+---default = '3.15'
+---```
+---@field ['python-version']? _.ty.settings.defs.SupportedPythonVersion
 ---The root paths of the project, used for finding first-party modules.
 ---
 ---Accepts a list of directory paths searched in priority order (first has highest priority).
@@ -3012,16 +3254,20 @@
 ---  * `./python`
 ---
 ---Scripts with inline metadata have no first-party roots by default because they are
----single-file programs. Set `root = ["."]` in the script's `[tool.ty.environment]` table
+---single-file programs. Set `root = ['.']` in the script's `[tool.ty.environment]` table
 ---to import sibling modules.
 ---
----Default value: `nil`
+---```lua
+---default = nil
+---```
 ---@field root? _.ty.settings.defs.RelativePathBuf[]
----Optional path to a "typeshed" directory on disk for us to use for standard-library types.
+---Optional path to a 'typeshed' directory on disk for us to use for standard-library types.
 ---If this is not provided, we will fallback to our vendored typeshed stubs for the stdlib,
 ---bundled as a zip file in the binary
 ---
----Default value: `nil`
+---```lua
+---default = nil
+---```
 ---@field typeshed? _.ty.settings.defs.RelativePathBuf
 
 
@@ -3034,7 +3280,9 @@
 ---
 ---If not specified, defaults to `[]` (excludes no files).
 ---
----Default value: `nil`
+---```lua
+---default = nil
+---```
 ---@field exclude? string[]
 ---A list of file and directory patterns to include for this override.
 ---
@@ -3042,9 +3290,11 @@
 ---Including a file or directory will make it so that it (and its contents)
 ---are affected by this override.
 ---
----If not specified, defaults to `["**"]` (matches all files).
+---If not specified, defaults to `['**']` (matches all files).
 ---
----Default value: `nil`
+---```lua
+---default = nil
+---```
 ---@field include? string[]
 ---Rule overrides for files matching the include/exclude patterns.
 ---
@@ -3052,7 +3302,9 @@
 ---taking precedence for matching files. You can set rules to different
 ---severity levels or disable them entirely.
 ---
----Default value: `{}`
+---```lua
+---default = {}
+---```
 ---@field rules? _.ty.settings.defs.Rules
 ---@field analysis? _.ty.settings.defs.AnalysisOptions
 
@@ -3068,11 +3320,11 @@
 
 
 
----@alias _.ty.settings.defs.ProjectManager "none" | "uv"
+---@alias _.ty.settings.defs.ProjectManager 'none' | 'uv'
 
 
 
----@alias _.ty.settings.defs.ScriptProjectManager "none" | "uv"
+---@alias _.ty.settings.defs.ScriptProjectManager 'none' | 'uv'
 
 
 
@@ -3081,8 +3333,8 @@
 ---
 ---This setting is in preview and may change between ty releases.
 ---
----  - With `"none"` (the default), ty discovers the project and Python environment itself.
----  - With `"uv"`, ty uses [uv](https://docs.astral.sh/uv/) to discover the workspace root,
+---  - With `'none'` (the default), ty discovers the project and Python environment itself.
+---  - With `'uv'`, ty uses [uv](https://docs.astral.sh/uv/) to discover the workspace root,
 ---    Python environment, and dependency metadata. The environment must already be synchronized;
 ---    ty does not install project dependencies. uv may update the lockfile. This requires
 ---    uv 0.13.2 or newer.
@@ -3090,28 +3342,30 @@
 ---An explicit `TY_UV` takes precedence over this setting. If your editor marks the workspace
 ---as untrusted, ty discovers the project without running uv.
 ---
----**Default value**: `"none"`
+---**Default value**: `'none'`
 ---@field project? _.ty.settings.defs.ProjectManager
 ---The project manager to use for scripts with PEP 723 inline metadata.
 ---
 ---This setting is in preview and may change between ty releases.
 ---
----  - With `"none"` (the default), ty looks for imported packages in your Python environment.
+---  - With `'none'` (the default), ty looks for imported packages in your Python environment.
 ---    Install any third-party packages the script needs in that environment.
----  - With `"uv"`, each script gets its own Python environment. ty uses
+---  - With `'uv'`, each script gets its own Python environment. ty uses
 ---    [uv](https://docs.astral.sh/uv/) to install the script's declared dependencies there
 ---    and resolves imports from that environment. This requires uv 0.13.2 or newer.
 ---
 ---If a script has an inline `[tool.ty]` table, its `project-manager.script` setting
 ---takes precedence. Otherwise, the script inherits the project's value.
----When checking untrusted code with `ty check`, pass `--config 'project-manager.script="none"'`
+---When checking untrusted code with `ty check`, pass `--config 'project-manager.script='none''`
 ---to disable script synchronization. To disable both script synchronization and uv workspace
 ---discovery, set the `TY_UV` environment variable to `off`. `TY_UV` takes precedence over
 ---`--config`. If your editor marks the workspace as untrusted, ty disables both automatically.
 ---
 ---`uv check` sets `TY_UV=1`, so it always enables script synchronization.
 ---
----**Default value**: `"none"`
+---```lua
+---default = 'none'
+---```
 ---@field script? _.ty.settings.defs.ScriptProjectManager
 
 
@@ -3160,16 +3414,20 @@
 ---  - `**/venv/`
 ---
 ---You can override any default exclude by using a negated pattern. For example,
----to re-include `dist` use `exclude = ["!dist"]`
+---to re-include `dist` use `exclude = ['!dist']`
 ---
----Default value: `nil`
+---```lua
+---default = nil
+---```
 ---@field exclude? string[]
 ---Whether to exclude files containing PEP 723 inline script metadata.
 ---
 ---ty checks scripts passed explicitly on the command line unless you use `--force-exclude`.
 ---
----Default value: `false`
----@field ["exclude-scripts"]? boolean
+---```lua
+---default = false
+---```
+---@field ['exclude-scripts']? boolean
 ---A list of files and directories to check. The `include` option
 ---follows a similar syntax to `.gitignore` but reversed:
 ---Including a file or directory will make it so that it (and its contents)
@@ -3188,18 +3446,23 @@
 ---  - A bracket expression matches one byte from a set or range. For example, `[abc]` matches
 ---    `a`, `b`, or `c`, and `[0-9]` matches an ASCII digit. An unclosed bracket is invalid.
 ---
----All paths are anchored relative to the project root (`src` only
----matches `<project_root>/src` and not `<project_root>/test/src`).
+---Relative patterns start at the project root. `src` matches only `<project_root>/src`,
+---while `**/src` matches at any depth. A leading `/`, as in `/src`, denotes an absolute path.
+---
 ---`exclude` takes precedence over `include`.
 ---
----Default value: `nil`
+---```lua
+---default = nil
+---```
 ---@field include? string[]
 ---Whether to automatically exclude files that are ignored by `.ignore`,
 ---`.gitignore`, `.git/info/exclude`, and global `gitignore` files.
 ---Enabled by default.
 ---
----Default value: `true`
----@field ["respect-ignore-files"]? boolean
+---```lua
+---default = true
+---```
+---@field ['respect-ignore-files']? boolean
 
 
 
@@ -3209,7 +3472,7 @@
 ---That is, color will be used when printing to a `tty`.
 ---Moreover, diagnostic messages may include additional
 ---context and annotations on the input to help understand the message.
----| "full"
+---| 'full'
 ---Print diagnostics in a concise mode.
 ---
 ---This will guarantee that each diagnostic is printed on
@@ -3218,33 +3481,37 @@
 ---dropped.
 ---
 ---This may use color when printing to a `tty`.
----| "concise"
+---| 'concise'
 ---Print diagnostics in the JSON format expected by GitLab [Code Quality] reports.
 ---
 ---[Code Quality]: https://docs.gitlab.com/ci/testing/code_quality/#code-quality-report-format
----| "gitlab"
+---| 'gitlab'
 ---Print diagnostics in the format used by [GitHub Actions] workflow error annotations.
 ---
 ---[GitHub Actions]: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#setting-an-error-message
----| "github"
+---| 'github'
 ---Print diagnostics as a JUnit-style XML report.
----| "junit"
+---| 'junit'
 ---Print diagnostics as a [SARIF] report.
 ---
 ---[SARIF]: https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html
----| "sarif"
+---| 'sarif'
 
 
 
 ---@class (exact) _.ty.settings.defs.TerminalOptions
 ---Use exit code 1, even if all diagnostics only had `warning` severity.
 ---
----Default value: `true`
----@field ["error-on-warning"]? boolean
+---```lua
+---default = true
+---```
+---@field ['error-on-warning']? boolean
 ---The format to use for printing diagnostic messages.
 ---
----Default value: `"full"`
----@field ["output-format"]? _.ty.settings.defs.OutputFormat
+---```lua
+---default = 'full'
+---```
+---@field ['output-format']? _.ty.settings.defs.OutputFormat
 
 
 
@@ -3255,13 +3522,15 @@
 ---
 ---Diagnostic baselines are in preview. The file format may change between ty releases.
 ---
----Default value: `nil`
+---```lua
+---default = nil
+---```
 ---@field baseline? _.ty.settings.defs.RelativePathBuf
 ---@field rules? _.ty.settings.defs.Rules
 ---@field analysis? _.ty.settings.defs.AnalysisOptions
 ---@field environment? _.ty.settings.defs.EnvironmentOptions
 ---@field overrides? _.ty.settings.defs.OverridesOptions
----@field ["project-manager"]? _.ty.settings.defs.ProjectManagerOptions
+---@field ['project-manager']? _.ty.settings.defs.ProjectManagerOptions
 ---@field src? _.ty.settings.defs.SrcOptions
 ---@field terminal? _.ty.settings.defs.TerminalOptions
 
@@ -3271,11 +3540,15 @@
 ---@class (exact) _.ty.settings.ty.inlayHints
 ---Whether to show the types of variables as inline hints.
 ---
----Default value: `true`
+---```lua
+---default = true
+---```
 ---@field variableTypes? boolean
 ---Whether to show argument names in call expressions as inline hints.
 ---
----Default value: `true`
+---```lua
+---default = true
+---```
 ---@field callArgumentNames? boolean
 
 
@@ -3285,12 +3558,16 @@
 ---Whether to include auto-import suggestions in code completions. That is, code completions will
 ---include symbols not currently in scope but available in your environment.
 ---
----Default value: `true`
+---```lua
+---default = true
+---```
 ---@field autoImport? boolean
 ---Whether accepting a function, method, or class completion also inserts parentheses and places the
 ---cursor inside them.
 ---
----Default value: `false`
+---```lua
+---default = false
+---```
 ---@field completeFunctionParentheses? boolean
 
 
@@ -3301,14 +3578,18 @@
 ---
 ---Consult [the configuration reference](./configuration.md) for a list of all supported configuration options.
 ---
----Default value: `nil`
+---```lua
+---default = nil
+---```
 ---@field configuration? _.ty.settings.ty.configuration
 ---The path to a `ty.toml` configuration file. ty will use the specified configuration over any automatically discovered configuration.
 ---ty will expand a tilde `~` at the start of a string to the user's home directory, as well as variables like `$A` or `${A}`.
 ---
 ---While ty configuration can be included in a `pyproject.toml` file, it is not allowed in this context.
 ---
----Default value: `nil`
+---```lua
+---default = nil
+---```
 ---@field configurationFile? string
 ---Whether to disable language services in the ty language server, such as code completion, hover,
 ---and go to definition.
@@ -3316,25 +3597,30 @@
 ---This is useful if you want to use ty exclusively for type checking and want to use
 ---another language server for those features.
 ---
----Default value: `false`
+---```lua
+---default = false
+---```
 ---@field disableLanguageServices? boolean
 ---Determines the scope of the diagnostics reported by the language server.
 ---
 ---Setting this to `off` is useful if you want to use ty exclusively for the language server features
 ---like code completion, hover, go to definition, etc.
----
 ---  - `off`: Diagnostics are disabled.
 ---  - `openFilesOnly`: Diagnostics are reported only for files that are currently open in the editor.
 ---  - `workspace`: Diagnostics are reported for all files in the workspace.
 ---
----Default value: `"openFilesOnly"`
----@field diagnosticMode? "off" | "workspace" | "openFilesOnly"
+---```lua
+---default = 'openFilesOnly'
+---```
+---@field diagnosticMode? 'off' | 'workspace' | 'openFilesOnly'
 ---Whether to show syntax error diagnostics.
 ---
 ---When using ty alongside other language servers, you can use this setting to see syntax errors from
 ---only one source.
 ---
----Default value: `true`
+---```lua
+---default = true
+---```
 ---@field showSyntaxErrors? boolean
 ---@field inlayHints? _.ty.settings.ty.inlayHints
 ---@field completions? _.ty.settings.ty.completions
@@ -3349,18 +3635,19 @@
 
 ---@class (exact) _.ty.init_options.experimental
 ---Control how ty uses [uv](https://docs.astral.sh/uv/):
----
 ---  - `off`: Do not use uv.
 ---  - `scripts`: Use uv to create and update environments for [standalone scripts](../scripts.md#in-your-editor) with
----      [inline metadata (PEP 723)](https://peps.python.org/pep-0723/).
+---     [inline metadata (PEP 723)](https://peps.python.org/pep-0723/).
 ---  - `on`: Use uv for project discovery and standalone script environments.
 ---
 ---This feature is experimental and may change. Enabling it requires
 ---[uv 0.13.2 or later](https://docs.astral.sh/uv/getting-started/installation/). All uv integrations are disabled when
 ---[`untrustedWorkspace`](#untrustedworkspace) is `true`.
 ---
----Default value: `nil`
----@field useUv? "off" | "scripts" | "on"
+---```lua
+---default = nil
+---```
+---@field useUv? 'off' | 'scripts' | 'on'
 
 
 
@@ -3378,14 +3665,20 @@
 ---@field experimental? _.ty.init_options.experimental
 ---Path to the file to which the language server writes its log messages. By default, ty writes log messages to stderr.
 ---
----Default value: `nil`
+---```lua
+---default = nil
+---```
 ---@field logFile? string
 ---The log level to use for the language server.
 ---
----Default value: `"info"`
----@field logLevel? "trace" | "debug" | "info" | "warn" | "error"
+---```lua
+---default = 'info'
+---```
+---@field logLevel? 'trace' | 'debug' | 'info' | 'warn' | 'error'
 ---Whether the language server should treat the workspace as untrusted. When `true`, ty does not run
 ---external commands. This disables all uv integrations.
 ---
----Default value: `false`
+---```lua
+---default = false
+---```
 ---@field untrustedWorkspace? boolean

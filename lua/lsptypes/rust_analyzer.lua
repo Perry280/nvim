@@ -3,7 +3,7 @@
 
 
 ---@class (exact) _.rust_analyzer.settings.RustAnalyzer.Assist.TermSearch
----Term search fuel in "units of work" for assists (Defaults to 1800).
+---Term search fuel in 'units of work' for assists (Defaults to 1800).
 ---
 ---```lua
 ---default = 1800
@@ -18,10 +18,10 @@
 ---Placeholder expression to use for missing expressions in assists.
 ---
 ---```lua
----default = "todo"
+---default = 'todo'
 ---```
----@field expressionFillDefault? "todo"|"default"
----Prefer to use `Self` over the type name when inserting a type (e.g. in "fill match arms" assist).
+---@field expressionFillDefault? 'todo'|'default'
+---Prefer to use `Self` over the type name when inserting a type (e.g. in 'fill match arms' assist).
 ---@field preferSelf? boolean
 ---@field termSearch? _.rust_analyzer.settings.RustAnalyzer.Assist.TermSearch
 
@@ -38,9 +38,9 @@
 ---automatically.
 ---
 ---```lua
----default = "physical"
+---default = 'physical'
 ---```
----@field numThreads? number|"physical"|"logical"
+---@field numThreads? number|'physical'|'logical'
 
 
 
@@ -60,9 +60,9 @@
 ---is set.
 ---
 ---```lua
----default = "per_workspace"
+---default = 'per_workspace'
 ---```
----@field invocationStrategy? "per_workspace"|"once"
+---@field invocationStrategy? 'per_workspace'|'once'
 ---Override the command rust-analyzer uses to run build scripts and
 ---build procedural macros. The command is required to output json
 ---and should therefore include `--message-format=json` or a similar
@@ -117,12 +117,12 @@
 ---@field buildScripts? _.rust_analyzer.settings.RustAnalyzer.Cargo.BuildScripts
 ---List of cfg options to enable with the given values.
 ---
----To enable a name without a value, use `"key"`.
----To enable a name with a value, use `"key=value"`.
+---To enable a name without a value, use `'key'`.
+---To enable a name with a value, use `'key=value'`.
 ---To disable, prefix the entry with a `!`.
 ---
 ---```lua
----default = { "debug_assertions", "miri" }
+---default = { 'debug_assertions', 'miri' }
 ---```
 ---@field cfgs? string[]
 ---Path to a `.cargo/config.toml` style file to pass to cargo via `--config`
@@ -144,12 +144,12 @@
 ---@field extraEnv? table
 ---List of features to activate.
 ---
----Set this to `"all"` to pass `--all-features` to cargo.
+---Set this to `'all'` to pass `--all-features` to cargo.
 ---
 ---```lua
 ---default = {}
 ---```
----@field features? "all"|string[]
+---@field features? 'all'|string[]
 ---Extra arguments passed only to `cargo metadata`, not to other cargo invocations.
 ---Useful for flags like `--config` that `cargo metadata` supports.
 ---
@@ -159,18 +159,18 @@
 ---@field metadataExtraArgs? string[]
 ---Whether to pass `--no-default-features` to cargo.
 ---@field noDefaultFeatures? boolean
----Whether to skip fetching dependencies. If set to "true", the analysis is performed
+---Whether to skip fetching dependencies. If set to 'true', the analysis is performed
 ---entirely offline, and Cargo metadata for dependencies is not fetched.
 ---@field noDeps? boolean
----Relative path to the sysroot, or "discover" to try to automatically find it via
----"rustc --print sysroot".
+---Relative path to the sysroot, or 'discover' to try to automatically find it via
+---'rustc --print sysroot'.
 ---
 ---Unsetting this disables sysroot loading.
 ---
 ---This option does not take effect until rust-analyzer is restarted.
 ---
 ---```lua
----default = "discover"
+---default = 'discover'
 ---```
 ---@field sysroot? string
 ---Relative path to the sysroot library sources. If left unset, this will default to
@@ -207,7 +207,7 @@
 ---Cargo command to use for `cargo check`.
 ---
 ---```lua
----default = "check"
+---default = 'check'
 ---```
 ---@field command? string
 ---Extra arguments for `cargo check`.
@@ -226,8 +226,8 @@
 ---List of features to activate. Defaults to
 ---`#rust-analyzer.cargo.features#`.
 ---
----Set to `"all"` to pass `--all-features` to Cargo.
----@field features? "all"|string[]
+---Set to `'all'` to pass `--all-features` to Cargo.
+---@field features? 'all'|string[]
 ---List of `cargo check` (or other command specified in `check.command`) diagnostics to ignore.
 ---
 ---For example for `cargo check`: `dead_code`, `unused_imports`, `unused_variables`,...
@@ -243,9 +243,9 @@
 ---is set.
 ---
 ---```lua
----default = "per_workspace"
+---default = 'per_workspace'
 ---```
----@field invocationStrategy? "per_workspace"|"once"
+---@field invocationStrategy? 'per_workspace'|'once'
 ---Whether to pass `--no-default-features` to Cargo. Defaults to
 ---`#rust-analyzer.cargo.noDefaultFeatures#`.
 ---@field noDefaultFeatures? boolean
@@ -273,7 +273,7 @@
 ---- If `{label}` is part of the command, rust-analyzer will pass the
 ---    Cargo package ID, which can be used with `cargo check -p`, or a build label from
 ---    `rust-project.json`. If `{label}` is included, rust-analyzer behaves much like
----    [`"rust-analyzer.check.workspace": false`](#check.workspace).
+---    [`'rust-analyzer.check.workspace': false`](#check.workspace).
 ---
 ---
 ---
@@ -288,10 +288,10 @@
 ---@field overrideCommand? string[]
 ---Check for specific targets. Defaults to `#rust-analyzer.cargo.target#` if empty.
 ---
----Can be a single target, e.g. `"x86_64-unknown-linux-gnu"` or a list of targets, e.g.
----`["aarch64-apple-darwin", "x86_64-apple-darwin"]`.
+---Can be a single target, e.g. `'x86_64-unknown-linux-gnu'` or a list of targets, e.g.
+---`['aarch64-apple-darwin', 'x86_64-apple-darwin']`.
 ---
----Aliased as `"checkOnSave.targets"`.
+---Aliased as `'checkOnSave.targets'`.
 ---@field targets? string|string[]
 ---Whether `--workspace` should be passed to `cargo check`.
 ---If false, `-p <package>` will be passed instead if applicable. In case it is not, no
@@ -351,27 +351,27 @@
 ---Traits in this list won't have their methods suggested in completions unless the trait
 ---is in scope.
 ---
----You can either specify a string path which defaults to type "always" or use the more
----verbose form `{ "path": "path::to::item", type: "always" }`.
+---You can either specify a string path which defaults to type 'always' or use the more
+---verbose form `{ 'path': 'path::to::item', type: 'always' }`.
 ---
----For traits the type "methods" can be used to only exclude the methods but not the trait
+---For traits the type 'methods' can be used to only exclude the methods but not the trait
 ---itself.
 ---
----For modules the type "sub_items" can be used to only exclude the all items in it but not the module
+---For modules the type 'sub_items' can be used to only exclude the all items in it but not the module
 ---itself. This does not include items defined in nested modules.
 ---
----For enums the type "variants" can be used to only exclude the all variants in it but not the enum
+---For enums the type 'variants' can be used to only exclude the all variants in it but not the enum
 ---itself.
 ---
 ---This setting also inherits `#rust-analyzer.completion.excludeTraits#`.
 ---
 ---```lua
 ---default = { {
----    path = "core::borrow::Borrow",
----    type = "methods"
+---    path = 'core::borrow::Borrow',
+---    type = 'methods'
 ---  }, {
----    path = "core::borrow::BorrowMut",
----    type = "methods"
+---    path = 'core::borrow::BorrowMut',
+---    type = 'methods'
 ---  } }
 ---```
 ---@field exclude? (string|table)[]
@@ -393,9 +393,9 @@
 ---Add parenthesis and argument snippets when completing function.
 ---
 ---```lua
----default = "fill_arguments"
+---default = 'fill_arguments'
 ---```
----@field snippets? "fill_arguments"|"add_parentheses"|"none"
+---@field snippets? 'fill_arguments'|'add_parentheses'|'none'
 
 
 
@@ -427,44 +427,44 @@
 ---
 ---```lua
 ---default = {
----  ["Arc::new"] = {
----    body = "Arc::new(${receiver})",
----    description = "Put the expression into an `Arc`",
----    postfix = "arc",
----    requires = "std::sync::Arc",
----    scope = "expr"
+---  ['Arc::new'] = {
+---    body = 'Arc::new(${receiver})',
+---    description = 'Put the expression into an `Arc`',
+---    postfix = 'arc',
+---    requires = 'std::sync::Arc',
+---    scope = 'expr'
 ---  },
----  ["Box::pin"] = {
----    body = "Box::pin(${receiver})",
----    description = "Put the expression into a pinned `Box`",
----    postfix = "pinbox",
----    requires = "std::boxed::Box",
----    scope = "expr"
+---  ['Box::pin'] = {
+---    body = 'Box::pin(${receiver})',
+---    description = 'Put the expression into a pinned `Box`',
+---    postfix = 'pinbox',
+---    requires = 'std::boxed::Box',
+---    scope = 'expr'
 ---  },
 ---  Err = {
----    body = "Err(${receiver})",
----    description = "Wrap the expression in a `Result::Err`",
----    postfix = "err",
----    scope = "expr"
+---    body = 'Err(${receiver})',
+---    description = 'Wrap the expression in a `Result::Err`',
+---    postfix = 'err',
+---    scope = 'expr'
 ---  },
 ---  Ok = {
----    body = "Ok(${receiver})",
----    description = "Wrap the expression in a `Result::Ok`",
----    postfix = "ok",
----    scope = "expr"
+---    body = 'Ok(${receiver})',
+---    description = 'Wrap the expression in a `Result::Ok`',
+---    postfix = 'ok',
+---    scope = 'expr'
 ---  },
----  ["Rc::new"] = {
----    body = "Rc::new(${receiver})",
----    description = "Put the expression into an `Rc`",
----    postfix = "rc",
----    requires = "std::rc::Rc",
----    scope = "expr"
+---  ['Rc::new'] = {
+---    body = 'Rc::new(${receiver})',
+---    description = 'Put the expression into an `Rc`',
+---    postfix = 'rc',
+---    requires = 'std::rc::Rc',
+---    scope = 'expr'
 ---  },
 ---  Some = {
----    body = "Some(${receiver})",
----    description = "Wrap the expression in an `Option::Some`",
----    postfix = "some",
----    scope = "expr"
+---    body = 'Some(${receiver})',
+---    description = 'Wrap the expression in an `Option::Some`',
+---    postfix = 'some',
+---    scope = 'expr'
 ---  }
 ---}
 ---```
@@ -475,7 +475,7 @@
 ---@class (exact) _.rust_analyzer.settings.RustAnalyzer.Completion.TermSearch
 ---Enable term search based snippets like `Some(foo.bar().baz())`.
 ---@field enable? boolean
----Term search fuel in "units of work" for autocompletion (Defaults to 1000).
+---Term search fuel in 'units of work' for autocompletion (Defaults to 1000).
 ---
 ---```lua
 ---default = 1000
@@ -549,10 +549,10 @@
 ---Preferred debug engine.
 ---
 ---```lua
----default = "auto"
+---default = 'auto'
 ---```
----@field engine? "auto"|"llvm-vs-code-extensions.lldb-dap"|"vadimcn.vscode-lldb"|"ms-vscode.cpptools"|"webfreak.debug"
----Optional settings passed to the debug engine. Example: `{ "lldb": { "terminal":"external"} }`
+---@field engine? 'auto'|'llvm-vs-code-extensions.lldb-dap'|'vadimcn.vscode-lldb'|'ms-vscode.cpptools'|'webfreak.debug'
+---Optional settings passed to the debug engine. Example: `{ 'lldb': { 'terminal':'external'} }`
 ---
 ---```lua
 ---default = {}
@@ -562,7 +562,7 @@
 ---
 ---```lua
 ---default = {
----  ["/rustc/<id>"] = "${env:USERPROFILE}/.rustup/toolchains/<toolchain-id>/lib/rustlib/src/rust"
+---  ['/rustc/<id>'] = '${env:USERPROFILE}/.rustup/toolchains/<toolchain-id>/lib/rustlib/src/rust'
 ---}
 ---```
 ---@field sourceFileMap? table|string
@@ -663,14 +663,14 @@
 ---Controls file watching implementation.
 ---
 ---```lua
----default = "client"
+---default = 'client'
 ---```
----@field watcher? "client"|"server"
+---@field watcher? 'client'|'server'
 
 
 
 ---@class (exact) _.rust_analyzer.settings.RustAnalyzer.GotoImplementations
----If this is `true`, when "Goto Implementations" and in "Implementations" lens, are triggered on a `struct` or `enum` or `union`, we filter out trait implementations that originate from `derive`s above the type.
+---If this is `true`, when 'Goto Implementations' and in 'Implementations' lens, are triggered on a `struct` or `enum` or `union`, we filter out trait implementations that originate from `derive`s above the type.
 ---@field filterAdjacentDerives? boolean
 
 
@@ -871,9 +871,9 @@
 ---How to render the align information in a memory layout hover.
 ---
 ---```lua
----default = "hexadecimal"
+---default = 'hexadecimal'
 ---```
----@field alignment? "both"|"decimal"|"hexadecimal"
+---@field alignment? 'both'|'decimal'|'hexadecimal'
 ---Show memory layout data on hover.
 ---
 ---```lua
@@ -885,17 +885,17 @@
 ---How to render the offset information in a memory layout hover.
 ---
 ---```lua
----default = "hexadecimal"
+---default = 'hexadecimal'
 ---```
----@field offset? "both"|"decimal"|"hexadecimal"
+---@field offset? 'both'|'decimal'|'hexadecimal'
 ---How to render the padding information in a memory layout hover.
----@field padding? "both"|"decimal"|"hexadecimal"
+---@field padding? 'both'|'decimal'|'hexadecimal'
 ---How to render the size information in a memory layout hover.
 ---
 ---```lua
----default = "both"
+---default = 'both'
 ---```
----@field size? "both"|"decimal"|"hexadecimal"
+---@field size? 'both'|'decimal'|'hexadecimal'
 
 
 
@@ -926,7 +926,7 @@
 ---Show what types are used as generic arguments in calls etc. on hover, and limit the max
 ---length to show such types, beyond which they will be shown with ellipsis.
 ---
----This can take three values: `null` means "unlimited", the string `"hide"` means to not
+---This can take three values: `null` means 'unlimited', the string `'hide'` means to not
 ---show generic substitutions at all, and a number means to limit them to X characters.
 ---
 ---The default is 20 characters.
@@ -934,7 +934,7 @@
 ---```lua
 ---default = 20
 ---```
----@field maxSubstitutionLength? "hide"|integer
+---@field maxSubstitutionLength? 'hide'|integer
 ---@field memoryLayout? _.rust_analyzer.settings.RustAnalyzer.Hover.MemoryLayout
 ---@field show? _.rust_analyzer.settings.RustAnalyzer.Hover.Show
 
@@ -947,9 +947,9 @@
 ---How imports should be grouped into use statements.
 ---
 ---```lua
----default = "crate"
+---default = 'crate'
 ---```
----@field group? "crate"|"module"|"item"|"one"|"preserve"
+---@field group? 'crate'|'module'|'item'|'one'|'preserve'
 
 
 
@@ -987,9 +987,9 @@
 ---The path structure for newly inserted paths to use.
 ---
 ---```lua
----default = "crate"
+---default = 'crate'
 ---```
----@field prefix? "plain"|"self"|"crate"
+---@field prefix? 'plain'|'self'|'crate'
 ---Prefix external (including std, core) crate imports with `::`.
 ---
 ---E.g. `use ::std::io::Read;`.
@@ -1040,9 +1040,9 @@
 ---Show inlay type hints for return types of closures.
 ---
 ---```lua
----default = "never"
+---default = 'never'
 ---```
----@field enable? "always"|"never"|"with_block"
+---@field enable? 'always'|'never'|'with_block'
 
 
 
@@ -1050,9 +1050,9 @@
 ---Show enum variant discriminant hints.
 ---
 ---```lua
----default = "never"
+---default = 'never'
 ---```
----@field enable? "always"|"never"|"fieldless"
+---@field enable? 'always'|'never'|'fieldless'
 
 
 
@@ -1070,17 +1070,17 @@
 ---Show inlay hints for type adjustments.
 ---
 ---```lua
----default = "never"
+---default = 'never'
 ---```
----@field enable? "always"|"never"|"reborrow"
+---@field enable? 'always'|'never'|'reborrow'
 ---Hide inlay hints for type adjustments outside of `unsafe` blocks.
 ---@field hideOutsideUnsafe? boolean
 ---Show inlay hints as postfix ops (`.*` instead of `*`, etc).
 ---
 ---```lua
----default = "prefix"
+---default = 'prefix'
 ---```
----@field mode? "prefix"|"postfix"|"prefer_prefix"|"prefer_postfix"
+---@field mode? 'prefix'|'postfix'|'prefer_prefix'|'prefer_postfix'
 
 
 
@@ -1117,9 +1117,9 @@
 ---Show implicit drop hints.
 ---
 ---```lua
----default = "never"
+---default = 'never'
 ---```
----@field enable? "always"|"never"|"with_drop_glue"
+---@field enable? 'always'|'never'|'with_drop_glue'
 
 
 
@@ -1143,9 +1143,9 @@
 ---Show inlay type hints for elided lifetimes in function signatures.
 ---
 ---```lua
----default = "never"
+---default = 'never'
 ---```
----@field enable? "always"|"never"|"skip_trivial"
+---@field enable? 'always'|'never'|'skip_trivial'
 ---Prefer using parameter names as the name for elided lifetime hints if possible.
 ---@field useParameterNames? boolean
 
@@ -1181,9 +1181,9 @@
 ---#rust-analyzer.inlayHints.expressionAdjustmentHints.enable#.
 ---
 ---```lua
----default = "never"
+---default = 'never'
 ---```
----@field enable? "always"|"never"|"mutable"
+---@field enable? 'always'|'never'|'mutable'
 
 
 
@@ -1208,9 +1208,9 @@
 ---Where to render type hints relative to their binding pattern.
 ---
 ---```lua
----default = "inline"
+---default = 'inline'
 ---```
----@field location? "inline"|"end_of_line"
+---@field location? 'inline'|'end_of_line'
 
 
 
@@ -1223,9 +1223,9 @@
 ---Closure notation in type and chaining inlay hints.
 ---
 ---```lua
----default = "impl_fn"
+---default = 'impl_fn'
 ---```
----@field closureStyle? "impl_fn"|"rust_analyzer"|"with_id"|"hide"
+---@field closureStyle? 'impl_fn'|'rust_analyzer'|'with_id'|'hide'
 ---@field discriminantHints? _.rust_analyzer.settings.RustAnalyzer.InlayHints.DiscriminantHints
 ---@field expressionAdjustmentHints? _.rust_analyzer.settings.RustAnalyzer.InlayHints.ExpressionAdjustmentHints
 ---@field genericParameterHints? _.rust_analyzer.settings.RustAnalyzer.InlayHints.GenericParameterHints
@@ -1376,9 +1376,9 @@
 ---Where to render annotations.
 ---
 ---```lua
----default = "above_name"
+---default = 'above_name'
 ---```
----@field location? "above_name"|"above_whole_item"
+---@field location? 'above_name'|'above_whole_item'
 ---@field references? _.rust_analyzer.settings.RustAnalyzer.Lens.References
 ---@field run? _.rust_analyzer.settings.RustAnalyzer.Lens.Run
 ---@field updateTest? _.rust_analyzer.settings.RustAnalyzer.Lens.UpdateTest
@@ -1446,7 +1446,7 @@
 ---```lua
 ---default = 2
 ---```
----@field processes? number|"physical"
+---@field processes? number|'physical'
 ---Internal config, path to proc-macro server executable.
 ---@field server? string
 
@@ -1465,9 +1465,9 @@
 ---Control what happens after `rust-analyzer: Create New Project...` finishes creating a Cargo project.
 ---
 ---```lua
----default = "ask"
+---default = 'ask'
 ---```
----@field openAfterCreate? "ask"|"open"|"openNewWindow"|"addToWorkspace"
+---@field openAfterCreate? 'ask'|'open'|'openNewWindow'|'addToWorkspace'
 
 
 
@@ -1493,7 +1493,7 @@
 ---Subcommand used for bench runnables instead of `bench`.
 ---
 ---```lua
----default = "bench"
+---default = 'bench'
 ---```
 ---@field command? string
 ---Override the command used for bench runnables.
@@ -1533,7 +1533,7 @@
 ---Subcommand used for test runnables instead of `test`.
 ---
 ---```lua
----default = "test"
+---default = 'test'
 ---```
 ---@field command? string
 ---Override the command used for test runnables.
@@ -1581,13 +1581,13 @@
 ---[`rustc`’s built-in test harness (“libtest”)](https://doc.rust-lang.org/rustc/tests/index.html#cli-arguments).
 ---
 ---```lua
----default = { "--nocapture" }
+---default = { '--nocapture' }
 ---```
 ---@field extraTestBinaryArgs? string[]
----Problem matchers to use for `rust-analyzer.run` command, eg `["$rustc", "$rust-panic"]`.
+---Problem matchers to use for `rust-analyzer.run` command, eg `['$rustc', '$rust-panic']`.
 ---
 ---```lua
----default = { "$rustc" }
+---default = { '$rustc' }
 ---```
 ---@field problemMatcher? string[]
 ---@field test? _.rust_analyzer.settings.RustAnalyzer.Runnables.Test
@@ -1596,7 +1596,7 @@
 
 ---@class (exact) _.rust_analyzer.settings.RustAnalyzer.Rustc
 ---Path to the Cargo.toml of the rust compiler workspace, for usage in rustc_private
----projects, or "discover" to try to automatically find it if the `rustc-dev` component
+---projects, or 'discover' to try to automatically find it if the `rustc-dev` component
 ---is installed.
 ---
 ---Any project which uses rust-analyzer with the rustcPrivate
@@ -1781,9 +1781,9 @@
 ---Show full signature of the callable. Only shows parameters if disabled.
 ---
 ---```lua
----default = "full"
+---default = 'full'
 ---```
----@field detail? "full"|"parameters"
+---@field detail? 'full'|'parameters'
 ---@field documentation? _.rust_analyzer.settings.RustAnalyzer.SignatureInfo.Documentation
 
 
@@ -1792,14 +1792,14 @@
 ---Action to run when clicking the extension status bar item.
 ---
 ---```lua
----default = "openLogs"
+---default = 'openLogs'
 ---```
----@field clickAction? "stopServer"|"openLogs"
+---@field clickAction? 'stopServer'|'openLogs'
 ---When to show the extension status bar.
 ---
----`"always"` Always show the status bar.
+---`'always'` Always show the status bar.
 ---
----`"never"` Never show the status bar.
+---`'never'` Never show the status bar.
 ---
 ---`{ documentSelector: <DocumentSelector>[] }` Show the status bar if the open file matches any of the given document selectors.
 ---
@@ -1808,18 +1808,18 @@
 ---```lua
 ---default = {
 ---  documentSelector = { {
----      language = "rust"
+---      language = 'rust'
 ---    }, {
----      pattern = "**/Cargo.toml"
+---      pattern = '**/Cargo.toml'
 ---    }, {
----      pattern = "**/Cargo.lock"
+---      pattern = '**/Cargo.lock'
 ---    }, {
----      pattern = "extension-output-rust-lang.rust-analyzer*",
----      scheme = "output"
+---      pattern = 'extension-output-rust-lang.rust-analyzer*',
+---      scheme = 'output'
 ---    } }
 ---}
 ---```
----@field showStatusBar? "always"|"never"|table
+---@field showStatusBar? 'always'|'never'|table
 
 
 
@@ -1829,9 +1829,9 @@
 ---Trace requests to the rust-analyzer (this is usually overly verbose and not recommended for regular users).
 ---
 ---```lua
----default = "off"
+---default = 'off'
 ---```
----@field server? "off"|"messages"|"verbose"
+---@field server? 'off'|'messages'|'verbose'
 
 
 
@@ -1857,7 +1857,7 @@
 ---- typing `<` in a path or type position inserts a closing `>` after the path or type.
 ---
 ---```lua
----default = "=."
+---default = '=.'
 ---```
 ---@field triggerChars? string
 
@@ -1892,9 +1892,9 @@
 ---Workspace symbol search kind.
 ---
 ---```lua
----default = "only_types"
+---default = 'only_types'
 ---```
----@field kind? "only_types"|"all_symbols"
+---@field kind? 'only_types'|'all_symbols'
 ---Limits the number of items returned from a workspace symbol search (Defaults to 128).
 ---Some clients like vs-code issue new searches on result filtering and don't require all results to be returned in the initial search.
 ---Other clients requires all results upfront and might require a higher limit.
@@ -1906,9 +1906,9 @@
 ---Workspace symbol search scope.
 ---
 ---```lua
----default = "workspace"
+---default = 'workspace'
 ---```
----@field scope? "workspace"|"workspace_and_dependencies"
+---@field scope? 'workspace'|'workspace_and_dependencies'
 
 
 
@@ -1939,15 +1939,15 @@
 ---Here's an example of a valid configuration:
 ---
 ---```json
----"rust-analyzer.workspace.discoverConfig": {
----        "command": [
----                "rust-project",
----                "develop-json",
----                "{arg}"
+---'rust-analyzer.workspace.discoverConfig': {
+---        'command': [
+---                'rust-project',
+---                'develop-json',
+---                '{arg}'
 ---        ],
----        "progressLabel": "buck2/rust-project",
----        "filesToWatch": [
----                "BUCK"
+---        'progressLabel': 'buck2/rust-project',
+---        'filesToWatch': [
+---                'BUCK'
 ---        ]
 ---}
 ---```
@@ -1959,7 +1959,7 @@
 ---
 ---```norun
 ---#[derive(PartialEq, Clone, Debug, Serialize)]
----#[serde(rename_all = "camelCase")]
+---#[serde(rename_all = 'camelCase')]
 ---pub enum DiscoverArgument {
 ---     Path(AbsPathBuf),
 ---     Buildfile(AbsPathBuf),
@@ -1972,7 +1972,7 @@
 ---
 ---
 ---```norun
----rust-project develop-json '{ "path": "myproject/src/main.rs" }'
+---rust-project develop-json '{ 'path': 'myproject/src/main.rs' }'
 ---```
 ---
 ---rust-analyzer will use build file invocations to update an
@@ -1981,7 +1981,7 @@
 ---Or with a build file and the configuration above:
 ---
 ---```norun
----rust-project develop-json '{ "buildfile": "myproject/BUCK" }'
+---rust-project develop-json '{ 'buildfile': 'myproject/BUCK' }'
 ---```
 ---
 ---As a reference for implementors, buck2's `rust-project`
@@ -1998,8 +1998,8 @@
 ---
 ---```norun
 ---#[derive(Debug, Clone, Deserialize, Serialize)]
----#[serde(tag = "kind")]
----#[serde(rename_all = "snake_case")]
+---#[serde(tag = 'kind')]
+---#[serde(rename_all = 'snake_case')]
 ---enum DiscoverProjectData {
 ---        Finished { buildfile: Utf8PathBuf, project: ProjectJsonData },
 ---        Error { error: String, source: Option<String> },
@@ -2010,7 +2010,7 @@
 ---For example, a progress event:
 ---
 ---```json
----{"kind":"progress","message":"generating rust-project.json"}
+---{'kind':'progress','message':'generating rust-project.json'}
 ---```
 ---
 ---A finished event can look like this (expanded and
@@ -2019,14 +2019,14 @@
 ---```json
 ---{
 ---        // the internally-tagged representation of the enum.
----        "kind": "finished",
+---        'kind': 'finished',
 ---        // the file used by a non-Cargo build system to define
 ---        // a package or target.
----        "buildfile": "rust-analyzer/BUCK",
+---        'buildfile': 'rust-analyzer/BUCK',
 ---        // the contents of a rust-project.json, elided for brevity
----        "project": {
----                "sysroot": "foo",
----                "crates": []
+---        'project': {
+---                'sysroot': 'foo',
+---                'crates': []
 ---        }
 ---}
 ---```
@@ -2086,7 +2086,7 @@
 ---@field notifications? _.rust_analyzer.settings.RustAnalyzer.Notifications
 ---The number of worker threads in the main loop. The default `null` means to pick
 ---automatically.
----@field numThreads? number|"physical"|"logical"
+---@field numThreads? number|'physical'|'logical'
 ---@field procMacro? _.rust_analyzer.settings.RustAnalyzer.ProcMacro
 ---@field profiling? _.rust_analyzer.settings.RustAnalyzer.Profiling
 ---@field projectCreation? _.rust_analyzer.settings.RustAnalyzer.ProjectCreation
@@ -2131,4 +2131,23 @@
 
 
 ---@class (exact) rust_analyzer.settings
----@field ["rust-analyzer"]? _.rust_analyzer.settings.RustAnalyzer
+---@field ['rust-analyzer']? _.rust_analyzer.settings.RustAnalyzer
+
+
+
+
+---@class rust_analyzer.CargoRunnableArgs
+---Arguments to pass to cargo.
+---@field cargoArgs string[]
+---The working directory to run the command in.
+---@field cwd string
+---Environment variables to set before running the command.
+---@field environment? { [string]: string }
+---Arguments to pass to the executable, these will be passed to the command after a `--` argument.
+---@field executableArgs string[]
+---Command to execute instead of `cargo`.
+---This is supplied by the user via config. We could pull this through the client config in the
+---extension directly, but that would prevent us from honoring the `rust-analyzer.toml` for it.
+---@field overrideCargo? string;
+---The workspace root directory of the cargo project.
+---@field workspaceRoot? string

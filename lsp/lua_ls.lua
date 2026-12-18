@@ -20,6 +20,7 @@ return {
     ---@type lua_ls.settings
     settings = {
         Lua = {
+            addonManager = { enable = false, },
             codeLens = { enable = true },
             completion = {
                 callSnippet = 'Both',
@@ -37,13 +38,11 @@ return {
             format = {
                 enable = true,
                 defaultConfig = {
+                    align_function_params = false,
                     call_arg_parentheses = 'always',
                     max_line_length = 100,
-                    trailing_table_separator = 'always',
-
                     space_around_table_field_list = true,
-
-                    align_function_params = false,
+                    trailing_table_separator = 'always',
                 }
             },
             type = {
@@ -59,7 +58,6 @@ return {
             end
         end
 
-        ---@type _.lua_ls.settings.Lua
         client.config.settings.Lua = vim.tbl_deep_extend('force',
             client.config.settings.Lua --[[@as _.lua_ls.settings.Lua]],
             {
