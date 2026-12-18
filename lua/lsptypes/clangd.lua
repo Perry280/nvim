@@ -1,13 +1,24 @@
 ---@meta
 
 
----@class (exact) clangd.on_init.init_result.ClangdInitializeResult: lsp.InitializeResult
----@field offsetEncoding? string
+
+---@class clangd.symbolInfo.SymbolDetails
+---@field name string The unqualified name of the symbol
+---@field containerName string | vim.NIL The enclosing namespace, class, etc. (without trailing ::)
+---@field usr string The clang-specific “unified symbol resolution” identifier
+---@field id? string The clangd-specific opaque symbol ID
 
 
 
----@alias clangd.on_init elem_or_list<fun(client: vim.lsp.Client, init_result: clangd.on_init.init_result.ClangdInitializeResult)>
+---@class (exact) _.clangd.settings.Clangd.compilationDatabaseChanges.CompileCommand
+---@field workingDirectory? string
+---@field compilationCommand? string[]
 
+
+
+---Provides compile commands for files.
+---Keys are file paths.
+---@alias _.clangd.settings.Clangd.compilationDatabaseChanges { string: _.clangd.settings.Clangd.compilationDatabaseChanges.CompileCommand }
 
 
 
@@ -32,6 +43,7 @@
 ---@field arguments? string[]
 ---Check for language server updates on startup.
 ---@field checkUpdates? boolean
+---@field compilationDatabaseChanges? _.clangd.settings.Clangd.compilationDatabaseChanges
 ---Warn about conflicting extensions and suggest disabling them.
 ---
 ---```lua
@@ -107,23 +119,15 @@
 
 
 
----@class (exact) _.clangd.init_options.compilationDatabaseChanges.CompileCommand
----@field workingDirectory? string
----@field compilationCommand? string[]
-
-
-
----@alias _.clangd.init_options.compilationDatabaseChanges { string: _.clangd.init_options.compilationDatabaseChanges.CompileCommand}
-
-
-
 ---@class (exact) clangd.init_options
+---Enables receiving `textDocument/clangd.fileStatus` notifications.
+---@field clangdFileStatus? boolean
+---Provides compile commands for files.
+---Keys are file paths.
+---@field compilationDatabaseChanges? _.clangd.settings.Clangd.compilationDatabaseChanges
 ---Specifies the directory containing the compilation database (e.g. `compile_commands.json`).
 ---This path will be used for all files, instead of searching their ancestor directories.
 ---@field compilationDatabasePath? string
 ---Controls the flags used when no specific compile command is found.
 ---The compile command will be approximately `clang $FILE $fallbackFlags` in this case.
 ---@field fallbackFlags? string[]
----Provides compile commands for files.
----Keys are file paths.
----@field compilationDatabaseChanges? _.clangd.init_options.compilationDatabaseChanges
