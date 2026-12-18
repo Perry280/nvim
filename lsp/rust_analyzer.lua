@@ -38,7 +38,7 @@ end
 ---@type { [string]: string | false }
 local sysroot_cache = {}
 
----@return string | nil
+---@return string?
 local function default_sysroot_src()
     local sysroot = vim.tbl_get(vim.lsp.config['rust_analyzer'], 'settings', 'rust-analyzer', 'cargo', 'sysroot')
     if not sysroot then

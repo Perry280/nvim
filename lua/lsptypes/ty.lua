@@ -3515,7 +3515,7 @@
 
 
 
----@class (exact) _.ty.settings.ty.configuration
+---@class (exact) _.ty.settings.ty.Configuration
 ---Path to the JSON file that records existing lint diagnostics for this project.
 ---Relative paths are resolved against the project root. Use `ty check --update-baseline`
 ---to create or update the file.
@@ -3537,7 +3537,7 @@
 
 
 ---These settings control the inline hints that ty provides in an editor.
----@class (exact) _.ty.settings.ty.inlayHints
+---@class (exact) _.ty.settings.ty.InlayHints
 ---Whether to show the types of variables as inline hints.
 ---
 ---```lua
@@ -3554,7 +3554,7 @@
 
 
 ---These settings control how code completions offered by ty work.
----@class (exact) _.ty.settings.ty.completions
+---@class (exact) _.ty.settings.ty.Completions
 ---Whether to include auto-import suggestions in code completions. That is, code completions will
 ---include symbols not currently in scope but available in your environment.
 ---
@@ -3581,7 +3581,7 @@
 ---```lua
 ---default = nil
 ---```
----@field configuration? _.ty.settings.ty.configuration
+---@field configuration? _.ty.settings.ty.Configuration
 ---The path to a `ty.toml` configuration file. ty will use the specified configuration over any automatically discovered configuration.
 ---ty will expand a tilde `~` at the start of a string to the user's home directory, as well as variables like `$A` or `${A}`.
 ---
@@ -3622,8 +3622,8 @@
 ---default = true
 ---```
 ---@field showSyntaxErrors? boolean
----@field inlayHints? _.ty.settings.ty.inlayHints
----@field completions? _.ty.settings.ty.completions
+---@field inlayHints? _.ty.settings.ty.InlayHints
+---@field completions? _.ty.settings.ty.Completions
 
 
 
@@ -3633,7 +3633,7 @@
 
 
 
----@class (exact) _.ty.init_options.experimental
+---@class (exact) _.ty.init_options.Experimental
 ---Control how ty uses [uv](https://docs.astral.sh/uv/):
 ---  - `off`: Do not use uv.
 ---  - `scripts`: Use uv to create and update environments for [standalone scripts](../scripts.md#in-your-editor) with
@@ -3662,7 +3662,7 @@
 ---the initialization options. Refer to the examples below for how to set these options in different
 ---editors.
 ---@class (exact) ty.init_options
----@field experimental? _.ty.init_options.experimental
+---@field experimental? _.ty.init_options.Experimental
 ---Path to the file to which the language server writes its log messages. By default, ty writes log messages to stderr.
 ---
 ---```lua

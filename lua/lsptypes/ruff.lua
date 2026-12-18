@@ -193,24 +193,6 @@
 ---@class (exact) _.ruff.settings.defs.Flake8BuiltinsOptions
 ---List of builtin module names to allow.
 ---@field ['allowed-modules']? string[]
----DEPRECATED: This option has been renamed to `allowed-modules`. Use `allowed-modules` instead.
----
----List of builtin module names to allow.
----
----This option is ignored if both `allowed-modules` and `builtins-allowed-modules` are set.
----@field ['builtins-allowed-modules']? string[]
----DEPRECATED: This option has been renamed to `ignorelist`. Use `ignorelist` instead.
----
----Ignore list of builtins.
----
----This option is ignored if both `ignorelist` and `builtins-ignorelist` are set.
----@field ['builtins-ignorelist']? string[]
----DEPRECATED: This option has been renamed to `strict-checking`. Use `strict-checking` instead.
----
----Compare module names instead of full module paths.
----
----This option is ignored if both `strict-checking` and `builtins-strict-checking` are set.
----@field ['builtins-strict-checking']? boolean
 ---Ignore list of builtins.
 ---@field ignorelist? string[]
 ---Compare module names instead of full module paths.
@@ -1138,17 +1120,6 @@
 ---A list of rule codes or prefixes to consider fixable, in addition to those
 ---specified by [`fixable`](#lint_fixable).
 ---@field ['extend-fixable']? _.ruff.settings.defs.RuleSelector[]
----A list of rule codes or prefixes to ignore, in addition to those
----specified by `ignore`.
----
----This option is deprecated because it is now interchangeable with
----[`ignore`](#lint_ignore). In earlier versions of Ruff, `ignore` would
----_replace_ the set of ignored rules when using configuration inheritance
----(via the top-level [`extend`](https://docs.astral.sh/ruff/settings/#extend)
----setting), while `extend-ignore` would _add_ to the inherited set. Ruff
----now merges both `ignore` and `extend-ignore` into a single set, so the
----distinction no longer applies. Use [`ignore`](#lint_ignore) instead.
----@field ['extend-ignore']? _.ruff.settings.defs.RuleSelector[]
 ---A list of mappings from file pattern to rule codes or prefixes to
 ---exclude, in addition to any rules excluded by [`per-file-ignores`](#lint_per-file-ignores).
 ---@field ['extend-per-file-ignores']? table
@@ -1175,9 +1146,6 @@
 ---Using `select = ['B']` instead would _replace_ the defaults, enabling
 ---only flake8-bugbear.
 ---@field ['extend-select']? _.ruff.settings.defs.RuleSelector[]
----A list of rule codes or prefixes to consider non-auto-fixable, in addition to those
----specified by [`unfixable`](#lint_unfixable).
----@field ['extend-unfixable']? _.ruff.settings.defs.RuleSelector[]
 ---A list of rule codes or prefixes for which safe fixes should be considered
 ---unsafe.
 ---@field ['extend-unsafe-fixes']? _.ruff.settings.defs.RuleSelector[]
@@ -1241,14 +1209,6 @@
 ---In preview, categories like `correctness` and `suspicious` can be used
 ---in addition to rule codes and linter group prefixes.
 ---@field ignore? _.ruff.settings.defs.RuleSelector[]
----Avoid automatically removing unused imports in `__init__.py` files. Such
----imports will still be flagged, but with a dedicated message suggesting
----that the import is either added to the module's `__all__` symbol, or
----re-exported with a redundant alias (e.g., `import os as os`).
----
----This option is enabled by default, but you can opt-in to removal of imports
----via an unsafe fix.
----@field ['ignore-init-module-imports']? boolean
 ---Options for the `isort` plugin.
 ---@field isort? _.ruff.settings.defs.IsortOptions
 ---A list of objects that should be treated equivalently to a
@@ -1737,38 +1697,6 @@
 
 ---Options for the `ruff` plugin
 ---@class (exact) _.ruff.settings.defs.RuffOptions
----A list of callable names, whose result may be safely passed into
----[`markupsafe.Markup`](https://markupsafe.palletsprojects.com/en/stable/escaping/#markupsafe.Markup).
----
----Expects to receive a list of fully-qualified names (e.g., `bleach.clean`, rather than `clean`).
----
----This setting helps you avoid false positives in code like:
----
----```python
----from bleach import clean
----from markupsafe import Markup
----
----cleaned_markup = Markup(clean(some_user_input))
----```
----
----Where the use of [`bleach.clean`](https://bleach.readthedocs.io/en/latest/clean.html)
----usually ensures that there's no XSS vulnerability.
----
----Although it is not recommended, you may also use this setting to whitelist other
----kinds of calls, e.g. calls to i18n translation functions, where how safe that is
----will depend on the implementation and how well the translations are audited.
----
----Another common use-case is to wrap the output of functions that generate markup
----like [`xml.etree.ElementTree.tostring`](https://docs.python.org/3/library/xml.etree.elementtree.html#xml.etree.ElementTree.tostring)
----or template rendering engines where sanitization of potential user input is either
----already baked in or has to happen before rendering.
----@field ['allowed-markup-calls']? string[]
----A list of additional callable names that behave like
----[`markupsafe.Markup`](https://markupsafe.palletsprojects.com/en/stable/escaping/#markupsafe.Markup).
----
----Expects to receive a list of fully-qualified names (e.g., `webhelpers.html.literal`, rather than
----`literal`).
----@field ['extend-markup-names']? string[]
 ---Whether to prefer accessing items keyed by tuples with
 ---parentheses around the tuple (see `RUF031`).
 ---@field ['parenthesize-tuple-in-subscript']? boolean
@@ -3416,6 +3344,7 @@
 ---| 'empty-docstring'
 ---| 'empty-docstring-section'
 ---| 'empty-method-without-abstract-decorator'
+---| 'empty-percent-format-cell'
 ---| 'empty-type-checking-block'
 ---| 'eq-without-hash'
 ---| 'escape-sequence-in-docstring'
@@ -3890,7 +3819,6 @@
 ---| 'run-process-in-async-function'
 ---| 'runtime-import-in-type-checking-block'
 ---| 'runtime-string-union'
----| 'security'
 ---| 'self-assigning-variable'
 ---| 'self-or-cls-assignment'
 ---| 'setattr-with-constant'
@@ -4079,12 +4007,12 @@
 ---| 'unnecessary-assign'
 ---| 'unnecessary-assign-before-yield'
 ---| 'unnecessary-builtin-import'
----| 'unnecessary-call-around-sorted'
 ---| 'unnecessary-cast-to-int'
 ---| 'unnecessary-class-parentheses'
 ---| 'unnecessary-collection-call'
 ---| 'unnecessary-comprehension'
----| 'unnecessary-comprehension-in-call'
+---| 'unnecessary-comprehension-in-any-or-all'
+---| 'unnecessary-comprehension-in-reduction'
 ---| 'unnecessary-default-type-arguments'
 ---| 'unnecessary-dict-comprehension-for-iterable'
 ---| 'unnecessary-dict-index-lookup'
@@ -4110,6 +4038,7 @@
 ---| 'unnecessary-key-check'
 ---| 'unnecessary-lambda'
 ---| 'unnecessary-list-call'
+---| 'unnecessary-list-call-around-sorted'
 ---| 'unnecessary-list-cast'
 ---| 'unnecessary-list-comprehension-dict'
 ---| 'unnecessary-list-comprehension-set'
@@ -4131,6 +4060,7 @@
 ---| 'unnecessary-regular-expression'
 ---| 'unnecessary-regular-expression-compile'
 ---| 'unnecessary-return-none'
+---| 'unnecessary-reversed-call-around-sorted'
 ---| 'unnecessary-round'
 ---| 'unnecessary-spread'
 ---| 'unnecessary-str-join'
@@ -4223,9 +4153,6 @@
 
 
 ---@class (exact) ruff.settings
----A list of allowed 'confusable' Unicode characters to ignore when
----enforcing `RUF001`, `RUF002`, and `RUF003`.
----@field ['allowed-confusables']? string[]
 ---Options to configure import map generation.
 ---@field analyze? _.ruff.settings.defs.AnalyzeOptions
 ---A list of builtins to treat as defined references, in addition to the
@@ -4242,11 +4169,6 @@
 ---This setting will override even the `RUFF_CACHE_DIR` environment
 ---variable, if set.
 ---@field ['cache-dir']? string
----A regular expression used to identify 'dummy' variables, or those which
----should be ignored when enforcing (e.g.) unused-variable rules. The
----default expression matches `_`, `__`, `_var`, and `_次`, but not `_var_`
----or `_次_`.
----@field ['dummy-variable-rgx']? string
 ---A list of file patterns to exclude from formatting and linting.
 ---
 ---Exclusions are based on globs, and can be either:
@@ -4264,10 +4186,6 @@
 ---Note that you'll typically want to use
 ---[`extend-exclude`](#extend-exclude) to modify the excluded paths.
 ---@field exclude? string[]
----Whether to require exact codes to select preview rules. When enabled,
----preview rules will not be selected by prefixes — the full code of each
----preview rule will be required to enable the rule.
----@field ['explicit-preview-rules']? boolean
 ---A path to a local `pyproject.toml` or `ruff.toml` file to merge into this
 ---configuration. User home directory and environment variables will be
 ---expanded.
@@ -4298,20 +4216,6 @@
 ---
 ---For more information on the glob syntax, refer to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
 ---@field ['extend-exclude']? string[]
----A list of rule codes or prefixes to consider fixable, in addition to those
----specified by [`fixable`](#lint_fixable).
----@field ['extend-fixable']? _.ruff.settings.defs.RuleSelector[]
----A list of rule codes or prefixes to ignore, in addition to those
----specified by `ignore`.
----
----This option is deprecated because it is now interchangeable with
----[`ignore`](#lint_ignore). In earlier versions of Ruff, `ignore` would
----_replace_ the set of ignored rules when using configuration inheritance
----(via the top-level [`extend`](https://docs.astral.sh/ruff/settings/#extend)
----setting), while `extend-ignore` would _add_ to the inherited set. Ruff
----now merges both `ignore` and `extend-ignore` into a single set, so the
----distinction no longer applies. Use [`ignore`](#lint_ignore) instead.
----@field ['extend-ignore']? _.ruff.settings.defs.RuleSelector[]
 ---A list of file patterns to include when linting, in addition to those
 ---specified by [`include`](#include).
 ---
@@ -4320,38 +4224,6 @@
 ---
 ---For more information on the glob syntax, refer to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
 ---@field ['extend-include']? string[]
----A list of mappings from file pattern to rule codes or prefixes to
----exclude, in addition to any rules excluded by [`per-file-ignores`](#lint_per-file-ignores).
----@field ['extend-per-file-ignores']? table
----A list of rule codes or prefixes for which unsafe fixes should be considered
----safe.
----@field ['extend-safe-fixes']? _.ruff.settings.defs.RuleSelector[]
----A list of rule codes or prefixes to enable, in addition to those
----specified by [`select`](#lint_select).
----
----Unlike [`select`](#lint_select), which _replaces_ the default rule set
----when specified, `extend-select` _adds_ to whatever rules are already
----active. This makes `extend-select` the preferred option when you want
----to enable additional rules on top of the defaults without having to
----enumerate them.
----
----For example, to enable the defaults plus flake8-bugbear:
----
----```toml
----[tool.ruff.lint]
----# Adds flake8-bugbear on top of the default rules.
----extend-select = ['B']
----```
----
----Using `select = ['B']` instead would _replace_ the defaults, enabling
----only flake8-bugbear.
----@field ['extend-select']? _.ruff.settings.defs.RuleSelector[]
----A list of rule codes or prefixes to consider non-auto-fixable, in addition to those
----specified by [`unfixable`](#lint_unfixable).
----@field ['extend-unfixable']? _.ruff.settings.defs.RuleSelector[]
----A list of rule codes or prefixes for which safe fixes should be considered
----unsafe.
----@field ['extend-unsafe-fixes']? _.ruff.settings.defs.RuleSelector[]
 ---A mapping of custom file extensions to known file types (overridden
 ---by the `--extension` command-line flag).
 ---
@@ -4361,54 +4233,12 @@
 ---default `include` list as a `*.{ext}` glob, so that they are linted
 ---and formatted without needing any additional configuration settings.
 ---@field extension? table
----A list of rule codes or prefixes that are unsupported by Ruff, but should be
----preserved when (e.g.) validating `# noqa` directives. Useful for
----retaining `# noqa` directives that cover plugins not yet implemented
----by Ruff.
----@field external? string[]
 ---Enable fix behavior by-default when running `ruff` (overridden
 ---by the `--fix` and `--no-fix` command-line flags).
 ---Only includes automatic fixes unless `--unsafe-fixes` is provided.
 ---@field fix? boolean
 ---Like [`fix`](#fix), but disables reporting on leftover violation. Implies [`fix`](#fix).
 ---@field ['fix-only']? boolean
----A list of rule codes or prefixes to consider fixable. By default,
----all rules are considered fixable.
----@field fixable? _.ruff.settings.defs.RuleSelector[]
----Options for the `flake8-annotations` plugin.
----@field ['flake8-annotations']? _.ruff.settings.defs.Flake8AnnotationsOptions
----Options for the `flake8-bandit` plugin.
----@field ['flake8-bandit']? _.ruff.settings.defs.Flake8BanditOptions
----Options for the `flake8-boolean-trap` plugin.
----@field ['flake8-boolean-trap']? _.ruff.settings.defs.Flake8BooleanTrapOptions
----Options for the `flake8-bugbear` plugin.
----@field ['flake8-bugbear']? _.ruff.settings.defs.Flake8BugbearOptions
----Options for the `flake8-builtins` plugin.
----@field ['flake8-builtins']? _.ruff.settings.defs.Flake8BuiltinsOptions
----Options for the `flake8-comprehensions` plugin.
----@field ['flake8-comprehensions']? _.ruff.settings.defs.Flake8ComprehensionsOptions
----Options for the `flake8-copyright` plugin.
----@field ['flake8-copyright']? _.ruff.settings.defs.Flake8CopyrightOptions
----Options for the `flake8-errmsg` plugin.
----@field ['flake8-errmsg']? _.ruff.settings.defs.Flake8ErrMsgOptions
----Options for the `flake8-gettext` plugin.
----@field ['flake8-gettext']? _.ruff.settings.defs.Flake8GetTextOptions
----Options for the `flake8-implicit-str-concat` plugin.
----@field ['flake8-implicit-str-concat']? _.ruff.settings.defs.Flake8ImplicitStrConcatOptions
----Options for the `flake8-import-conventions` plugin.
----@field ['flake8-import-conventions']? _.ruff.settings.defs.Flake8ImportConventionsOptions
----Options for the `flake8-pytest-style` plugin.
----@field ['flake8-pytest-style']? _.ruff.settings.defs.Flake8PytestStyleOptions
----Options for the `flake8-quotes` plugin.
----@field ['flake8-quotes']? _.ruff.settings.defs.Flake8QuotesOptions
----Options for the `flake8_self` plugin.
----@field ['flake8-self']? _.ruff.settings.defs.Flake8SelfOptions
----Options for the `flake8-tidy-imports` plugin.
----@field ['flake8-tidy-imports']? _.ruff.settings.defs.Flake8TidyImportsOptions
----Options for the `flake8-type-checking` plugin.
----@field ['flake8-type-checking']? _.ruff.settings.defs.Flake8TypeCheckingOptions
----Options for the `flake8-unused-arguments` plugin.
----@field ['flake8-unused-arguments']? _.ruff.settings.defs.Flake8UnusedArgumentsOptions
 ---Whether to enforce [`exclude`](#exclude) and [`extend-exclude`](#extend-exclude) patterns,
 ---even for paths that are passed to Ruff explicitly. Typically, Ruff will lint
 ---any paths passed in directly, even if they would typically be
@@ -4422,26 +4252,6 @@
 ---@field ['force-exclude']? boolean
 ---Options to configure code formatting.
 ---@field format? _.ruff.settings.defs.FormatOptions
----A list of rule codes or prefixes to ignore. Prefixes can specify exact
----rules (like `F841`), entire groups (like `F`), or anything in
----between.
----
----When breaking ties between enabled and disabled rules (via `select` and
----`ignore`, respectively), more specific prefixes override less
----specific prefixes. `ignore` takes precedence over `select` if the same
----prefix appears in both.
----
----In preview, categories like `correctness` and `suspicious` can be used
----in addition to rule codes and linter group prefixes.
----@field ignore? _.ruff.settings.defs.RuleSelector[]
----Avoid automatically removing unused imports in `__init__.py` files. Such
----imports will still be flagged, but with a dedicated message suggesting
----that the import is either added to the module's `__all__` symbol, or
----re-exported with a redundant alias (e.g., `import os as os`).
----
----This option is enabled by default, but you can opt-in to removal of imports
----via an unsafe fix.
----@field ['ignore-init-module-imports']? boolean
 ---A list of file patterns to include when linting.
 ---
 ---Inclusion are based on globs, and should be single-path patterns, like
@@ -4464,8 +4274,6 @@
 ---
 ---PEP 8 recommends using 4 spaces per [indentation level](https://peps.python.org/pep-0008/#indentation).
 ---@field ['indent-width']? _.ruff.settings.defs.IndentWidth
----Options for the `isort` plugin.
----@field isort? _.ruff.settings.defs.IsortOptions
 ---The line length to use when enforcing long-lines violations (like `E501`)
 ---and at which `isort` and the formatter prefers to wrap lines.
 ---
@@ -4481,27 +4289,6 @@
 ---See [`pycodestyle.max-line-length`](#lint_pycodestyle_max-line-length) to configure different lengths for `E501` and the formatter.
 ---@field ['line-length']? _.ruff.settings.defs.LineLength
 ---@field lint? _.ruff.settings.defs.LintOptions
----A list of objects that should be treated equivalently to a
----`logging.Logger` object.
----
----This is useful for ensuring proper diagnostics (e.g., to identify
----`logging` deprecations and other best-practices) for projects that
----re-export a `logging.Logger` object from a common module.
----
----For example, if you have a module `logging_setup.py` with the following
----contents:
----```python
----import logging
----
----logger = logging.getLogger(__name__)
----```
----
----Adding `'logging_setup.logger'` to `logger-objects` will ensure that
----`logging_setup.logger` is treated as a `logging.Logger` object when
----imported from other modules (e.g., `from logging_setup import logger`).
----@field ['logger-objects']? string[]
----Options for the `mccabe` plugin.
----@field mccabe? _.ruff.settings.defs.McCabeOptions
 ---Mark the specified directories as namespace packages. For the purpose of
 ---module resolution, Ruff will treat those directories and all their subdirectories
 ---as if they contained an `__init__.py` file.
@@ -4527,14 +4314,6 @@
 ---example.py:1:8: unused-import: [*] `math` imported but unused
 ---```
 ---@field ['output-prefer-rule-codes']? boolean
----Options for the `pep8-naming` plugin.
----@field ['pep8-naming']? _.ruff.settings.defs.Pep8NamingOptions
----A list of mappings from file pattern to rule codes or prefixes to
----exclude, when considering any matching files. An initial '!' negates
----the file pattern.
----
----For more information on the glob syntax, refer to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
----@field ['per-file-ignores']? table
 ---A list of mappings from glob-style file pattern to Python version to use when checking the
 ---corresponding file(s).
 ---
@@ -4551,16 +4330,6 @@
 ---Whether to enable preview mode. When preview mode is enabled, Ruff will
 ---use unstable rules, fixes, and formatting.
 ---@field preview? boolean
----Options for the `pycodestyle` plugin.
----@field pycodestyle? _.ruff.settings.defs.PycodestyleOptions
----Options for the `pydocstyle` plugin.
----@field pydocstyle? _.ruff.settings.defs.PydocstyleOptions
----Options for the `pyflakes` plugin.
----@field pyflakes? _.ruff.settings.defs.PyflakesOptions
----Options for the `pylint` plugin.
----@field pylint? _.ruff.settings.defs.PylintOptions
----Options for the `pyupgrade` plugin.
----@field pyupgrade? _.ruff.settings.defs.PyUpgradeOptions
 ---Enforce a requirement on the version of Ruff, to enforce at runtime.
 ---If the version of Ruff does not meet the requirement, Ruff will exit
 ---with an error.
@@ -4574,18 +4343,6 @@
 ---`.gitignore`, `.git/info/exclude`, and global `gitignore` files.
 ---Enabled by default.
 ---@field ['respect-gitignore']? boolean
----A list of rule codes or prefixes to enable. Prefixes can specify exact
----rules (like `F841`), entire groups (like `F`), or anything in
----between.
----
----When breaking ties between enabled and disabled rules (via `select` and
----`ignore`, respectively), more specific prefixes override less
----specific prefixes. `ignore` takes precedence over `select` if the
----same prefix appears in both.
----
----In preview, categories like `correctness` and `suspicious` can be used
----in addition to rule codes and linter group prefixes.
----@field select? _.ruff.settings.defs.RuleSelector[]
 ---Whether to show an enumeration of all fixed lint violations
 ---(overridden by the `--show-fixes` command-line flag).
 ---@field ['show-fixes']? boolean
@@ -4654,23 +4411,6 @@
 ---file than it would for an equivalent runtime file with the same target
 ---version.
 ---@field ['target-version']? _.ruff.settings.defs.PythonVersion
----A list of task tags to recognize (e.g., 'TODO', 'FIXME', 'XXX').
----
----Comments starting with these tags will be ignored by commented-out code
----detection (`ERA`), and skipped by line-length rules (`E501`) if
----[`ignore-overlong-task-comments`](#lint_pycodestyle_ignore-overlong-task-comments) is set to `true`.
----@field ['task-tags']? string[]
----A list of modules whose exports should be treated equivalently to
----members of the `typing` module.
----
----This is useful for ensuring proper type annotation inference for
----projects that re-export `typing` and `typing_extensions` members
----from a compatibility module. If omitted, any members imported from
----modules apart from `typing` and `typing_extensions` will be treated
----as ordinary Python objects.
----@field ['typing-modules']? string[]
----A list of rule codes or prefixes to consider non-fixable.
----@field unfixable? _.ruff.settings.defs.RuleSelector[]
 ---Enable application of unsafe fixes.
 ---If excluded, a hint will be displayed when unsafe fixes are available.
 ---If set to false, the hint will be hidden.
@@ -4678,7 +4418,7 @@
 
 
 
----@class (exact) _.ruff.init_options.settings.codeAction.disableRuleComment
+---@class (exact) _.ruff.init_options.settings.CodeAction.DisableRuleComment
 ---Whether to display Quick Fix actions to disable rules via `noqa` suppression comments.
 ---
 ---```lua
@@ -4688,7 +4428,7 @@
 
 
 
----@class (exact) _.ruff.init_options.settings.codeAction.fixViolation
+---@class (exact) _.ruff.init_options.settings.CodeAction.FixViolation
 ---Whether to display Quick Fix actions to autofix violations.
 ---
 ---```lua
@@ -4699,14 +4439,14 @@
 
 
 ---Enable or disable code actions provided by the server.
----@class (exact) _.ruff.init_options.settings.codeAction
----@field disableRuleComment? _.ruff.init_options.settings.codeAction.disableRuleComment
----@field fixViolation? _.ruff.init_options.settings.codeAction.fixViolation
+---@class (exact) _.ruff.init_options.settings.CodeAction
+---@field disableRuleComment? _.ruff.init_options.settings.CodeAction.DisableRuleComment
+---@field fixViolation? _.ruff.init_options.settings.CodeAction.FixViolation
 
 
 
 ---Settings specific to the Ruff linter.
----@class (exact) _.ruff.init_options.settings.lint
+---@class (exact) _.ruff.init_options.settings.Lint
 ---Whether to enable linting. Set to `false` to use Ruff exclusively as a formatter.
 ---
 ---```lua
@@ -4743,7 +4483,7 @@
 
 
 ---Settings specific to the Ruff formatter.
----@class (exact) _.ruff.init_options.settings.format
+---@class (exact) _.ruff.init_options.settings.Format
 ---Whether to enable Ruff's preview mode when formatting.
 ---
 ---```lua
@@ -4859,9 +4599,9 @@
 ---default = nil
 ---```
 ---@field logFile? string
----@field codeAction? _.ruff.init_options.settings.codeAction
----@field lint? _.ruff.init_options.settings.lint
----@field format? _.ruff.init_options.settings.format
+---@field codeAction? _.ruff.init_options.settings.CodeAction
+---@field lint? _.ruff.init_options.settings.Lint
+---@field format? _.ruff.init_options.settings.Format
 
 
 
