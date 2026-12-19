@@ -2,216 +2,162 @@
 
 
 
----Severity of a diagnostic.
----A value ending with `!` overrides the group setting `diagnostics.groupSeverity`.
----@alias _.lua_ls.Diagnostics.Severity
----| 'Error' Report as an error
----| 'Warning' Report as a warning
----| 'Information' Report as an informational message
----| 'Hint' Report as a hint (usually rendered as faded/dimmed text)
----| 'Error!' Like `Error`, and overrides the group setting
----| 'Warning!' Like `Warning`, and overrides the group setting
----| 'Information!' Like `Information`, and overrides the group setting
----| 'Hint!' Like `Hint`, and overrides the group setting
+
+---(VS Code only) The whole addon manager belongs to the VS Code extension.
+---@class (exact) _.lua_ls.settings.Lua.AddonManager
+---(VS Code only) The addon manager is part of the VS Code extension;
+---the language server never reads this setting.
+---
+---Whether the addon manager is enabled or not.
+---
+---```lua
+---default = true
+---```
+---@field enable? boolean
+---(VS Code only) The addon manager is part of the VS Code extension;
+---the language server never reads this setting.
+---
+---Specifies the git branch used by the addon manager.
+---
+---```lua
+---default = ''
+---```
+---@field repositoryBranch? string
+---(VS Code only) The addon manager is part of the VS Code extension;
+---the language server never reads this setting.
+---
+---Specifies the git path used by the addon manager.
+---
+---```lua
+---default = ''
+---```
+---@field repositoryPath? string
 
 
 
----Severity applied to a whole diagnostic group.
----@alias _.lua_ls.Diagnostics.GroupSeverity
----| 'Error' Report every diagnostic of the group as an error
----| 'Warning' Report every diagnostic of the group as a warning
----| 'Information' Report every diagnostic of the group as information
----| 'Hint' Report every diagnostic of the group as a hint
----| 'Fallback' Do not override: each diagnostic uses its own `diagnostics.severity` entry
-
-
-
----Which files a diagnostic is computed for.
----A value ending with `!` overrides the group setting `diagnostics.groupFileStatus`.
----@alias _.lua_ls.Diagnostics.FileStatus
----| 'Any' Diagnose all files
----| 'Opened' Only diagnose opened files
----| 'None' Disable this diagnostic
----| 'Any!' Like `Any`, and overrides the group setting
----| 'Opened!' Like `Opened`, and overrides the group setting
----| 'None!' Like `None`, and overrides the group setting
-
-
-
----Which files the diagnostics of a whole group are computed for.
----@alias _.lua_ls.Diagnostics.GroupFileStatus
----| 'Any' Diagnose all files
----| 'Opened' Only diagnose opened files
----| 'None' Disable every diagnostic of the group
----| 'Fallback' Do not override: each diagnostic uses its own `diagnostics.neededFileStatus` entry
-
-
-
----How a category of files (library files, ignored files) is diagnosed.
----@alias _.lua_ls.Diagnostics.FileDiagnoseMode
----| 'Enable' Always diagnose these files
----| 'Opened' Only diagnose these files when they are opened
----| 'Disable' These files are never diagnosed
-
-
-
----Event that triggers workspace diagnostics.
----@alias _.lua_ls.Diagnostics.WorkspaceEvent
----| 'OnChange' Trigger workspace diagnostics when a file is changed
----| 'OnSave' Trigger workspace diagnostics when a file is saved
----| 'None' Disable workspace diagnostics
-
-
-
----Whether a completion item is offered as plain text, as a snippet, or both.
----The "plain" form is the function name (`completion.callSnippet`) or the keyword
----(`completion.keywordSnippet`).
----@alias _.lua_ls.Completion.SnippetMode
----| 'Disable' Only the plain `function name` / `keyword`
----| 'Both' Both the plain item and the snippet
----| 'Replace' Only the snippet (`call snippet` / `syntax snippet`)
+---@class (exact) _.lua_ls.settings.Lua.CodeLens
+---Enable code lens.
+---
+---```lua
+---default = false
+---```
+---@field enable? boolean
 
 
 
 ---When contextual words are shown in completion suggestions.
----@alias _.lua_ls.Completion.ShowWord
+---@alias _.lua_ls.defs.Completion.ShowWord
 ---| 'Enable' Always show context words in suggestions
 ---| 'Fallback' Only show context words when suggestions based on semantics cannot be provided
 ---| 'Disable' Do not display context words
 
 
 
----Which call arguments get a parameter-name inlay hint.
----@alias _.lua_ls.Hint.ParamNameHint
----| 'All' Hints for all types of arguments
----| 'Literal' Hints only for literal arguments (numbers, strings, booleans, ...)
----| 'Disable' Disable parameter-name hints
+---Whether a completion item is offered as plain text, as a snippet, or both.
+---The "plain" form is the function name (`completion.callSnippet`) or the keyword
+---(`completion.keywordSnippet`).
+---@alias _.lua_ls.defs.Completion.SnippetMode
+---| 'Disable' Only the plain `function name` / `keyword`
+---| 'Both' Both the plain item and the snippet
+---| 'Replace' Only the snippet (`call snippet` / `syntax snippet`)
 
 
 
----When array-index inlay hints are shown in table constructors.
----@alias _.lua_ls.Hint.ArrayIndexHint
----| 'Enable' Show hints in all tables
----| 'Auto' Show hints only when the table has more than 3 items, or is a mixed table
----| 'Disable' Disable array-index hints
-
-
-
----When a virtual semicolon is shown at the end of statements that have none.
----@alias _.lua_ls.Hint.SemicolonHint
----| 'All' All statements display a virtual semicolon
----| 'SameLine' Display a semicolon between two statements on the same line
----| 'Disable' Disable virtual semicolons
-
-
-
----Pattern syntax used to match documentation scope names (`doc.*Name`).
----@alias _.lua_ls.Doc.RegEngine
----| 'glob' The default, lightweight pattern syntax (`*` wildcards)
----| 'lua' Full Lua-style patterns
-
-
-
----State of a built-in library.
----@alias _.lua_ls.Runtime.BuiltinMode
----| 'default' Enabled or disabled according to the runtime version (`runtime.version`)
----| 'enable' Always enabled
----| 'disable' Always disabled
-
-
-
----Lua runtime version the code is written for. It selects the syntax, the standard library and the type rules.
----@alias _.lua_ls.Runtime.Version
----| 'Lua 5.1' PUC-Rio Lua 5.1
----| 'Lua 5.2' PUC-Rio Lua 5.2 (adds `goto`, `bit32`)
----| 'Lua 5.3' PUC-Rio Lua 5.3 (adds integers, `utf8`, bitwise operators)
----| 'Lua 5.4' PUC-Rio Lua 5.4 (default; adds attribs `<const>`/`<close>`)
----| 'Lua 5.5' PUC-Rio Lua 5.5
----| 'LuaJIT' LuaJIT (Lua 5.1 semantics + `jit`, `ffi`, `bit`, `string.buffer`, ...)
-
-
-
----Encoding used to read the source files.
----@alias _.lua_ls.Runtime.FileEncoding
----| 'utf8' UTF-8 (default)
----| 'ansi' The system ANSI code page (only available on Windows)
----| 'utf16le' UTF-16 little endian
----| 'utf16be' UTF-16 big endian
-
-
-
----What to do when a known third-party library (see `workspace.checkThirdParty`) is detected in the workspace.
----@alias _.lua_ls.WorkSpace.CheckThirdParty
----| 'Ask' Prompt (LSP `window/showMessageRequest`) to apply the library, apply it in memory only, or never ask again
----| 'Apply' Apply it and persist the change in the client settings (uses the custom `$/command` notification: only the VS Code extension implements it)
----| 'ApplyInMemory' Apply it for the current session only; nothing is written to the settings
----| 'Disable' Never check for third-party libraries
-
-
-
----Built-in function that a custom global function is treated as (see `runtime.special`).
----@alias _.lua_ls.Runtime.SpecialFunction
----| '_G' Treated like the global environment table `_G`
----| 'rawset' Treated like `rawset`
----| 'rawget' Treated like `rawget`
----| 'setmetatable' Treated like `setmetatable` (defines the metatable of a class/object)
----| 'require' Treated like `require`: the argument is resolved as a module name
----| 'dofile' Treated like `dofile`: the argument is resolved as a file path
----| 'loadfile' Treated like `loadfile`: the argument is resolved as a file path
----| 'pcall' Treated like `pcall` (protected call)
----| 'xpcall' Treated like `xpcall` (protected call with message handler)
----| 'assert' Treated like `assert` (narrows types after the call)
----| 'error' Treated like `error` (the code after it is unreachable)
----| 'type' Treated like `type` (enables `type(x) == '...'` narrowing)
----| 'os.exit' Treated like `os.exit` (the code after it is unreachable)
-
-
-
----Non-standard syntax that can be enabled individually through `runtime.nonstandardSymbol`.
----Make sure your runtime environment actually supports the symbol.
----The LuaJIT 3.0 extensions (`?.`, `??`, `ternary`, `~>>`, `..=`, `const`, `->`, `number_underscore`, ...)
----can be enabled one by one here, or all at once with `runtime.enableLuaJITExtensions`.
----@alias _.lua_ls.Runtime.NonstandardSymbol
----| '//' `//` starts a line comment (C style)
----| '/**/' `/* ... */` block comments (C style)
----| '`' Backtick-delimited strings
----| '+=' Compound assignment `a += b`
----| '-=' Compound assignment `a -= b`
----| '*=' Compound assignment `a *= b`
----| '/=' Compound assignment `a /= b`
----| '%=' Compound assignment `a %= b`
----| '^=' Compound assignment `a ^= b`
----| '//=' Compound assignment `a //= b`
----| '|=' Compound assignment `a |= b`
----| '&=' Compound assignment `a &= b`
----| '<<=' Compound assignment `a <<= b`
----| '>>=' Compound assignment `a >>= b`
----| '||' `||` as an alias of `or`
----| '&&' `&&` as an alias of `and`
----| '!' `!` as an alias of `not`
----| '!=' `!=` as an alias of `~=` (not equal)
----| 'continue' `continue` statement in loops
----| '|lambda|' Lambda expressions `|x| expr`
----| '?.' Safe navigation `a?.b`, `obj?.:method()`, `obj:method?.()` (LuaJIT 3.0 extension)
----| '?.(' Safe-navigation call `f?.()`, `f?.'str'`, `f?.{...}`
----| '?.[' Safe-navigation index `t?.[key]`
----| '??' Null coalescing `a ?? b`
----| 'ternary' Ternary operator `cond ? x : y` (right associative; `x` cannot be a method call)
----| '~>>' Arithmetic right shift `a ~>> b` (plain `>>` is a logical shift)
----| '~>>=' Compound assignment `a ~>>= b`
----| '..=' String-concatenation compound assignment `a ..= b`
----| '~=' XOR compound assignment `a ~= b` (statement context only; in expressions `~=` is still "not equal")
----| 'const' `const` declarations (block-scoped constants that cannot be reassigned or redeclared)
----| '->' Short function arrow `x -> expr`, `|x| -> expr`, `|| -> expr`, `-> do ... end`
----| 'number_underscore' Underscores in numeric literals (`1_000`, `0x1_2`, `0b1_0`)
----| '?(' Dot-less optional call `f?()` (not LuaJIT syntax). Conflicts with `ternary` (`a ? (x) : c` parses as `a?(x)`)
----| '?[' Dot-less optional index `t?[1]` (not LuaJIT syntax). Conflicts with `ternary`
----| '?:' Dot-less safe method call `obj?:get()` (same as `obj?.:get()`)
+---@class (exact) _.lua_ls.settings.Lua.Completion
+---When the input looks like a file name, automatically `require` this file.
+---
+---```lua
+---default = true
+---```
+---@field autoRequire? boolean
+---Shows function call snippets.
+---
+---* `'Disable'`: Only shows `function name`.
+---* `'Both'`: Shows `function name` and `call snippet`.
+---* `'Replace'`: Only shows `call snippet`.
+---
+---```lua
+---default = 'Disable'
+---```
+---@field callSnippet? _.lua_ls.defs.Completion.SnippetMode
+---Previewing the relevant code snippet of the suggestion
+---may help you understand the usage of the suggestion.
+---The number set indicates the number of intercepted lines in the code fragment.
+---If it is set to `0`, this feature can be disabled.
+---
+---```lua
+---default = 0
+---```
+---@field displayContext? integer
+---Enable completion.
+---
+---```lua
+---default = true
+---```
+---@field enable? boolean
+---Shows keyword syntax snippets.
+---
+---* `'Disable'`: Only shows `keyword`.
+---* `'Both'`: Shows `keyword` and `syntax snippet`.
+---* `'Replace'`: Only shows `syntax snippet`.
+---
+---```lua
+---default = 'Replace'
+---```
+---@field keywordSnippet? _.lua_ls.defs.Completion.SnippetMode
+---Maximum number of fields to analyze for completions.
+---When an object has more fields than this limit,
+---completions will require more specific input to appear.
+---
+---```lua
+---default = 100
+---```
+---@field maxSuggestCount? integer
+---The symbol used to trigger the postfix suggestion.
+---
+---```lua
+---default = '@'
+---```
+---@field postfix? string
+---The function to insert when an auto-require is triggered.
+---
+---```lua
+---default = 'require'
+---```
+---@field requireFunction? string
+---The separator used when `require`.
+---
+---```lua
+---default = '.'
+---```
+---@field requireSeparator? string
+---Display parameters in completion list. When the function has multiple definitions, they will be displayed separately.
+---
+---```lua
+---default = true
+---```
+---@field showParams? boolean
+---Show contextual words in suggestions.
+---
+---* `'Enable'`: Always show context words in suggestions.
+---* `'Fallback'`: Contextual words are only displayed when suggestions based on semantics cannot be provided.
+---* `'Disable'`: Do not display context words.
+---
+---```lua
+---default = 'Fallback'
+---```
+---@field showWord? _.lua_ls.defs.Completion.ShowWord
+---Whether the displayed context word contains the content of other files in the workspace.
+---
+---```lua
+---default = true
+---```
+---@field workspaceWord? boolean
 
 
 
 ---Diagnostic code, as shown in the hover brackets of a diagnostic.
----@alias _.lua_ls.Diagnostics.Code
+---@alias _.lua_ls.defs.Diagnostics.Code
 ---| 'action-after-return'
 ---| 'ambiguity-1'
 ---| 'ambiguous-syntax'
@@ -354,319 +300,12 @@
 
 
 
----Boolean option. The language server only passes strings to the formatter, so booleans are written as strings.
----`'always'` and `'none'` are also accepted as synonyms of `'true'` and `'false'`.
----@alias _.lua_ls.Format.Bool
----| 'true' Enabled
----| 'false' Disabled
-
-
-
----Unsigned integer written as a string, e.g. `'4'`. Values that are not made of digits are ignored.
----@alias _.lua_ls.Format.UInt string
-
-
-
----Number of blank lines between a statement and the next one.
----Besides `keep`, the value is a function-like expression: `fixed(n)`, `min(n)` or `max(n)`, with `n` a number.
----@alias _.lua_ls.Format.LineSpace
----| 'keep' Keep the original line spacing
----| 'fixed(1)' Exactly `n` blank lines (any `n`: `fixed(n)`)
----| 'min(1)' At least `n` blank lines (any `n`: `min(n)`)
----| 'max(1)' At most `n` blank lines (any `n`: `max(n)`)
-
-
-
----Character used to indent.
----@alias _.lua_ls.Format.IndentStyle
----| 'space' Indent with spaces (width: `indent_size`)
----| 'tab' Indent with tabs (width shown by the editor: `tab_width`)
-
-
-
----Quote used by string literals written between quotes.
----A string that contains an unescaped quote of the target type is left as is.
----@alias _.lua_ls.Format.QuoteStyle
----| 'none' Keep the original quotes
----| 'single' Convert to single quotes (`'...'`)
----| 'double' Convert to double quotes (`"..."`)
-
-
-
----Line ending written by the formatter.
----@alias _.lua_ls.Format.EndOfLine
----| 'lf' Unix line ending
----| 'crlf' Windows line ending
----| 'cr' Classic Mac line ending
----| 'auto' `crlf` on Windows, `lf` on the other platforms
----| 'unset' Same as `auto` (use it when the editor, e.g. Neovim, rejects `auto` in editorconfig)
-
-
-
----Separator used between table fields.
----@alias _.lua_ls.Format.TableSeparatorStyle
----| 'none' Do not change the existing separators
----| 'comma' Use commas (`;` is replaced by `,`)
----| 'semicolon' Use semicolons (`,` is replaced by `;`)
----| 'only_kv_colon' Semicolons after `key = value` fields, commas after the other fields
-
-
-
----How to handle the separator after the last field of a table.
----@alias _.lua_ls.Format.TrailingTableSeparator
----| 'keep' Leave it as it is
----| 'never' Always remove it
----| 'always' Always add it
----| 'smart' Remove it if all fields are on the same line, otherwise add it
-
-
-
----Parentheses of a call whose only argument is a string literal or a table constructor.
----@alias _.lua_ls.Format.CallArgParentheses
----| 'keep' Leave the parentheses as they are
----| 'remove' Remove them for both strings and tables: `f "s" { t }`
----| 'remove_table_only' Remove them only when the argument is a table: `f("s") { t }`
----| 'remove_string_only' Remove them only when the argument is a string: `f "s" ({ t })`
----| 'always' Always write them: `f("s")({ t })`
-
-
-
----Space between the function name and a single string/table argument written without parentheses.
----`'true'` and `'false'` are accepted as synonyms of `'always'` and `'none'`.
----@alias _.lua_ls.Format.SingleArgSpace
----| 'always' Always put a space: `f "s"`
----| 'keep' Keep the original spacing
----| 'none' Never put a space: `f"s"`
----| 'true' Same as `always`
----| 'false' Same as `none`
-
-
-
----Space before a single string/table argument written without parentheses, for both kinds of argument at once.
----Use `space_before_function_call_single_arg.string` / `.table` to set them separately.
----@alias _.lua_ls.Format.SingleArgSpaceAll
----| 'always' Space before both strings and tables
----| 'only_string' Space only before strings
----| 'only_table' Space only before tables
----| 'none' No space before either
----| 'true' Same as `always`
----| 'false' Same as `none`
-
-
-
----Spaces around an operator. Where a space is syntactically required (after a number literal for `..`, after the
----`>` of an attribute for `=`), `none` keeps the space on both sides and `no_space_asym` only on the left.
----@alias _.lua_ls.Format.SpaceAround
----| 'always' One space on each side
----| 'none' No spaces (except where one is required)
----| 'no_space_asym' No spaces, and an asymmetric space (left side only) where one is required
----| 'true' Same as `always`
----| 'false' Same as `none`
-
-
-
----Alignment of the `=` of consecutive lines.
----@alias _.lua_ls.Format.ContinuousAlign
----| 'when_extra_space' Align only when at least one line already has extra spaces before the `=`
----| 'always' Always align consecutive lines
----| 'none' Never align
----| 'true' Same as `when_extra_space`
----| 'false' Same as `none`
-
-
-
----Alignment of the items of array-like tables, in columns.
----@alias _.lua_ls.Format.AlignArrayTable
----| 'normal' Align the items
----| 'contain_curly' Align the items and the closing curly braces
----| 'none' Do not align
----| 'true' Same as `normal`
----| 'false' Same as `none`
-
-
-
----Alignment of chained member accesses and calls (`a:b():c()`) split over lines.
----@alias _.lua_ls.Format.AlignChainExpr
----| 'none' Do not align
----| 'always' Align the accesses of every chain to the first one
----| 'only_call_stmt' Align only chains that are standalone call statements
-
-
-
----When the fields of a table are broken onto separate lines.
----@alias _.lua_ls.Format.BreakTableList
----| 'never' Never add line breaks between fields
----| 'smart' Break every field onto its own line when the table already spans several lines and has `key = value` fields
----| 'lazy' No automatic breaking, except what `break_all_list_when_line_exceed` forces
-
-
-
----How the optional semicolon at the end of a statement is handled.
----@alias _.lua_ls.Format.EndStatementWithSemicolon
----| 'keep' Leave semicolons as they are
----| 'always' Every statement ends with a semicolon; missing ones are added
----| 'same_line' Keep the semicolons needed to separate statements on the same line and remove the optional ones
----| 'replace_with_newline' Remove the semicolons at the end of statements and put each statement on its own line
----| 'never' Remove every semicolon that can be removed without changing the meaning of the code
-
-
-
----Naming convention checked by the name style checker.
----@alias _.lua_ls.NameStyle.Case
----| 'snake_case' # `lower_words_joined_by_underscores`
----| 'upper_snake_case' # `UPPER_WORDS_JOINED_BY_UNDERSCORES`
----| 'pascal_case' # `PascalCase`
----| 'camel_case' # `camelCase`
-
-
-
----One naming rule: a convention (`'snake_case'`), or an object (`{ type = 'ignore' | 'pattern' | <convention> }`).
----@alias _.lua_ls.NameStyle.Rule
----| _.lua_ls.NameStyle.Case
----| _.lua_ls.NameStyle.CaseRule
----| _.lua_ls.NameStyle.IgnoreRule
----| _.lua_ls.NameStyle.PatternRule
-
-
-
----Value of a name style option: one rule, or a list of rules (a name is accepted if it matches any of them).
----Strings and tables can be mixed in the list.
----@alias _.lua_ls.NameStyle.Value _.lua_ls.NameStyle.Rule|_.lua_ls.NameStyle.Rule[]
-
-
-
----(VS Code only) The whole addon manager belongs to the VS Code extension.
----@class (exact) _.lua_ls.settings.Lua.AddonManager
----(VS Code only) The addon manager is part of the VS Code extension;
----the language server never reads this setting.
----
----Whether the addon manager is enabled or not.
----
----```lua
----default = true
----```
----@field enable? boolean
----(VS Code only) The addon manager is part of the VS Code extension;
----the language server never reads this setting.
----
----Specifies the git branch used by the addon manager.
----
----```lua
----default = ''
----```
----@field repositoryBranch? string
----(VS Code only) The addon manager is part of the VS Code extension;
----the language server never reads this setting.
----
----Specifies the git path used by the addon manager.
----
----```lua
----default = ''
----```
----@field repositoryPath? string
-
-
-
----@class (exact) _.lua_ls.settings.Lua.CodeLens
----Enable code lens.
----
----```lua
----default = false
----```
----@field enable? boolean
-
-
-
----@class (exact) _.lua_ls.settings.Lua.Completion
----When the input looks like a file name, automatically `require` this file.
----
----```lua
----default = true
----```
----@field autoRequire? boolean
----Shows function call snippets.
----
----* `'Disable'`: Only shows `function name`.
----* `'Both'`: Shows `function name` and `call snippet`.
----* `'Replace'`: Only shows `call snippet`.
----
----```lua
----default = 'Disable'
----```
----@field callSnippet? _.lua_ls.Completion.SnippetMode
----Previewing the relevant code snippet of the suggestion
----may help you understand the usage of the suggestion.
----The number set indicates the number of intercepted lines in the code fragment.
----If it is set to `0`, this feature can be disabled.
----
----```lua
----default = 0
----```
----@field displayContext? integer
----Enable completion.
----
----```lua
----default = true
----```
----@field enable? boolean
----Shows keyword syntax snippets.
----
----* `'Disable'`: Only shows `keyword`.
----* `'Both'`: Shows `keyword` and `syntax snippet`.
----* `'Replace'`: Only shows `syntax snippet`.
----
----```lua
----default = 'Replace'
----```
----@field keywordSnippet? _.lua_ls.Completion.SnippetMode
----Maximum number of fields to analyze for completions.
----When an object has more fields than this limit,
----completions will require more specific input to appear.
----
----```lua
----default = 100
----```
----@field maxSuggestCount? integer
----The symbol used to trigger the postfix suggestion.
----
----```lua
----default = '@'
----```
----@field postfix? string
----The function to insert when an auto-require is triggered.
----
----```lua
----default = 'require'
----```
----@field requireFunction? string
----The separator used when `require`.
----
----```lua
----default = '.'
----```
----@field requireSeparator? string
----Display parameters in completion list. When the function has multiple definitions, they will be displayed separately.
----
----```lua
----default = true
----```
----@field showParams? boolean
----Show contextual words in suggestions.
----
----* `'Enable'`: Always show context words in suggestions.
----* `'Fallback'`: Contextual words are only displayed when suggestions based on semantics cannot be provided.
----* `'Disable'`: Do not display context words.
----
----```lua
----default = 'Fallback'
----```
----@field showWord? _.lua_ls.Completion.ShowWord
----Whether the displayed context word contains the content of other files in the workspace.
----
----```lua
----default = true
----```
----@field workspaceWord? boolean
+---Which files the diagnostics of a whole group are computed for.
+---@alias _.lua_ls.defs.Diagnostics.GroupFileStatus
+---| 'Any' Diagnose all files
+---| 'Opened' Only diagnose opened files
+---| 'None' Disable every diagnostic of the group
+---| 'Fallback' Do not override: each diagnostic uses its own `diagnostics.neededFileStatus` entry
 
 
 
@@ -688,14 +327,14 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field ambiguity? _.lua_ls.Diagnostics.GroupFileStatus
+---@field ambiguity? _.lua_ls.defs.Diagnostics.GroupFileStatus
 ---* await-in-sync
 ---* not-yieldable
 ---
 ---```lua
 ---default = 'Fallback'
 ---```
----@field await? _.lua_ls.Diagnostics.GroupFileStatus
+---@field await? _.lua_ls.defs.Diagnostics.GroupFileStatus
 ---* codestyle-check
 ---* name-style-check
 ---* spell-check
@@ -703,20 +342,20 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field codestyle? _.lua_ls.Diagnostics.GroupFileStatus
+---@field codestyle? _.lua_ls.defs.Diagnostics.GroupFileStatus
 ---* global-element
 ---
 ---```lua
 ---default = 'Fallback'
 ---```
----@field conventions? _.lua_ls.Diagnostics.GroupFileStatus
+---@field conventions? _.lua_ls.defs.Diagnostics.GroupFileStatus
 ---* duplicate-index
 ---* duplicate-set-field
 ---
 ---```lua
 ---default = 'Fallback'
 ---```
----@field duplicate? _.lua_ls.Diagnostics.GroupFileStatus
+---@field duplicate? _.lua_ls.defs.Diagnostics.GroupFileStatus
 ---* global-in-nil-env
 ---* lowercase-global
 ---* undefined-env-child
@@ -725,7 +364,7 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field global? _.lua_ls.Diagnostics.GroupFileStatus
+---@field global? _.lua_ls.defs.Diagnostics.GroupFileStatus
 ---* circle-doc-class
 ---* doc-field-no-class
 ---* duplicate-doc-alias
@@ -744,13 +383,13 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field luadoc? _.lua_ls.Diagnostics.GroupFileStatus
+---@field luadoc? _.lua_ls.defs.Diagnostics.GroupFileStatus
 ---* redefined-local
 ---
 ---```lua
 ---default = 'Fallback'
 ---```
----@field redefined? _.lua_ls.Diagnostics.GroupFileStatus
+---@field redefined? _.lua_ls.defs.Diagnostics.GroupFileStatus
 ---* close-non-object
 ---* deprecated
 ---* discard-returns
@@ -759,13 +398,13 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field strict? _.lua_ls.Diagnostics.GroupFileStatus
+---@field strict? _.lua_ls.defs.Diagnostics.GroupFileStatus
 ---* no-unknown
 ---
 ---```lua
 ---default = 'Fallback'
 ---```
----@field strong? _.lua_ls.Diagnostics.GroupFileStatus
+---@field strong? _.lua_ls.defs.Diagnostics.GroupFileStatus
 ---* assign-type-mismatch
 ---* cast-local-type
 ---* cast-type-mismatch
@@ -778,7 +417,7 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field ['type-check']? _.lua_ls.Diagnostics.GroupFileStatus
+---@field ['type-check']? _.lua_ls.defs.Diagnostics.GroupFileStatus
 ---* missing-fields
 ---* missing-parameter
 ---* missing-return
@@ -791,7 +430,7 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field unbalanced? _.lua_ls.Diagnostics.GroupFileStatus
+---@field unbalanced? _.lua_ls.defs.Diagnostics.GroupFileStatus
 ---* code-after-break
 ---* empty-block
 ---* redundant-return
@@ -805,7 +444,17 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field unused? _.lua_ls.Diagnostics.GroupFileStatus
+---@field unused? _.lua_ls.defs.Diagnostics.GroupFileStatus
+
+
+
+---Severity applied to a whole diagnostic group.
+---@alias _.lua_ls.defs.Diagnostics.GroupSeverity
+---| 'Error' Report every diagnostic of the group as an error
+---| 'Warning' Report every diagnostic of the group as a warning
+---| 'Information' Report every diagnostic of the group as information
+---| 'Hint' Report every diagnostic of the group as a hint
+---| 'Fallback' Do not override: each diagnostic uses its own `diagnostics.severity` entry
 
 
 
@@ -822,14 +471,14 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field ambiguity? _.lua_ls.Diagnostics.GroupSeverity
+---@field ambiguity? _.lua_ls.defs.Diagnostics.GroupSeverity
 ---* await-in-sync
 ---* not-yieldable
 ---
 ---```lua
 ---default = 'Fallback'
 ---```
----@field await? _.lua_ls.Diagnostics.GroupSeverity
+---@field await? _.lua_ls.defs.Diagnostics.GroupSeverity
 ---* codestyle-check
 ---* name-style-check
 ---* spell-check
@@ -837,20 +486,20 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field codestyle? _.lua_ls.Diagnostics.GroupSeverity
+---@field codestyle? _.lua_ls.defs.Diagnostics.GroupSeverity
 ---* global-element
 ---
 ---```lua
 ---default = 'Fallback'
 ---```
----@field conventions? _.lua_ls.Diagnostics.GroupSeverity
+---@field conventions? _.lua_ls.defs.Diagnostics.GroupSeverity
 ---* duplicate-index
 ---* duplicate-set-field
 ---
 ---```lua
 ---default = 'Fallback'
 ---```
----@field duplicate? _.lua_ls.Diagnostics.GroupSeverity
+---@field duplicate? _.lua_ls.defs.Diagnostics.GroupSeverity
 ---* global-in-nil-env
 ---* lowercase-global
 ---* undefined-env-child
@@ -859,7 +508,7 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field global? _.lua_ls.Diagnostics.GroupSeverity
+---@field global? _.lua_ls.defs.Diagnostics.GroupSeverity
 ---* circle-doc-class
 ---* doc-field-no-class
 ---* duplicate-doc-alias
@@ -878,13 +527,13 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field luadoc? _.lua_ls.Diagnostics.GroupSeverity
+---@field luadoc? _.lua_ls.defs.Diagnostics.GroupSeverity
 ---* redefined-local
 ---
 ---```lua
 ---default = 'Fallback'
 ---```
----@field redefined? _.lua_ls.Diagnostics.GroupSeverity
+---@field redefined? _.lua_ls.defs.Diagnostics.GroupSeverity
 ---* close-non-object
 ---* deprecated
 ---* discard-returns
@@ -893,13 +542,13 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field strict? _.lua_ls.Diagnostics.GroupSeverity
+---@field strict? _.lua_ls.defs.Diagnostics.GroupSeverity
 ---* no-unknown
 ---
 ---```lua
 ---default = 'Fallback'
 ---```
----@field strong? _.lua_ls.Diagnostics.GroupSeverity
+---@field strong? _.lua_ls.defs.Diagnostics.GroupSeverity
 ---* assign-type-mismatch
 ---* cast-local-type
 ---* cast-type-mismatch
@@ -912,7 +561,7 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field ['type-check']? _.lua_ls.Diagnostics.GroupSeverity
+---@field ['type-check']? _.lua_ls.defs.Diagnostics.GroupSeverity
 ---* missing-fields
 ---* missing-parameter
 ---* missing-return
@@ -925,7 +574,7 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field unbalanced? _.lua_ls.Diagnostics.GroupSeverity
+---@field unbalanced? _.lua_ls.defs.Diagnostics.GroupSeverity
 ---* code-after-break
 ---* empty-block
 ---* redundant-return
@@ -939,7 +588,27 @@
 ---```lua
 ---default = 'Fallback'
 ---```
----@field unused? _.lua_ls.Diagnostics.GroupSeverity
+---@field unused? _.lua_ls.defs.Diagnostics.GroupSeverity
+
+
+
+---How a category of files (library files, ignored files) is diagnosed.
+---@alias _.lua_ls.defs.Diagnostics.FileDiagnoseMode
+---| 'Enable' Always diagnose these files
+---| 'Opened' Only diagnose these files when they are opened
+---| 'Disable' These files are never diagnosed
+
+
+
+---Which files a diagnostic is computed for.
+---A value ending with `!` overrides the group setting `diagnostics.groupFileStatus`.
+---@alias _.lua_ls.defs.Diagnostics.FileStatus
+---| 'Any' Diagnose all files
+---| 'Opened' Only diagnose opened files
+---| 'None' Disable this diagnostic
+---| 'Any!' Like `Any`, and overrides the group setting
+---| 'Opened!' Like `Opened`, and overrides the group setting
+---| 'None!' Like `None`, and overrides the group setting
 
 
 
@@ -955,273 +624,273 @@
 ---```lua
 ---default = 'Any'
 ---```
----@field ['ambiguity-1']? _.lua_ls.Diagnostics.FileStatus
+---@field ['ambiguity-1']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for assignments in which the value's type
 ---does not match the type of the assigned variable.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['assign-type-mismatch']? _.lua_ls.Diagnostics.FileStatus
+---@field ['assign-type-mismatch']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for calls of asynchronous functions within a synchronous function.
 ---
 ---```lua
 ---default = 'None'
 ---```
----@field ['await-in-sync']? _.lua_ls.Diagnostics.FileStatus
+---@field ['await-in-sync']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for casts of local variables where
 ---the target type does not match the defined type.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['cast-local-type']? _.lua_ls.Diagnostics.FileStatus
+---@field ['cast-local-type']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for casts where the target type does not match the initial type.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['cast-type-mismatch']? _.lua_ls.Diagnostics.FileStatus
+---@field ['cast-type-mismatch']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Circular `@class` inheritance
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['circle-doc-class']? _.lua_ls.Diagnostics.FileStatus
+---@field ['circle-doc-class']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for attempts to close a variable with a non-object.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['close-non-object']? _.lua_ls.Diagnostics.FileStatus
+---@field ['close-non-object']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for code placed after a break statement in a loop.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['code-after-break']? _.lua_ls.Diagnostics.FileStatus
+---@field ['code-after-break']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for incorrectly styled lines.
 ---
 ---```lua
 ---default = 'None'
 ---```
----@field ['codestyle-check']? _.lua_ls.Diagnostics.FileStatus
+---@field ['codestyle-check']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for `for` loops which will never reach
 ---their max/limit because the loop is incrementing instead of decrementing.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['count-down-loop']? _.lua_ls.Diagnostics.FileStatus
+---@field ['count-down-loop']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics to highlight deprecated API.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field deprecated? _.lua_ls.Diagnostics.FileStatus
+---@field deprecated? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for files which are required by two different paths.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['different-requires']? _.lua_ls.Diagnostics.FileStatus
+---@field ['different-requires']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for calls of functions annotated
 ---with `---@nodiscard` where the return values are ignored.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['discard-returns']? _.lua_ls.Diagnostics.FileStatus
+---@field ['discard-returns']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics to highlight a field annotation without a defining class annotation.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['doc-field-no-class']? _.lua_ls.Diagnostics.FileStatus
+---@field ['doc-field-no-class']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for a duplicated alias annotation name.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['duplicate-doc-alias']? _.lua_ls.Diagnostics.FileStatus
+---@field ['duplicate-doc-alias']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for a duplicated field annotation name.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['duplicate-doc-field']? _.lua_ls.Diagnostics.FileStatus
+---@field ['duplicate-doc-field']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for a duplicated param annotation name.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['duplicate-doc-param']? _.lua_ls.Diagnostics.FileStatus
+---@field ['duplicate-doc-param']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable duplicate table index diagnostics.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['duplicate-index']? _.lua_ls.Diagnostics.FileStatus
+---@field ['duplicate-index']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for setting the same field in a class more than once.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['duplicate-set-field']? _.lua_ls.Diagnostics.FileStatus
+---@field ['duplicate-set-field']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable empty code block diagnostics.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['empty-block']? _.lua_ls.Diagnostics.FileStatus
+---@field ['empty-block']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics to warn about global elements.
 ---
 ---```lua
 ---default = 'None'
 ---```
----@field ['global-element']? _.lua_ls.Diagnostics.FileStatus
+---@field ['global-element']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable cannot use global variables （ `_ENV` is set to `nil`） diagnostics.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['global-in-nil-env']? _.lua_ls.Diagnostics.FileStatus
+---@field ['global-in-nil-env']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Incomplete @param or @return annotations for functions.
 ---
 ---```lua
 ---default = 'None'
 ---```
----@field ['incomplete-signature-doc']? _.lua_ls.Diagnostics.FileStatus
+---@field ['incomplete-signature-doc']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Injecting a field into an object
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['inject-field']? _.lua_ls.Diagnostics.FileStatus
+---@field ['inject-field']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for accesses to fields which are invisible.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field invisible? _.lua_ls.Diagnostics.FileStatus
+---@field invisible? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable lowercase global variable definition diagnostics.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['lowercase-global']? _.lua_ls.Diagnostics.FileStatus
+---@field ['lowercase-global']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Missing fields
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['missing-fields']? _.lua_ls.Diagnostics.FileStatus
+---@field ['missing-fields']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Missing annotations for globals! Global functions must have
 ---a comment and annotations for all parameters and return values.
 ---
 ---```lua
 ---default = 'None'
 ---```
----@field ['missing-global-doc']? _.lua_ls.Diagnostics.FileStatus
+---@field ['missing-global-doc']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Missing annotations for exported locals! Exported local functions
 ---must have a comment and annotations for all parameters and return values.
 ---
 ---```lua
 ---default = 'None'
 ---```
----@field ['missing-local-export-doc']? _.lua_ls.Diagnostics.FileStatus
+---@field ['missing-local-export-doc']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for function calls where the number of arguments
 ---is less than the number of annotated function parameters.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['missing-parameter']? _.lua_ls.Diagnostics.FileStatus
+---@field ['missing-parameter']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for functions with return annotations which have no return statement.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['missing-return']? _.lua_ls.Diagnostics.FileStatus
+---@field ['missing-return']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for return statements without values
 ---although the containing function declares returns.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['missing-return-value']? _.lua_ls.Diagnostics.FileStatus
+---@field ['missing-return-value']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for name style.
 ---
 ---```lua
 ---default = 'None'
 ---```
----@field ['name-style-check']? _.lua_ls.Diagnostics.FileStatus
+---@field ['name-style-check']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for variable usages if `nil` or an optional
 ---(potentially `nil`) value was assigned to the variable before.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['need-check-nil']? _.lua_ls.Diagnostics.FileStatus
+---@field ['need-check-nil']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable newfield call diagnostics. It is raised when the parenthesis
 ---of a function call appear on the following line when defining a field in a table.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['newfield-call']? _.lua_ls.Diagnostics.FileStatus
+---@field ['newfield-call']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable newline call diagnostics. It's raised when a line starting
 ---with `(` is encountered, which is syntactically parsed as a function call on the previous line.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['newline-call']? _.lua_ls.Diagnostics.FileStatus
+---@field ['newline-call']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for cases in which the type cannot be inferred.
 ---
 ---```lua
 ---default = 'None'
 ---```
----@field ['no-unknown']? _.lua_ls.Diagnostics.FileStatus
+---@field ['no-unknown']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for calls to `coroutine.yield()` when it is not permitted.
 ---
 ---```lua
 ---default = 'None'
 ---```
----@field ['not-yieldable']? _.lua_ls.Diagnostics.FileStatus
+---@field ['not-yieldable']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for function calls where the type of a provided parameter
 ---does not match the type of the annotated function definition.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['param-type-mismatch']? _.lua_ls.Diagnostics.FileStatus
+---@field ['param-type-mismatch']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable redefined local variable diagnostics.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['redefined-local']? _.lua_ls.Diagnostics.FileStatus
+---@field ['redefined-local']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable redundant function parameter diagnostics.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['redundant-parameter']? _.lua_ls.Diagnostics.FileStatus
+---@field ['redundant-parameter']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for return statements which are not needed
 ---because the function would exit on its own.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['redundant-return']? _.lua_ls.Diagnostics.FileStatus
+---@field ['redundant-return']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for return statements which return
 ---an extra value which is not specified by a return annotation.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['redundant-return-value']? _.lua_ls.Diagnostics.FileStatus
+---@field ['redundant-return-value']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable the redundant values assigned diagnostics.
 ---It's raised during assignment operation,
 ---when the number of values is higher than the number of objects being assigned.
@@ -1229,52 +898,52 @@
 ---```lua
 ---default = 'Any'
 ---```
----@field ['redundant-value']? _.lua_ls.Diagnostics.FileStatus
+---@field ['redundant-value']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for return values whose type does not match
 ---the type declared in the corresponding return annotation.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['return-type-mismatch']? _.lua_ls.Diagnostics.FileStatus
+---@field ['return-type-mismatch']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for typos in strings.
 ---
 ---```lua
 ---default = 'None'
 ---```
----@field ['spell-check']? _.lua_ls.Diagnostics.FileStatus
+---@field ['spell-check']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable trailing space diagnostics.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['trailing-space']? _.lua_ls.Diagnostics.FileStatus
+---@field ['trailing-space']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics on multiple assignments if not
 ---all variables obtain a value (e.g., `local x,y = 1`).
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['unbalanced-assignments']? _.lua_ls.Diagnostics.FileStatus
+---@field ['unbalanced-assignments']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for class annotations in which an undefined class is referenced.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['undefined-doc-class']? _.lua_ls.Diagnostics.FileStatus
+---@field ['undefined-doc-class']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for type annotations referencing an undefined type or alias.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['undefined-doc-name']? _.lua_ls.Diagnostics.FileStatus
+---@field ['undefined-doc-name']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for cases in which a parameter annotation
 ---is given without declaring the parameter in the function definition.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['undefined-doc-param']? _.lua_ls.Diagnostics.FileStatus
+---@field ['undefined-doc-param']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable undefined environment variable diagnostics.
 ---It's raised when `_ENV` table is set to a new literal table,
 ---but the used global variable is no longer present in the global environment.
@@ -1282,67 +951,81 @@
 ---```lua
 ---default = 'Any'
 ---```
----@field ['undefined-env-child']? _.lua_ls.Diagnostics.FileStatus
+---@field ['undefined-env-child']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for cases in which an undefined field of a variable is read.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['undefined-field']? _.lua_ls.Diagnostics.FileStatus
+---@field ['undefined-field']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable undefined global variable diagnostics.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['undefined-global']? _.lua_ls.Diagnostics.FileStatus
+---@field ['undefined-global']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for casts of undefined variables.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['unknown-cast-variable']? _.lua_ls.Diagnostics.FileStatus
+---@field ['unknown-cast-variable']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics in cases in which an unknown diagnostics code is entered.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['unknown-diag-code']? _.lua_ls.Diagnostics.FileStatus
+---@field ['unknown-diag-code']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for unknown operators.
 ---
 ---```lua
 ---default = 'Any'
 ---```
----@field ['unknown-operator']? _.lua_ls.Diagnostics.FileStatus
+---@field ['unknown-operator']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable diagnostics for unreachable code.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['unreachable-code']? _.lua_ls.Diagnostics.FileStatus
+---@field ['unreachable-code']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable unused function diagnostics.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['unused-function']? _.lua_ls.Diagnostics.FileStatus
+---@field ['unused-function']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable unused label diagnostics.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['unused-label']? _.lua_ls.Diagnostics.FileStatus
+---@field ['unused-label']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable unused local variable diagnostics.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['unused-local']? _.lua_ls.Diagnostics.FileStatus
+---@field ['unused-local']? _.lua_ls.defs.Diagnostics.FileStatus
 ---Enable unused vararg diagnostics.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field ['unused-vararg']? _.lua_ls.Diagnostics.FileStatus
+---@field ['unused-vararg']? _.lua_ls.defs.Diagnostics.FileStatus
+
+
+
+---Severity of a diagnostic.
+---A value ending with `!` overrides the group setting `diagnostics.groupSeverity`.
+---@alias _.lua_ls.defs.Diagnostics.Severity
+---| 'Error' Report as an error
+---| 'Warning' Report as a warning
+---| 'Information' Report as an informational message
+---| 'Hint' Report as a hint (usually rendered as faded/dimmed text)
+---| 'Error!' Like `Error`, and overrides the group setting
+---| 'Warning!' Like `Warning`, and overrides the group setting
+---| 'Information!' Like `Information`, and overrides the group setting
+---| 'Hint!' Like `Hint`, and overrides the group setting
 
 
 
@@ -1356,167 +1039,167 @@
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['ambiguity-1']? _.lua_ls.Diagnostics.Severity
+---@field ['ambiguity-1']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for assignments in which the value's type
 ---does not match the type of the assigned variable.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['assign-type-mismatch']? _.lua_ls.Diagnostics.Severity
+---@field ['assign-type-mismatch']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for calls of asynchronous functions within a synchronous function.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['await-in-sync']? _.lua_ls.Diagnostics.Severity
+---@field ['await-in-sync']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for casts of local variables where
 ---the target type does not match the defined type.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['cast-local-type']? _.lua_ls.Diagnostics.Severity
+---@field ['cast-local-type']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for casts where the target type does not match the initial type.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['cast-type-mismatch']? _.lua_ls.Diagnostics.Severity
+---@field ['cast-type-mismatch']? _.lua_ls.defs.Diagnostics.Severity
 ---Circular `@class` inheritance
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['circle-doc-class']? _.lua_ls.Diagnostics.Severity
+---@field ['circle-doc-class']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for attempts to close a variable with a non-object.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['close-non-object']? _.lua_ls.Diagnostics.Severity
+---@field ['close-non-object']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for code placed after a break statement in a loop.
 ---
 ---```lua
 ---default = 'Hint'
 ---```
----@field ['code-after-break']? _.lua_ls.Diagnostics.Severity
+---@field ['code-after-break']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for incorrectly styled lines.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['codestyle-check']? _.lua_ls.Diagnostics.Severity
+---@field ['codestyle-check']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for `for` loops which will never reach
 ---their max/limit because the loop is incrementing instead of decrementing.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['count-down-loop']? _.lua_ls.Diagnostics.Severity
+---@field ['count-down-loop']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics to highlight deprecated API.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field deprecated? _.lua_ls.Diagnostics.Severity
+---@field deprecated? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for files which are required by two different paths.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['different-requires']? _.lua_ls.Diagnostics.Severity
+---@field ['different-requires']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for calls of functions annotated
 ---with `---@nodiscard` where the return values are ignored.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['discard-returns']? _.lua_ls.Diagnostics.Severity
+---@field ['discard-returns']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics to highlight a field annotation without a defining class annotation.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['doc-field-no-class']? _.lua_ls.Diagnostics.Severity
+---@field ['doc-field-no-class']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for a duplicated alias annotation name.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['duplicate-doc-alias']? _.lua_ls.Diagnostics.Severity
+---@field ['duplicate-doc-alias']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for a duplicated field annotation name.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['duplicate-doc-field']? _.lua_ls.Diagnostics.Severity
+---@field ['duplicate-doc-field']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for a duplicated param annotation name.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['duplicate-doc-param']? _.lua_ls.Diagnostics.Severity
+---@field ['duplicate-doc-param']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable duplicate table index diagnostics.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['duplicate-index']? _.lua_ls.Diagnostics.Severity
+---@field ['duplicate-index']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for setting the same field in a class more than once.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['duplicate-set-field']? _.lua_ls.Diagnostics.Severity
+---@field ['duplicate-set-field']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable empty code block diagnostics.
 ---
 ---```lua
 ---default = 'Hint'
 ---```
----@field ['empty-block']? _.lua_ls.Diagnostics.Severity
+---@field ['empty-block']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics to warn about global elements.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['global-element']? _.lua_ls.Diagnostics.Severity
+---@field ['global-element']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable cannot use global variables （ `_ENV` is set to `nil`） diagnostics.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['global-in-nil-env']? _.lua_ls.Diagnostics.Severity
+---@field ['global-in-nil-env']? _.lua_ls.defs.Diagnostics.Severity
 ---Incomplete @param or @return annotations for functions.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['incomplete-signature-doc']? _.lua_ls.Diagnostics.Severity
+---@field ['incomplete-signature-doc']? _.lua_ls.defs.Diagnostics.Severity
 ---Injecting a field into an object
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['inject-field']? _.lua_ls.Diagnostics.Severity
+---@field ['inject-field']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for accesses to fields which are invisible.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field invisible? _.lua_ls.Diagnostics.Severity
+---@field invisible? _.lua_ls.defs.Diagnostics.Severity
 ---Enable lowercase global variable definition diagnostics.
 ---
 ---```lua
 ---default = 'Information'
 ---```
----@field ['lowercase-global']? _.lua_ls.Diagnostics.Severity
+---@field ['lowercase-global']? _.lua_ls.defs.Diagnostics.Severity
 ---Missing fields
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['missing-fields']? _.lua_ls.Diagnostics.Severity
+---@field ['missing-fields']? _.lua_ls.defs.Diagnostics.Severity
 ---Missing annotations for globals!
 ---Global functions must have a comment and
 ---annotations for all parameters and return values.
@@ -1524,7 +1207,7 @@
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['missing-global-doc']? _.lua_ls.Diagnostics.Severity
+---@field ['missing-global-doc']? _.lua_ls.defs.Diagnostics.Severity
 ---Missing annotations for exported locals!
 ---Exported local functions must have a comment
 ---and annotations for all parameters and return values.
@@ -1532,100 +1215,100 @@
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['missing-local-export-doc']? _.lua_ls.Diagnostics.Severity
+---@field ['missing-local-export-doc']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for function calls where the number of arguments
 ---is less than the number of annotated function parameters.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['missing-parameter']? _.lua_ls.Diagnostics.Severity
+---@field ['missing-parameter']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for functions with return annotations
 ---which have no return statement.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['missing-return']? _.lua_ls.Diagnostics.Severity
+---@field ['missing-return']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for return statements without values although
 ---the containing function declares returns.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['missing-return-value']? _.lua_ls.Diagnostics.Severity
+---@field ['missing-return-value']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for name style.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['name-style-check']? _.lua_ls.Diagnostics.Severity
+---@field ['name-style-check']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for variable usages if `nil` or an optional
 ---(potentially `nil`) value was assigned to the variable before.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['need-check-nil']? _.lua_ls.Diagnostics.Severity
+---@field ['need-check-nil']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable newfield call diagnostics. It is raised when the parenthesis of
 ---a function call appear on the following line when defining a field in a table.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['newfield-call']? _.lua_ls.Diagnostics.Severity
+---@field ['newfield-call']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable newline call diagnostics. It's raised when a line starting
 ---with `(` is encountered, which is syntactically parsed as a function call on the previous line.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['newline-call']? _.lua_ls.Diagnostics.Severity
+---@field ['newline-call']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for cases in which the type cannot be inferred.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['no-unknown']? _.lua_ls.Diagnostics.Severity
+---@field ['no-unknown']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for calls to `coroutine.yield()` when it is not permitted.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['not-yieldable']? _.lua_ls.Diagnostics.Severity
+---@field ['not-yieldable']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for function calls where the type of a provided parameter
 ---does not match the type of the annotated function definition.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['param-type-mismatch']? _.lua_ls.Diagnostics.Severity
+---@field ['param-type-mismatch']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable redefined local variable diagnostics.
 ---
 ---```lua
 ---default = 'Hint'
 ---```
----@field ['redefined-local']? _.lua_ls.Diagnostics.Severity
+---@field ['redefined-local']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable redundant function parameter diagnostics.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['redundant-parameter']? _.lua_ls.Diagnostics.Severity
+---@field ['redundant-parameter']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for return statements which are not
 ---needed because the function would exit on its own.
 ---
 ---```lua
 ---default = 'Hint'
 ---```
----@field ['redundant-return']? _.lua_ls.Diagnostics.Severity
+---@field ['redundant-return']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for return statements which return
 ---an extra value which is not specified by a return annotation.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['redundant-return-value']? _.lua_ls.Diagnostics.Severity
+---@field ['redundant-return-value']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable the redundant values assigned diagnostics.
 ---It's raised during assignment operation,
 ---when the number of values is higher than the number of objects being assigned.
@@ -1633,51 +1316,51 @@
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['redundant-value']? _.lua_ls.Diagnostics.Severity
+---@field ['redundant-value']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for return values whose type does not match
 ---the type declared in the corresponding return annotation.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['return-type-mismatch']? _.lua_ls.Diagnostics.Severity
+---@field ['return-type-mismatch']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for typos in strings.
 ---
 ---```lua
 ---default = 'Information'
 ---```
----@field ['spell-check']? _.lua_ls.Diagnostics.Severity
+---@field ['spell-check']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable trailing space diagnostics.
 ---
 ---```lua
 ---default = 'Hint'
 ---```
----@field ['trailing-space']? _.lua_ls.Diagnostics.Severity
+---@field ['trailing-space']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics on multiple assignments if not all variables obtain a value (e.g., `local x,y = 1`).
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['unbalanced-assignments']? _.lua_ls.Diagnostics.Severity
+---@field ['unbalanced-assignments']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for class annotations in which an undefined class is referenced.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['undefined-doc-class']? _.lua_ls.Diagnostics.Severity
+---@field ['undefined-doc-class']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for type annotations referencing an undefined type or alias.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['undefined-doc-name']? _.lua_ls.Diagnostics.Severity
+---@field ['undefined-doc-name']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for cases in which a parameter annotation is
 ---given without declaring the parameter in the function definition.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['undefined-doc-param']? _.lua_ls.Diagnostics.Severity
+---@field ['undefined-doc-param']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable undefined environment variable diagnostics.
 ---It's raised when `_ENV` table is set to a new literal table,
 ---but the used global variable is no longer present in the global environment.
@@ -1685,67 +1368,75 @@
 ---```lua
 ---default = 'Information'
 ---```
----@field ['undefined-env-child']? _.lua_ls.Diagnostics.Severity
+---@field ['undefined-env-child']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for cases in which an undefined field of a variable is read.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['undefined-field']? _.lua_ls.Diagnostics.Severity
+---@field ['undefined-field']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable undefined global variable diagnostics.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['undefined-global']? _.lua_ls.Diagnostics.Severity
+---@field ['undefined-global']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for casts of undefined variables.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['unknown-cast-variable']? _.lua_ls.Diagnostics.Severity
+---@field ['unknown-cast-variable']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics in cases in which an unknown diagnostics code is entered.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['unknown-diag-code']? _.lua_ls.Diagnostics.Severity
+---@field ['unknown-diag-code']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for unknown operators.
 ---
 ---```lua
 ---default = 'Warning'
 ---```
----@field ['unknown-operator']? _.lua_ls.Diagnostics.Severity
+---@field ['unknown-operator']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable diagnostics for unreachable code.
 ---
 ---```lua
 ---default = 'Hint'
 ---```
----@field ['unreachable-code']? _.lua_ls.Diagnostics.Severity
+---@field ['unreachable-code']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable unused function diagnostics.
 ---
 ---```lua
 ---default = 'Hint'
 ---```
----@field ['unused-function']? _.lua_ls.Diagnostics.Severity
+---@field ['unused-function']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable unused label diagnostics.
 ---
 ---```lua
 ---default = 'Hint'
 ---```
----@field ['unused-label']? _.lua_ls.Diagnostics.Severity
+---@field ['unused-label']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable unused local variable diagnostics.
 ---
 ---```lua
 ---default = 'Hint'
 ---```
----@field ['unused-local']? _.lua_ls.Diagnostics.Severity
+---@field ['unused-local']? _.lua_ls.defs.Diagnostics.Severity
 ---Enable unused vararg diagnostics.
 ---
 ---```lua
 ---default = 'Hint'
 ---```
----@field ['unused-vararg']? _.lua_ls.Diagnostics.Severity
+---@field ['unused-vararg']? _.lua_ls.defs.Diagnostics.Severity
+
+
+
+---Event that triggers workspace diagnostics.
+---@alias _.lua_ls.defs.Diagnostics.WorkspaceEvent
+---| 'OnChange' Trigger workspace diagnostics when a file is changed
+---| 'OnSave' Trigger workspace diagnostics when a file is saved
+---| 'None' Disable workspace diagnostics
 
 
 
@@ -1755,7 +1446,7 @@
 ---```lua
 ---default = {}
 ---```
----@field disable? _.lua_ls.Diagnostics.Code[]
+---@field disable? _.lua_ls.defs.Diagnostics.Code[]
 ---Enable diagnostics.
 ---
 ---```lua
@@ -1798,13 +1489,13 @@
 ---```lua
 ---default = 'Opened'
 ---```
----@field ignoredFiles? _.lua_ls.Diagnostics.FileDiagnoseMode
+---@field ignoredFiles? _.lua_ls.defs.Diagnostics.FileDiagnoseMode
 ---How to diagnose files loaded via `Lua.workspace.library`.
 ---
 ---```lua
 ---default = 'Opened'
 ---```
----@field libraryFiles? _.lua_ls.Diagnostics.FileDiagnoseMode
+---@field libraryFiles? _.lua_ls.defs.Diagnostics.FileDiagnoseMode
 ---* Opened:  only diagnose opened files
 ---* Any:     diagnose all files
 ---* None:    disable this diagnostic
@@ -1832,7 +1523,7 @@
 ---```lua
 ---default = 'OnSave'
 ---```
----@field workspaceEvent? _.lua_ls.Diagnostics.WorkspaceEvent
+---@field workspaceEvent? _.lua_ls.defs.Diagnostics.WorkspaceEvent
 ---Workspace diagnostics run rate (%). Decreasing this value reduces CPU usage,
 ---but also reduces the speed of workspace diagnostics.
 ---The diagnosis of the file you are currently editing is always done
@@ -1842,6 +1533,13 @@
 ---default = 100
 ---```
 ---@field workspaceRate? integer
+
+
+
+---Pattern syntax used to match documentation scope names (`doc.*Name`).
+---@alias _.lua_ls.defs.Doc.RegEngine
+---| 'glob' The default, lightweight pattern syntax (`*` wildcards)
+---| 'lua' Full Lua-style patterns
 
 
 
@@ -1872,7 +1570,164 @@
 ---```lua
 ---default = 'glob'
 ---```
----@field regengine? _.lua_ls.Doc.RegEngine
+---@field regengine? _.lua_ls.defs.Doc.RegEngine
+
+
+
+---Alignment of the items of array-like tables, in columns.
+---@alias _.lua_ls.defs.Format.AlignArrayTable
+---| 'normal' Align the items
+---| 'contain_curly' Align the items and the closing curly braces
+---| 'none' Do not align
+---| 'true' Same as `normal`
+---| 'false' Same as `none`
+
+
+
+---Alignment of chained member accesses and calls (`a:b():c()`) split over lines.
+---@alias _.lua_ls.defs.Format.AlignChainExpr
+---| 'none' Do not align
+---| 'always' Align the accesses of every chain to the first one
+---| 'only_call_stmt' Align only chains that are standalone call statements
+
+
+
+---Boolean option. The language server only passes strings to the formatter, so booleans are written as strings.
+---`'always'` and `'none'` are also accepted as synonyms of `'true'` and `'false'`.
+---@alias _.lua_ls.defs.Format.Bool
+---| 'true' Enabled
+---| 'false' Disabled
+
+
+
+---When the fields of a table are broken onto separate lines.
+---@alias _.lua_ls.defs.Format.BreakTableList
+---| 'never' Never add line breaks between fields
+---| 'smart' Break every field onto its own line when the table already spans several lines and has `key = value` fields
+---| 'lazy' No automatic breaking, except what `break_all_list_when_line_exceed` forces
+
+
+
+---Parentheses of a call whose only argument is a string literal or a table constructor.
+---@alias _.lua_ls.defs.Format.CallArgParentheses
+---| 'keep' Leave the parentheses as they are
+---| 'remove' Remove them for both strings and tables: `f "s" { t }`
+---| 'remove_table_only' Remove them only when the argument is a table: `f("s") { t }`
+---| 'remove_string_only' Remove them only when the argument is a string: `f "s" ({ t })`
+---| 'always' Always write them: `f("s")({ t })`
+
+
+
+---Alignment of the `=` of consecutive lines.
+---@alias _.lua_ls.defs.Format.ContinuousAlign
+---| 'when_extra_space' Align only when at least one line already has extra spaces before the `=`
+---| 'always' Always align consecutive lines
+---| 'none' Never align
+---| 'true' Same as `when_extra_space`
+---| 'false' Same as `none`
+
+
+
+---Line ending written by the formatter.
+---@alias _.lua_ls.defs.Format.EndOfLine
+---| 'lf' Unix line ending
+---| 'crlf' Windows line ending
+---| 'cr' Classic Mac line ending
+---| 'auto' `crlf` on Windows, `lf` on the other platforms
+---| 'unset' Same as `auto` (use it when the editor, e.g. Neovim, rejects `auto` in editorconfig)
+
+
+
+---How the optional semicolon at the end of a statement is handled.
+---@alias _.lua_ls.defs.Format.EndStatementWithSemicolon
+---| 'keep' Leave semicolons as they are
+---| 'always' Every statement ends with a semicolon; missing ones are added
+---| 'same_line' Keep the semicolons needed to separate statements on the same line and remove the optional ones
+---| 'replace_with_newline' Remove the semicolons at the end of statements and put each statement on its own line
+---| 'never' Remove every semicolon that can be removed without changing the meaning of the code
+
+
+
+---Character used to indent.
+---@alias _.lua_ls.defs.Format.IndentStyle
+---| 'space' Indent with spaces (width: `indent_size`)
+---| 'tab' Indent with tabs (width shown by the editor: `tab_width`)
+
+
+
+---Number of blank lines between a statement and the next one.
+---Besides `keep`, the value is a function-like expression: `fixed(n)`, `min(n)` or `max(n)`, with `n` a number.
+---@alias _.lua_ls.defs.Format.LineSpace
+---| 'keep' Keep the original line spacing
+---| 'fixed(1)' Exactly `n` blank lines (any `n`: `fixed(n)`)
+---| 'min(1)' At least `n` blank lines (any `n`: `min(n)`)
+---| 'max(1)' At most `n` blank lines (any `n`: `max(n)`)
+
+
+
+---Quote used by string literals written between quotes.
+---A string that contains an unescaped quote of the target type is left as is.
+---@alias _.lua_ls.defs.Format.QuoteStyle
+---| 'none' Keep the original quotes
+---| 'single' Convert to single quotes (`'...'`)
+---| 'double' Convert to double quotes (`"..."`)
+
+
+
+---Space between the function name and a single string/table argument written without parentheses.
+---`'true'` and `'false'` are accepted as synonyms of `'always'` and `'none'`.
+---@alias _.lua_ls.defs.Format.SingleArgSpace
+---| 'always' Always put a space: `f "s"`
+---| 'keep' Keep the original spacing
+---| 'none' Never put a space: `f"s"`
+---| 'true' Same as `always`
+---| 'false' Same as `none`
+
+
+
+---Space before a single string/table argument written without parentheses, for both kinds of argument at once.
+---Use `space_before_function_call_single_arg.string` / `.table` to set them separately.
+---@alias _.lua_ls.defs.Format.SingleArgSpaceAll
+---| 'always' Space before both strings and tables
+---| 'only_string' Space only before strings
+---| 'only_table' Space only before tables
+---| 'none' No space before either
+---| 'true' Same as `always`
+---| 'false' Same as `none`
+
+
+
+---Spaces around an operator. Where a space is syntactically required (after a number literal for `..`, after the
+---`>` of an attribute for `=`), `none` keeps the space on both sides and `no_space_asym` only on the left.
+---@alias _.lua_ls.defs.Format.SpaceAround
+---| 'always' One space on each side
+---| 'none' No spaces (except where one is required)
+---| 'no_space_asym' No spaces, and an asymmetric space (left side only) where one is required
+---| 'true' Same as `always`
+---| 'false' Same as `none`
+
+
+
+---Separator used between table fields.
+---@alias _.lua_ls.defs.Format.TableSeparatorStyle
+---| 'none' Do not change the existing separators
+---| 'comma' Use commas (`;` is replaced by `,`)
+---| 'semicolon' Use semicolons (`,` is replaced by `;`)
+---| 'only_kv_colon' Semicolons after `key = value` fields, commas after the other fields
+
+
+
+---How to handle the separator after the last field of a table.
+---@alias _.lua_ls.defs.Format.TrailingTableSeparator
+---| 'keep' Leave it as it is
+---| 'never' Always remove it
+---| 'always' Always add it
+---| 'smart' Remove it if all fields are on the same line, otherwise add it
+
+
+
+---Unsigned integer written as a string, e.g. `'4'`. Values that are not made of digits are ignored.
+---@alias _.lua_ls.defs.Format.UInt string
 
 
 
@@ -1897,421 +1752,421 @@
 ---```lua
 ---default = 'space'
 ---```
----@field indent_style? _.lua_ls.Format.IndentStyle
+---@field indent_style? _.lua_ls.defs.Format.IndentStyle
 ---Number of columns of one indentation level. Only used when `indent_style` is `space`.
 ---
 ---```lua
 ---default = '4'
 ---```
----@field indent_size? _.lua_ls.Format.UInt
+---@field indent_size? _.lua_ls.defs.Format.UInt
 ---Width of a tab. Only used when `indent_style` is `tab`; its effect is usually editor related.
 ---
 ---```lua
 ---default = '4'
 ---```
----@field tab_width? _.lua_ls.Format.UInt
+---@field tab_width? _.lua_ls.defs.Format.UInt
 ---Unifies the quotes of string literals, or leaves them as they are.
 ---
 ---```lua
 ---default = 'none'
 ---```
----@field quote_style? _.lua_ls.Format.QuoteStyle
+---@field quote_style? _.lua_ls.defs.Format.QuoteStyle
 ---Columns added to the indentation of the continuation lines of long expressions (`8` is common). It sets the three options below at once; set them afterwards to override one of them.
 ---
 ---```lua
 ---default = '4'
 ---```
----@field continuation_indent? _.lua_ls.Format.UInt
+---@field continuation_indent? _.lua_ls.defs.Format.UInt
 ---Continuation indent of the parameter list of a function definition and of the conditions before a block.
 ---
 ---```lua
 ---default = '4'
 ---```
----@field ['continuation_indent.before_block']? _.lua_ls.Format.UInt
+---@field ['continuation_indent.before_block']? _.lua_ls.defs.Format.UInt
 ---Continuation indent inside expressions.
 ---
 ---```lua
 ---default = '4'
 ---```
----@field ['continuation_indent.in_expr']? _.lua_ls.Format.UInt
+---@field ['continuation_indent.in_expr']? _.lua_ls.defs.Format.UInt
 ---Continuation indent inside table constructors.
 ---
 ---```lua
 ---default = '4'
 ---```
----@field ['continuation_indent.in_table']? _.lua_ls.Format.UInt
+---@field ['continuation_indent.in_table']? _.lua_ls.defs.Format.UInt
 ---Separator used between the fields of a table.
 ---
 ---```lua
 ---default = 'comma'
 ---```
----@field table_separator_style? _.lua_ls.Format.TableSeparatorStyle
+---@field table_separator_style? _.lua_ls.defs.Format.TableSeparatorStyle
 ---Maximum width of a line, in UTF-8 characters. A breakable structure that exceeds it is broken onto the next line. `'unset'` disables the check.
 ---
 ---```lua
 ---default = '120'
 ---```
----@field max_line_length? _.lua_ls.Format.UInt|'unset'
+---@field max_line_length? _.lua_ls.defs.Format.UInt|'unset'
 ---Line ending written by the formatter.
 ---
 ---```lua
 ---default = 'lf' on Unix, 'crlf' on Windows
 ---```
----@field end_of_line? _.lua_ls.Format.EndOfLine
+---@field end_of_line? _.lua_ls.defs.Format.EndOfLine
 ---How to handle the separator of the last field of a table.
 ---
 ---```lua
 ---default = 'keep'
 ---```
----@field trailing_table_separator? _.lua_ls.Format.TrailingTableSeparator
+---@field trailing_table_separator? _.lua_ls.defs.Format.TrailingTableSeparator
 ---Keep or remove the parentheses of a call whose only argument is a string literal or a table constructor.
 ---
 ---```lua
 ---default = 'keep'
 ---```
----@field call_arg_parentheses? _.lua_ls.Format.CallArgParentheses
+---@field call_arg_parentheses? _.lua_ls.defs.Format.CallArgParentheses
 ---Detect the line ending of the file and keep it when it is `crlf`, `cr` or `lf`. Files with mixed endings use `end_of_line`.
 ---
 ---```lua
 ---default = 'true'
 ---```
----@field detect_end_of_line? _.lua_ls.Format.Bool
+---@field detect_end_of_line? _.lua_ls.defs.Format.Bool
 ---End the file with a newline.
 ---
 ---```lua
 ---default = 'true'
 ---```
----@field insert_final_newline? _.lua_ls.Format.Bool
+---@field insert_final_newline? _.lua_ls.defs.Format.Bool
 ---Spaces between the braces and the fields of a non-empty table: `{ 1, 2 }` or `{1, 2}`.
 ---
 ---```lua
 ---default = 'true'
 ---```
----@field space_around_table_field_list? _.lua_ls.Format.Bool
+---@field space_around_table_field_list? _.lua_ls.defs.Format.Bool
 ---Space before a Lua 5.4 attribute: `local t <const>` or `local t<const>`.
 ---
 ---```lua
 ---default = 'true'
 ---```
----@field space_before_attribute? _.lua_ls.Format.Bool
+---@field space_before_attribute? _.lua_ls.defs.Format.Bool
 ---Space before the `(` in a function definition: `function f ()`.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field space_before_function_open_parenthesis? _.lua_ls.Format.Bool
+---@field space_before_function_open_parenthesis? _.lua_ls.defs.Format.Bool
 ---Space before the `(` of a function call: `f ()`.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field space_before_function_call_open_parenthesis? _.lua_ls.Format.Bool
+---@field space_before_function_call_open_parenthesis? _.lua_ls.defs.Format.Bool
 ---Space before the `(` of an anonymous function: `function ()`.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field space_before_closure_open_parenthesis? _.lua_ls.Format.Bool
+---@field space_before_closure_open_parenthesis? _.lua_ls.defs.Format.Bool
 ---Space before a single string/table argument of a call written without parentheses.
 ---
 ---```lua
 ---default = 'always'
 ---```
----@field space_before_function_call_single_arg? _.lua_ls.Format.SingleArgSpaceAll
+---@field space_before_function_call_single_arg? _.lua_ls.defs.Format.SingleArgSpaceAll
 ---Same as `space_before_function_call_single_arg`, for string arguments only.
 ---
 ---```lua
 ---default = 'always'
 ---```
----@field ['space_before_function_call_single_arg.string']? _.lua_ls.Format.SingleArgSpace
+---@field ['space_before_function_call_single_arg.string']? _.lua_ls.defs.Format.SingleArgSpace
 ---Same as `space_before_function_call_single_arg`, for table arguments only.
 ---
 ---```lua
 ---default = 'always'
 ---```
----@field ['space_before_function_call_single_arg.table']? _.lua_ls.Format.SingleArgSpace
+---@field ['space_before_function_call_single_arg.table']? _.lua_ls.defs.Format.SingleArgSpace
 ---Space before the `[` of an index expression: `t [1]`.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field space_before_open_square_bracket? _.lua_ls.Format.Bool
+---@field space_before_open_square_bracket? _.lua_ls.defs.Format.Bool
 ---Spaces inside the parentheses of a call: `f( a, b )`.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field space_inside_function_call_parentheses? _.lua_ls.Format.Bool
+---@field space_inside_function_call_parentheses? _.lua_ls.defs.Format.Bool
 ---Spaces inside the parentheses of a function definition: `function f( a, b )`.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field space_inside_function_param_list_parentheses? _.lua_ls.Format.Bool
+---@field space_inside_function_param_list_parentheses? _.lua_ls.defs.Format.Bool
 ---Spaces inside square brackets: `t[ 1 ]`.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field space_inside_square_brackets? _.lua_ls.Format.Bool
+---@field space_inside_square_brackets? _.lua_ls.defs.Format.Bool
 ---Special case for the append idiom `t[#t+1] = 1`: when `'true'` the `+` has no spaces, when `'false'` it follows the normal operator spacing (`t[#t + 1]`).
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field space_around_table_append_operator? _.lua_ls.Format.Bool
+---@field space_around_table_append_operator? _.lua_ls.defs.Format.Bool
 ---Do not format the spaces inside the argument list of calls.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field ignore_spaces_inside_function_call? _.lua_ls.Format.Bool
+---@field ignore_spaces_inside_function_call? _.lua_ls.defs.Format.Bool
 ---Number of spaces between a token and an inline comment that follows it on the same line, or `keep` to leave them.
 ---
 ---```lua
 ---default = '1'
 ---```
----@field space_before_inline_comment? _.lua_ls.Format.UInt|'keep'
+---@field space_before_inline_comment? _.lua_ls.defs.Format.UInt|'keep'
 ---Convert `---` to `--- ` and `--` to `-- ` (insert a space after the dashes of a comment).
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field space_after_comment_dash? _.lua_ls.Format.Bool
+---@field space_after_comment_dash? _.lua_ls.defs.Format.Bool
 ---Spaces around the mathematical operators.
 ---
 ---```lua
 ---default = 'true'
 ---```
----@field space_around_math_operator? _.lua_ls.Format.Bool
+---@field space_around_math_operator? _.lua_ls.defs.Format.Bool
 ---Spaces around the exponent operator `^` (overrides `space_around_math_operator` for `^`).
 ---
 ---```lua
 ---default = 'true'
 ---```
----@field ['space_around_math_operator.exponent']? _.lua_ls.Format.Bool
+---@field ['space_around_math_operator.exponent']? _.lua_ls.defs.Format.Bool
 ---Space after a comma.
 ---
 ---```lua
 ---default = 'true'
 ---```
----@field space_after_comma? _.lua_ls.Format.Bool
+---@field space_after_comma? _.lua_ls.defs.Format.Bool
 ---Space after a comma in the lists of a `for` statement.
 ---
 ---```lua
 ---default = 'true'
 ---```
----@field space_after_comma_in_for_statement? _.lua_ls.Format.Bool
+---@field space_after_comma_in_for_statement? _.lua_ls.defs.Format.Bool
 ---Spaces around the string concatenation operator `..`.
 ---
 ---```lua
 ---default = 'always'
 ---```
----@field space_around_concat_operator? _.lua_ls.Format.SpaceAround
+---@field space_around_concat_operator? _.lua_ls.defs.Format.SpaceAround
 ---Spaces around the comparison operators (`==`, `~=`, `<=`, `>=`).
 ---
 ---```lua
 ---default = 'true'
 ---```
----@field space_around_logical_operator? _.lua_ls.Format.Bool
+---@field space_around_logical_operator? _.lua_ls.defs.Format.Bool
 ---Spaces around the assignment operator `=`.
 ---
 ---```lua
 ---default = 'always'
 ---```
----@field space_around_assign_operator? _.lua_ls.Format.SpaceAround
+---@field space_around_assign_operator? _.lua_ls.defs.Format.SpaceAround
 ---Align the arguments of a call that continue on the next line to the first argument.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field align_call_args? _.lua_ls.Format.Bool
+---@field align_call_args? _.lua_ls.defs.Format.Bool
 ---Align the parameters of a function definition that continue on the next line to the first parameter.
 ---
 ---```lua
 ---default = 'true'
 ---```
----@field align_function_params? _.lua_ls.Format.Bool
+---@field align_function_params? _.lua_ls.defs.Format.Bool
 ---Align the `=` of consecutive assignment statements (comment lines in between are allowed).
 ---
 ---```lua
 ---default = 'when_extra_space'
 ---```
----@field align_continuous_assign_statement? _.lua_ls.Format.ContinuousAlign
+---@field align_continuous_assign_statement? _.lua_ls.defs.Format.ContinuousAlign
 ---Align the `=` of consecutive `key = value` fields of a table.
 ---
 ---```lua
 ---default = 'when_extra_space'
 ---```
----@field align_continuous_rect_table_field? _.lua_ls.Format.ContinuousAlign
+---@field align_continuous_rect_table_field? _.lua_ls.defs.Format.ContinuousAlign
 ---Maximum distance, in lines, between two statements or fields for them to stay in the same alignment group.
 ---
 ---```lua
 ---default = '2'
 ---```
----@field align_continuous_line_space? _.lua_ls.Format.UInt
+---@field align_continuous_line_space? _.lua_ls.defs.Format.UInt
 ---Align the branches of an `if` statement, including the ones made of `and` / `or`. When enabled, it also turns on `never_indent_before_if_condition`.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field align_if_branch? _.lua_ls.Format.Bool
+---@field align_if_branch? _.lua_ls.defs.Format.Bool
 ---Align the arguments of consecutive, similar call statements.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field align_continuous_similar_call_args? _.lua_ls.Format.Bool
+---@field align_continuous_similar_call_args? _.lua_ls.defs.Format.Bool
 ---Align consecutive inline comments. Only effective when `space_before_inline_comment` is a number.
 ---
 ---```lua
 ---default = 'true'
 ---```
----@field align_continuous_inline_comment? _.lua_ls.Format.Bool
+---@field align_continuous_inline_comment? _.lua_ls.defs.Format.Bool
 ---Align the items of consecutive array-like rows in a table.
 ---
 ---```lua
 ---default = 'normal'
 ---```
----@field align_array_table? _.lua_ls.Format.AlignArrayTable
+---@field align_array_table? _.lua_ls.defs.Format.AlignArrayTable
 ---Align chained member accesses split over several lines.
 ---
 ---```lua
 ---default = 'none'
 ---```
----@field align_chain_expr? _.lua_ls.Format.AlignChainExpr
+---@field align_chain_expr? _.lua_ls.defs.Format.AlignChainExpr
 ---Do not indent the conditions of an `if` statement that span several lines.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field never_indent_before_if_condition? _.lua_ls.Format.Bool
+---@field never_indent_before_if_condition? _.lua_ls.defs.Format.Bool
 ---Do not indent the comments placed above `if` / `elseif` / `else`.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field never_indent_comment_on_if_branch? _.lua_ls.Format.Bool
+---@field never_indent_comment_on_if_branch? _.lua_ls.defs.Format.Bool
 ---When `'true'` empty lines keep the indentation they would have if they contained code, otherwise tabs and spaces are removed.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field keep_indents_on_empty_lines? _.lua_ls.Format.Bool
+---@field keep_indents_on_empty_lines? _.lua_ls.defs.Format.Bool
 ---Allow comments that are not indented to stay non-indented.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field allow_non_indented_comments? _.lua_ls.Format.Bool
+---@field allow_non_indented_comments? _.lua_ls.defs.Format.Bool
 ---Line spacing after an `if` statement.
 ---
 ---```lua
 ---default = 'keep'
 ---```
----@field line_space_after_if_statement? _.lua_ls.Format.LineSpace|string
+---@field line_space_after_if_statement? _.lua_ls.defs.Format.LineSpace|string
 ---Line spacing after a `do` statement.
 ---
 ---```lua
 ---default = 'keep'
 ---```
----@field line_space_after_do_statement? _.lua_ls.Format.LineSpace|string
+---@field line_space_after_do_statement? _.lua_ls.defs.Format.LineSpace|string
 ---Line spacing after a `while` statement.
 ---
 ---```lua
 ---default = 'keep'
 ---```
----@field line_space_after_while_statement? _.lua_ls.Format.LineSpace|string
+---@field line_space_after_while_statement? _.lua_ls.defs.Format.LineSpace|string
 ---Line spacing after a `repeat` statement.
 ---
 ---```lua
 ---default = 'keep'
 ---```
----@field line_space_after_repeat_statement? _.lua_ls.Format.LineSpace|string
+---@field line_space_after_repeat_statement? _.lua_ls.defs.Format.LineSpace|string
 ---Line spacing after a `for` statement.
 ---
 ---```lua
 ---default = 'keep'
 ---```
----@field line_space_after_for_statement? _.lua_ls.Format.LineSpace|string
+---@field line_space_after_for_statement? _.lua_ls.defs.Format.LineSpace|string
 ---Line spacing after a `local` or assignment statement.
 ---
 ---```lua
 ---default = 'keep'
 ---```
----@field line_space_after_local_or_assign_statement? _.lua_ls.Format.LineSpace|string
+---@field line_space_after_local_or_assign_statement? _.lua_ls.defs.Format.LineSpace|string
 ---Line spacing after a function definition.
 ---
 ---```lua
 ---default = 'fixed(2)'
 ---```
----@field line_space_after_function_statement? _.lua_ls.Format.LineSpace|string
+---@field line_space_after_function_statement? _.lua_ls.defs.Format.LineSpace|string
 ---Line spacing after an expression statement (for example a call).
 ---
 ---```lua
 ---default = 'keep'
 ---```
----@field line_space_after_expression_statement? _.lua_ls.Format.LineSpace|string
+---@field line_space_after_expression_statement? _.lua_ls.defs.Format.LineSpace|string
 ---Line spacing after a comment.
 ---
 ---```lua
 ---default = 'keep'
 ---```
----@field line_space_after_comment? _.lua_ls.Format.LineSpace|string
+---@field line_space_after_comment? _.lua_ls.defs.Format.LineSpace|string
 ---Line spacing before and after a block (`do ... end`).
 ---
 ---```lua
 ---default = 'fixed(1)'
 ---```
----@field line_space_around_block? _.lua_ls.Format.LineSpace|string
+---@field line_space_around_block? _.lua_ls.defs.Format.LineSpace|string
 ---When a list exceeds `max_line_length`, break every element onto its own line. Currently only effective for tables.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field break_all_list_when_line_exceed? _.lua_ls.Format.Bool
+---@field break_all_list_when_line_exceed? _.lua_ls.defs.Format.Bool
 ---Collapse a list onto a single line when it fits within `max_line_length`. Currently only effective for tables.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field auto_collapse_lines? _.lua_ls.Format.Bool
+---@field auto_collapse_lines? _.lua_ls.defs.Format.Bool
 ---Keep the `{` and the `}` of a multi-line table constructor on their own lines.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field break_before_braces? _.lua_ls.Format.Bool
+---@field break_before_braces? _.lua_ls.defs.Format.Bool
 ---When the fields of a table are broken onto separate lines.
 ---
 ---```lua
 ---default = 'smart'
 ---```
----@field break_table_list? _.lua_ls.Format.BreakTableList
+---@field break_table_list? _.lua_ls.defs.Format.BreakTableList
 ---Do not format the spaces after the `:` of a method call.
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field ignore_space_after_colon? _.lua_ls.Format.Bool
+---@field ignore_space_after_colon? _.lua_ls.defs.Format.Bool
 ---Remove the trailing comma of a call argument list (extended syntax).
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field remove_call_expression_list_finish_comma? _.lua_ls.Format.Bool
+---@field remove_call_expression_list_finish_comma? _.lua_ls.defs.Format.Bool
 ---How the optional semicolon at the end of a statement is handled.
 ---
 ---```lua
 ---default = 'keep'
 ---```
----@field end_statement_with_semicolon? _.lua_ls.Format.EndStatementWithSemicolon
+---@field end_statement_with_semicolon? _.lua_ls.defs.Format.EndStatementWithSemicolon
 ---Remove the leading zero of floats between 0 and 1 (`0.5` becomes `.5`).
 ---
 ---```lua
 ---default = 'false'
 ---```
----@field remove_leading_zero_in_float? _.lua_ls.Format.Bool
+---@field remove_leading_zero_in_float? _.lua_ls.defs.Format.Bool
 
 
 
@@ -2332,13 +2187,37 @@
 
 
 
+---Which call arguments get a parameter-name inlay hint.
+---@alias _.lua_ls.defs.Hint.ParamNameHint
+---| 'All' Hints for all types of arguments
+---| 'Literal' Hints only for literal arguments (numbers, strings, booleans, ...)
+---| 'Disable' Disable parameter-name hints
+
+
+
+---When array-index inlay hints are shown in table constructors.
+---@alias _.lua_ls.defs.Hint.ArrayIndexHint
+---| 'Enable' Show hints in all tables
+---| 'Auto' Show hints only when the table has more than 3 items, or is a mixed table
+---| 'Disable' Disable array-index hints
+
+
+
+---When a virtual semicolon is shown at the end of statements that have none.
+---@alias _.lua_ls.defs.Hint.SemicolonHint
+---| 'All' All statements display a virtual semicolon
+---| 'SameLine' Display a semicolon between two statements on the same line
+---| 'Disable' Disable virtual semicolons
+
+
+
 ---@class (exact) _.lua_ls.settings.Lua.Hint
 ---Show hints of array index when constructing a table.
 ---
 ---```lua
 ---default = 'Auto'
 ---```
----@field arrayIndex? _.lua_ls.Hint.ArrayIndexHint
+---@field arrayIndex? _.lua_ls.defs.Hint.ArrayIndexHint
 ---If the called function is marked `---@async`, prompt `await` at the call.
 ---
 ---```lua
@@ -2363,7 +2242,7 @@
 ---```lua
 ---default = 'All'
 ---```
----@field paramName? _.lua_ls.Hint.ParamNameHint
+---@field paramName? _.lua_ls.defs.Hint.ParamNameHint
 ---Show type hints at the parameter of the function.
 ---
 ---```lua
@@ -2375,7 +2254,7 @@
 ---```lua
 ---default = 'SameLine'
 ---```
----@field semicolon? _.lua_ls.Hint.SemicolonHint
+---@field semicolon? _.lua_ls.defs.Hint.SemicolonHint
 ---Show hints of type at assignment operation.
 ---
 ---```lua
@@ -2479,9 +2358,18 @@
 
 
 
+---Naming convention checked by the name style checker.
+---@alias _.lua_ls.defs.NameStyle.Case
+---| 'snake_case' `lower_words_joined_by_underscores`
+---| 'upper_snake_case' `UPPER_WORDS_JOINED_BY_UNDERSCORES`
+---| 'pascal_case' `PascalCase`
+---| 'camel_case' `camelCase`
+
+
+
 ---A rule written as an object whose `type` is a naming convention (same as the plain string form).
----@class (exact) _.lua_ls.NameStyle.CaseRule
----@field type _.lua_ls.NameStyle.Case
+---@class (exact) _.lua_ls.defs.NameStyle.defs.Rule.Case
+---@field type _.lua_ls.defs.NameStyle.Case
 
 
 
@@ -2490,7 +2378,7 @@
 ---```lua
 ---{ type = 'ignore', param = { 'm', 'M', 'Do' } }
 ---```
----@class (exact) _.lua_ls.NameStyle.IgnoreRule
+---@class (exact) _.lua_ls.defs.NameStyle.defs.Rule.Ignore
 ---@field type 'ignore'
 ---Names to ignore (a single name or a list of names).
 ---@field param string|string[]
@@ -2503,32 +2391,47 @@
 ---```lua
 ---{ type = 'pattern', param = 'm_(\\w+)', ['$1'] = 'camel_case' }
 ---```
----@class (exact) _.lua_ls.NameStyle.PatternRule
+---@class (exact) _.lua_ls.defs.NameStyle.defs.Rule.Pattern
 ---@field type 'pattern'
 ---ECMAScript (JavaScript syntax) regular expression. An invalid expression disables the rule.
 ---@field param string
 ---Naming convention required for capture group 1.
----@field ['$1']? _.lua_ls.NameStyle.Case
+---@field ['$1']? _.lua_ls.defs.NameStyle.Case
 ---Naming convention required for capture group 2.
----@field ['$2']? _.lua_ls.NameStyle.Case
+---@field ['$2']? _.lua_ls.defs.NameStyle.Case
 ---Naming convention required for capture group 3.
----@field ['$3']? _.lua_ls.NameStyle.Case
+---@field ['$3']? _.lua_ls.defs.NameStyle.Case
 ---Naming convention required for capture group 4.
----@field ['$4']? _.lua_ls.NameStyle.Case
+---@field ['$4']? _.lua_ls.defs.NameStyle.Case
 ---Naming convention required for capture group 5.
----@field ['$5']? _.lua_ls.NameStyle.Case
+---@field ['$5']? _.lua_ls.defs.NameStyle.Case
 ---Naming convention required for capture group 6.
----@field ['$6']? _.lua_ls.NameStyle.Case
+---@field ['$6']? _.lua_ls.defs.NameStyle.Case
 ---Naming convention required for capture group 7.
----@field ['$7']? _.lua_ls.NameStyle.Case
+---@field ['$7']? _.lua_ls.defs.NameStyle.Case
 ---Naming convention required for capture group 8.
----@field ['$8']? _.lua_ls.NameStyle.Case
+---@field ['$8']? _.lua_ls.defs.NameStyle.Case
 ---Naming convention required for capture group 9.
----@field ['$9']? _.lua_ls.NameStyle.Case
+---@field ['$9']? _.lua_ls.defs.NameStyle.Case
 
 
 
----Name style rules. Each option accepts a single rule or a list of rules (see `_.lua_ls.NameStyle.Value`).
+---One naming rule: a convention (`'snake_case'`), or an object (`{ type = 'ignore' | 'pattern' | <convention> }`).
+---@alias _.lua_ls.defs.NameStyle.Rule
+---| _.lua_ls.defs.NameStyle.Case
+---| _.lua_ls.defs.NameStyle.defs.Rule.Case
+---| _.lua_ls.defs.NameStyle.defs.Rule.Ignore
+---| _.lua_ls.defs.NameStyle.defs.Rule.Pattern
+
+
+
+---Value of a name style option: one rule, or a list of rules (a name is accepted if it matches any of them).
+---Strings and tables can be mixed in the list.
+---@alias _.lua_ls.defs.NameStyle.Value _.lua_ls.defs.NameStyle.Rule|_.lua_ls.defs.NameStyle.Rule[]
+
+
+
+---Name style rules. Each option accepts a single rule or a list of rules (see `_.lua_ls.defs.NameStyle.Value`).
 ---The check is performed by the `name-style-check` diagnostic, which is disabled by default:
 ---enable it with `diagnostics.neededFileStatus = { ['name-style-check'] = 'Opened' }`.
 ---
@@ -2545,63 +2448,63 @@
 ---```lua
 ---default = 'snake_case'
 ---```
----@field local_name_style? _.lua_ls.NameStyle.Value
+---@field local_name_style? _.lua_ls.defs.NameStyle.Value
 ---Parameters of functions.
 ---
 ---```lua
 ---default = 'snake_case'
 ---```
----@field function_param_name_style? _.lua_ls.NameStyle.Value
+---@field function_param_name_style? _.lua_ls.defs.NameStyle.Value
 ---Names of global and field functions (`function some_action()`).
 ---
 ---```lua
 ---default = 'snake_case'
 ---```
----@field function_name_style? _.lua_ls.NameStyle.Value
+---@field function_name_style? _.lua_ls.defs.NameStyle.Value
 ---Names of local functions (`local function calculate_square(x)`).
 ---
 ---```lua
 ---default = 'snake_case'
 ---```
----@field local_function_name_style? _.lua_ls.NameStyle.Value
+---@field local_function_name_style? _.lua_ls.defs.NameStyle.Value
 ---Fields assigned on tables (`person.first_name = "John"`).
 ---
 ---```lua
 ---default = 'snake_case'
 ---```
----@field table_field_name_style? _.lua_ls.NameStyle.Value
+---@field table_field_name_style? _.lua_ls.defs.NameStyle.Value
 ---Global variables (`MAX_ELEMENTS = 100`).
 ---
 ---```lua
 ---default = { 'snake_case', 'upper_snake_case' }
 ---```
----@field global_variable_name_style? _.lua_ls.NameStyle.Value
+---@field global_variable_name_style? _.lua_ls.defs.NameStyle.Value
 ---The local table returned by a module (`local my_module = {} ... return my_module`).
 ---
 ---```lua
 ---default = 'snake_case'
 ---```
----@field module_name_style? _.lua_ls.NameStyle.Value
+---@field module_name_style? _.lua_ls.defs.NameStyle.Value
 ---Variables that receive a module (`local util_module = require("util_module")`).
 ---
 ---```lua
 ---default = { 'snake_case', 'pascal_case' }
 ---```
----@field require_module_name_style? _.lua_ls.NameStyle.Value
+---@field require_module_name_style? _.lua_ls.defs.NameStyle.Value
 ---Variables that receive a class (`local person = Class()`).
 ---
 ---```lua
 ---default = { 'snake_case', 'pascal_case' }
 ---```
----@field class_name_style? _.lua_ls.NameStyle.Value
+---@field class_name_style? _.lua_ls.defs.NameStyle.Value
 ---Constants (`local PI <const> = 3.14`).
 ---
 ---```lua
 ---default = { 'snake_case', 'upper_snake_case' }
 ---```
----@field const_variable_name_style? _.lua_ls.NameStyle.Value
+---@field const_variable_name_style? _.lua_ls.defs.NameStyle.Value
 ---Local variables at the top level of the module, with no additional scope. When it is not set, `local_name_style` is used.
----@field module_local_name_style? _.lua_ls.NameStyle.Value
+---@field module_local_name_style? _.lua_ls.defs.NameStyle.Value
 
 
 
@@ -2613,6 +2516,95 @@
 ---default = {}
 ---```
 ---@field config? _.lua_ls.settings.Lua.NameStyle.Config
+
+
+
+---State of a built-in library.
+---@alias _.lua_ls.defs.Runtime.BuiltinMode
+---| 'default' Enabled or disabled according to the runtime version (`runtime.version`)
+---| 'enable' Always enabled
+---| 'disable' Always disabled
+
+
+
+---Encoding used to read the source files.
+---@alias _.lua_ls.defs.Runtime.FileEncoding
+---| 'utf8' UTF-8 (default)
+---| 'ansi' The system ANSI code page (only available on Windows)
+---| 'utf16le' UTF-16 little endian
+---| 'utf16be' UTF-16 big endian
+
+
+
+---Non-standard syntax that can be enabled individually through `runtime.nonstandardSymbol`.
+---Make sure your runtime environment actually supports the symbol.
+---The LuaJIT 3.0 extensions (`?.`, `??`, `ternary`, `~>>`, `..=`, `const`, `->`, `number_underscore`, ...)
+---can be enabled one by one here, or all at once with `runtime.enableLuaJITExtensions`.
+---@alias _.lua_ls.defs.Runtime.NonstandardSymbol
+---| '//' `//` starts a line comment (C style)
+---| '/**/' `/* ... */` block comments (C style)
+---| '`' Backtick-delimited strings
+---| '+=' Compound assignment `a += b`
+---| '-=' Compound assignment `a -= b`
+---| '*=' Compound assignment `a *= b`
+---| '/=' Compound assignment `a /= b`
+---| '%=' Compound assignment `a %= b`
+---| '^=' Compound assignment `a ^= b`
+---| '//=' Compound assignment `a //= b`
+---| '|=' Compound assignment `a |= b`
+---| '&=' Compound assignment `a &= b`
+---| '<<=' Compound assignment `a <<= b`
+---| '>>=' Compound assignment `a >>= b`
+---| '||' `||` as an alias of `or`
+---| '&&' `&&` as an alias of `and`
+---| '!' `!` as an alias of `not`
+---| '!=' `!=` as an alias of `~=` (not equal)
+---| 'continue' `continue` statement in loops
+---| '|lambda|' Lambda expressions `|x| expr`
+---| '?.' Safe navigation `a?.b`, `obj?.:method()`, `obj:method?.()` (LuaJIT 3.0 extension)
+---| '?.(' Safe-navigation call `f?.()`, `f?.'str'`, `f?.{...}`
+---| '?.[' Safe-navigation index `t?.[key]`
+---| '??' Null coalescing `a ?? b`
+---| 'ternary' Ternary operator `cond ? x : y` (right associative; `x` cannot be a method call)
+---| '~>>' Arithmetic right shift `a ~>> b` (plain `>>` is a logical shift)
+---| '~>>=' Compound assignment `a ~>>= b`
+---| '..=' String-concatenation compound assignment `a ..= b`
+---| '~=' XOR compound assignment `a ~= b` (statement context only; in expressions `~=` is still "not equal")
+---| 'const' `const` declarations (block-scoped constants that cannot be reassigned or redeclared)
+---| '->' Short function arrow `x -> expr`, `|x| -> expr`, `|| -> expr`, `-> do ... end`
+---| 'number_underscore' Underscores in numeric literals (`1_000`, `0x1_2`, `0b1_0`)
+---| '?(' Dot-less optional call `f?()` (not LuaJIT syntax). Conflicts with `ternary` (`a ? (x) : c` parses as `a?(x)`)
+---| '?[' Dot-less optional index `t?[1]` (not LuaJIT syntax). Conflicts with `ternary`
+---| '?:' Dot-less safe method call `obj?:get()` (same as `obj?.:get()`)
+
+
+
+---Built-in function that a custom global function is treated as (see `runtime.special`).
+---@alias _.lua_ls.defs.Runtime.SpecialFunction
+---| '_G' Treated like the global environment table `_G`
+---| 'rawset' Treated like `rawset`
+---| 'rawget' Treated like `rawget`
+---| 'setmetatable' Treated like `setmetatable` (defines the metatable of a class/object)
+---| 'require' Treated like `require`: the argument is resolved as a module name
+---| 'dofile' Treated like `dofile`: the argument is resolved as a file path
+---| 'loadfile' Treated like `loadfile`: the argument is resolved as a file path
+---| 'pcall' Treated like `pcall` (protected call)
+---| 'xpcall' Treated like `xpcall` (protected call with message handler)
+---| 'assert' Treated like `assert` (narrows types after the call)
+---| 'error' Treated like `error` (the code after it is unreachable)
+---| 'type' Treated like `type` (enables `type(x) == '...'` narrowing)
+---| 'os.exit' Treated like `os.exit` (the code after it is unreachable)
+
+
+
+---Lua runtime version the code is written for. It selects the syntax, the standard library and the type rules.
+---@alias _.lua_ls.defs.Runtime.Version
+---| 'Lua 5.1' PUC-Rio Lua 5.1
+---| 'Lua 5.2' PUC-Rio Lua 5.2 (adds `goto`, `bit32`)
+---| 'Lua 5.3' PUC-Rio Lua 5.3 (adds integers, `utf8`, bitwise operators)
+---| 'Lua 5.4' PUC-Rio Lua 5.4 (default; adds attribs `<const>`/`<close>`)
+---| 'Lua 5.5' PUC-Rio Lua 5.5
+---| 'LuaJIT' LuaJIT (Lua 5.1 semantics + `jit`, `ffi`, `bit`, `string.buffer`, ...)
 
 
 
@@ -2628,121 +2620,121 @@
 ---```lua
 ---default = 'default'
 ---```
----@field basic? _.lua_ls.Runtime.BuiltinMode
+---@field basic? _.lua_ls.defs.Runtime.BuiltinMode
 ---LuaJIT `bit` library (only exists on LuaJIT).
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field bit? _.lua_ls.Runtime.BuiltinMode
+---@field bit? _.lua_ls.defs.Runtime.BuiltinMode
 ---Lua 5.2 `bit32` library (only exists on Lua 5.2).
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field bit32? _.lua_ls.Runtime.BuiltinMode
+---@field bit32? _.lua_ls.defs.Runtime.BuiltinMode
 ---Built-in annotation types (`any`, `unknown`, `nil`, `boolean`, `string`, ...).
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field builtin? _.lua_ls.Runtime.BuiltinMode
+---@field builtin? _.lua_ls.defs.Runtime.BuiltinMode
 ---The `coroutine` library.
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field coroutine? _.lua_ls.Runtime.BuiltinMode
+---@field coroutine? _.lua_ls.defs.Runtime.BuiltinMode
 ---The `debug` library.
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field debug? _.lua_ls.Runtime.BuiltinMode
+---@field debug? _.lua_ls.defs.Runtime.BuiltinMode
 ---LuaJIT `ffi` library (only exists on LuaJIT).
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field ffi? _.lua_ls.Runtime.BuiltinMode
+---@field ffi? _.lua_ls.defs.Runtime.BuiltinMode
 ---The `io` library.
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field io? _.lua_ls.Runtime.BuiltinMode
+---@field io? _.lua_ls.defs.Runtime.BuiltinMode
 ---LuaJIT `jit` library (only exists on LuaJIT).
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field jit? _.lua_ls.Runtime.BuiltinMode
+---@field jit? _.lua_ls.defs.Runtime.BuiltinMode
 ---LuaJIT `jit.profile` module (only exists on LuaJIT).
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field ['jit.profile']? _.lua_ls.Runtime.BuiltinMode
+---@field ['jit.profile']? _.lua_ls.defs.Runtime.BuiltinMode
 ---LuaJIT `jit.util` module (only exists on LuaJIT).
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field ['jit.util']? _.lua_ls.Runtime.BuiltinMode
+---@field ['jit.util']? _.lua_ls.defs.Runtime.BuiltinMode
 ---The `math` library.
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field math? _.lua_ls.Runtime.BuiltinMode
+---@field math? _.lua_ls.defs.Runtime.BuiltinMode
 ---The `os` library.
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field os? _.lua_ls.Runtime.BuiltinMode
+---@field os? _.lua_ls.defs.Runtime.BuiltinMode
 ---The `package` library.
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field ['package']? _.lua_ls.Runtime.BuiltinMode
+---@field ['package']? _.lua_ls.defs.Runtime.BuiltinMode
 ---The `string` library.
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field string? _.lua_ls.Runtime.BuiltinMode
+---@field string? _.lua_ls.defs.Runtime.BuiltinMode
 ---LuaJIT `string.buffer` library (only exists on LuaJIT).
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field ['string.buffer']? _.lua_ls.Runtime.BuiltinMode
+---@field ['string.buffer']? _.lua_ls.defs.Runtime.BuiltinMode
 ---The `table` library.
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field table? _.lua_ls.Runtime.BuiltinMode
+---@field table? _.lua_ls.defs.Runtime.BuiltinMode
 ---LuaJIT `table.clear` extension (only exists on LuaJIT).
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field ['table.clear']? _.lua_ls.Runtime.BuiltinMode
+---@field ['table.clear']? _.lua_ls.defs.Runtime.BuiltinMode
 ---LuaJIT `table.new` extension (only exists on LuaJIT).
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field ['table.new']? _.lua_ls.Runtime.BuiltinMode
+---@field ['table.new']? _.lua_ls.defs.Runtime.BuiltinMode
 ---The `utf8` library (Lua 5.3 and later).
 ---
 ---```lua
 ---default = 'default'
 ---```
----@field utf8? _.lua_ls.Runtime.BuiltinMode
+---@field utf8? _.lua_ls.defs.Runtime.BuiltinMode
 
 
 
@@ -2766,7 +2758,7 @@
 ---```lua
 ---default = 'utf8'
 ---```
----@field fileEncoding? _.lua_ls.Runtime.FileEncoding
+---@field fileEncoding? _.lua_ls.defs.Runtime.FileEncoding
 ---Format of the directory name of the meta files (the annotated standard library). The following placeholders are replaced:
 ---
 ---* `${version}`: the value of `runtime.version`
@@ -2782,7 +2774,7 @@
 ---```lua
 ---default = {}
 ---```
----@field nonstandardSymbol? _.lua_ls.Runtime.NonstandardSymbol[]
+---@field nonstandardSymbol? _.lua_ls.defs.Runtime.NonstandardSymbol[]
 ---When using `require`, how to find the file based on the input name.
 ---Setting this config to `?/init.lua` means that when you enter `require 'myfile'`,
 ---`${workspace}/myfile/init.lua` will be searched from the loaded files.
@@ -2814,7 +2806,7 @@
 ---```lua
 ---default = {}
 ---```
----@field special? { [string]: _.lua_ls.Runtime.SpecialFunction }
+---@field special? { [string]: _.lua_ls.defs.Runtime.SpecialFunction }
 ---Allows Unicode characters in name.
 ---
 ---```lua
@@ -2826,7 +2818,7 @@
 ---```lua
 ---default = 'Lua 5.4'
 ---```
----@field version? _.lua_ls.Runtime.Version
+---@field version? _.lua_ls.defs.Runtime.Version
 
 
 
@@ -2988,6 +2980,15 @@
 
 
 
+---What to do when a known third-party library (see `workspace.checkThirdParty`) is detected in the workspace.
+---@alias _.lua_ls.defs.WorkSpace.CheckThirdParty
+---| 'Ask' Prompt (LSP `window/showMessageRequest`) to apply the library, apply it in memory only, or never ask again
+---| 'Apply' Apply it and persist the change in the client settings (uses the custom `$/command` notification: only the VS Code extension implements it)
+---| 'ApplyInMemory' Apply it for the current session only; nothing is written to the settings
+---| 'Disable' Never check for third-party libraries
+
+
+
 ---@class (exact) _.lua_ls.settings.Lua.Workspace
 ---Automatic detection and adaptation of third-party libraries, currently supported libraries are:
 ---
@@ -3000,7 +3001,7 @@
 ---
 ---See `_.lua_ls.CheckThirdParty` for the meaning of each value.
 ---Legacy booleans are still accepted: `true` means `Ask`, `false` means `Disable`.
----@field checkThirdParty? _.lua_ls.WorkSpace.CheckThirdParty|boolean
+---@field checkThirdParty? _.lua_ls.defs.WorkSpace.CheckThirdParty|boolean
 ---In addition to the current workspace, which directories `dofile` will treat as a possible root.
 ---The files in these directories will be loaded immediately.
 ---
@@ -3101,6 +3102,24 @@
 
 
 
+---@class (exact) _.lua_ls.settings.Editor.SemanticHighlighting
+---Whether the client has semantic highlighting enabled. The server reads the value but, as of 3.19.4, does not use it.
+---@field enabled? boolean|'configuredByTheme'
+
+
+
+---@class (exact) _.lua_ls.settings.Editor
+---Mirrors the VS Code option of the same name. When it is not `'off'`, the server does not offer completion
+---on the trigger characters `\n`, `{` and `,`, because Enter is used to accept the suggestion.
+---
+---```lua
+---default = 'on'
+---```
+---@field acceptSuggestionOnEnter? 'on'|'smart'|'off'
+---@field semanticHighlighting? _.lua_ls.settings.Editor.SemanticHighlighting
+
+
+
 ---Settings named after VS Code settings. They are not under the `Lua` key, but the server requests them from
 ---the client with `workspace/configuration`, so they can be provided by any client
 ---(in Neovim: `settings = { files = {...}, editor = {...} }`).
@@ -3124,27 +3143,9 @@
 
 
 
----@class (exact) _.lua_ls.settings.Editor.SemanticHighlighting
----Whether the client has semantic highlighting enabled. The server reads the value but, as of 3.19.4, does not use it.
----@field enabled? boolean|'configuredByTheme'
-
-
-
----@class (exact) _.lua_ls.settings.Editor
----Mirrors the VS Code option of the same name. When it is not `'off'`, the server does not offer completion
----on the trigger characters `\n`, `{` and `,`, because Enter is used to accept the suggestion.
----
----```lua
----default = 'on'
----```
----@field acceptSuggestionOnEnter? 'on'|'smart'|'off'
----@field semanticHighlighting? _.lua_ls.settings.Editor.SemanticHighlighting
-
-
-
 ---@class (exact) lua_ls.settings
 ---@field Lua? _.lua_ls.settings.Lua
----VS Code-style setting read by the server (see `_.lua_ls.settings.Files`).
----@field files? _.lua_ls.settings.Files
 ---VS Code-style setting read by the server (see `_.lua_ls.settings.Editor`).
 ---@field editor? _.lua_ls.settings.Editor
+---VS Code-style setting read by the server (see `_.lua_ls.settings.Files`).
+---@field files? _.lua_ls.settings.Files
