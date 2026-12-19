@@ -38,10 +38,10 @@ return {
             format = {
                 enable = true,
                 defaultConfig = {
-                    align_function_params = false,
+                    align_function_params = 'false',
                     call_arg_parentheses = 'always',
-                    max_line_length = 100,
-                    space_around_table_field_list = true,
+                    max_line_length = '100',
+                    space_around_table_field_list = 'true',
                     trailing_table_separator = 'always',
                 }
             },
