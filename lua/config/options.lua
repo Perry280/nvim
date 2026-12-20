@@ -2,7 +2,7 @@ local g = vim.g
 local o = vim.o
 
 
-g.filetype_h               = 'c';
+g.filetype_h               = 'c'
 g.c_functions              = true
 g.c_function_pointers      = true
 

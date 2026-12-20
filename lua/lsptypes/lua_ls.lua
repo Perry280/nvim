@@ -1747,31 +1747,105 @@
 ---} } } }
 ---```
 ---@class (exact) _.lua_ls.settings.Lua.Format.DefaultConfig
----Character used to indent.
+---Align the items of consecutive array-like rows in a table.
 ---
 ---```lua
----default = 'space'
+---default = 'normal'
 ---```
----@field indent_style? _.lua_ls.defs.Format.IndentStyle
----Number of columns of one indentation level. Only used when `indent_style` is `space`.
+---@field align_array_table? _.lua_ls.defs.Format.AlignArrayTable
+---Align the arguments of a call that continue on the next line to the first argument.
 ---
 ---```lua
----default = '4'
+---default = 'false'
 ---```
----@field indent_size? _.lua_ls.defs.Format.UInt
----Width of a tab. Only used when `indent_style` is `tab`; its effect is usually editor related.
----
----```lua
----default = '4'
----```
----@field tab_width? _.lua_ls.defs.Format.UInt
----Unifies the quotes of string literals, or leaves them as they are.
+---@field align_call_args? _.lua_ls.defs.Format.Bool
+---Align chained member accesses split over several lines.
 ---
 ---```lua
 ---default = 'none'
 ---```
----@field quote_style? _.lua_ls.defs.Format.QuoteStyle
----Columns added to the indentation of the continuation lines of long expressions (`8` is common). It sets the three options below at once; set them afterwards to override one of them.
+---@field align_chain_expr? _.lua_ls.defs.Format.AlignChainExpr
+---Align the `=` of consecutive assignment statements (comment lines in between are allowed).
+---
+---```lua
+---default = 'when_extra_space'
+---```
+---@field align_continuous_assign_statement? _.lua_ls.defs.Format.ContinuousAlign
+---Align consecutive inline comments. Only effective when `space_before_inline_comment` is a number.
+---
+---```lua
+---default = 'true'
+---```
+---@field align_continuous_inline_comment? _.lua_ls.defs.Format.Bool
+---Maximum distance, in lines, between two statements or fields for them to stay in the same alignment group.
+---
+---```lua
+---default = '2'
+---```
+---@field align_continuous_line_space? _.lua_ls.defs.Format.UInt
+---Align the `=` of consecutive `key = value` fields of a table.
+---
+---```lua
+---default = 'when_extra_space'
+---```
+---@field align_continuous_rect_table_field? _.lua_ls.defs.Format.ContinuousAlign
+---Align the arguments of consecutive, similar call statements.
+---
+---```lua
+---default = 'false'
+---```
+---@field align_continuous_similar_call_args? _.lua_ls.defs.Format.Bool
+---Align the parameters of a function definition that continue on the next line to the first parameter.
+---
+---```lua
+---default = 'true'
+---```
+---@field align_function_params? _.lua_ls.defs.Format.Bool
+---Align the branches of an `if` statement, including the ones made of `and` / `or`.
+---When enabled, it also turns on `never_indent_before_if_condition`.
+---
+---```lua
+---default = 'false'
+---```
+---@field align_if_branch? _.lua_ls.defs.Format.Bool
+---Allow comments that are not indented to stay non-indented.
+---
+---```lua
+---default = 'false'
+---```
+---@field allow_non_indented_comments? _.lua_ls.defs.Format.Bool
+---Collapse a list onto a single line when it fits within `max_line_length`. Currently only effective for tables.
+---
+---```lua
+---default = 'false'
+---```
+---@field auto_collapse_lines? _.lua_ls.defs.Format.Bool
+---When a list exceeds `max_line_length`, break every element onto its own line. Currently only effective for tables.
+---
+---```lua
+---default = 'false'
+---```
+---@field break_all_list_when_line_exceed? _.lua_ls.defs.Format.Bool
+---Keep the `{` and the `}` of a multi-line table constructor on their own lines.
+---
+---```lua
+---default = 'false'
+---```
+---@field break_before_braces? _.lua_ls.defs.Format.Bool
+---When the fields of a table are broken onto separate lines.
+---
+---```lua
+---default = 'smart'
+---```
+---@field break_table_list? _.lua_ls.defs.Format.BreakTableList
+---Keep or remove the parentheses of a call whose only argument is a string literal or a table constructor.
+---
+---```lua
+---default = 'keep'
+---```
+---@field call_arg_parentheses? _.lua_ls.defs.Format.CallArgParentheses
+---Columns added to the indentation of the continuation lines of long expressions (`8` is common).
+---It sets the three options below at once; set them afterwards to override one of them.
 ---
 ---```lua
 ---default = '4'
@@ -1795,48 +1869,211 @@
 ---default = '4'
 ---```
 ---@field ['continuation_indent.in_table']? _.lua_ls.defs.Format.UInt
----Separator used between the fields of a table.
----
----```lua
----default = 'comma'
----```
----@field table_separator_style? _.lua_ls.defs.Format.TableSeparatorStyle
----Maximum width of a line, in UTF-8 characters. A breakable structure that exceeds it is broken onto the next line. `'unset'` disables the check.
----
----```lua
----default = '120'
----```
----@field max_line_length? _.lua_ls.defs.Format.UInt|'unset'
----Line ending written by the formatter.
----
----```lua
----default = 'lf' on Unix, 'crlf' on Windows
----```
----@field end_of_line? _.lua_ls.defs.Format.EndOfLine
----How to handle the separator of the last field of a table.
----
----```lua
----default = 'keep'
----```
----@field trailing_table_separator? _.lua_ls.defs.Format.TrailingTableSeparator
----Keep or remove the parentheses of a call whose only argument is a string literal or a table constructor.
----
----```lua
----default = 'keep'
----```
----@field call_arg_parentheses? _.lua_ls.defs.Format.CallArgParentheses
 ---Detect the line ending of the file and keep it when it is `crlf`, `cr` or `lf`. Files with mixed endings use `end_of_line`.
 ---
 ---```lua
 ---default = 'true'
 ---```
 ---@field detect_end_of_line? _.lua_ls.defs.Format.Bool
+---Line ending written by the formatter.
+---
+---```lua
+---default = 'lf' on Unix, 'crlf' on Windows
+---```
+---@field end_of_line? _.lua_ls.defs.Format.EndOfLine
+---How the optional semicolon at the end of a statement is handled.
+---
+---```lua
+---default = 'keep'
+---```
+---@field end_statement_with_semicolon? _.lua_ls.defs.Format.EndStatementWithSemicolon
+---Do not format the spaces after the `:` of a method call.
+---
+---```lua
+---default = 'false'
+---```
+---@field ignore_space_after_colon? _.lua_ls.defs.Format.Bool
+---Do not format the spaces inside the argument list of calls.
+---
+---```lua
+---default = 'false'
+---```
+---@field ignore_spaces_inside_function_call? _.lua_ls.defs.Format.Bool
+---Number of columns of one indentation level. Only used when `indent_style` is `space`.
+---
+---```lua
+---default = '4'
+---```
+---@field indent_size? _.lua_ls.defs.Format.UInt
+---Character used to indent.
+---
+---```lua
+---default = 'space'
+---```
+---@field indent_style? _.lua_ls.defs.Format.IndentStyle
 ---End the file with a newline.
 ---
 ---```lua
 ---default = 'true'
 ---```
 ---@field insert_final_newline? _.lua_ls.defs.Format.Bool
+---When `'true'` empty lines keep the indentation they would have if they contained code, otherwise tabs and spaces are removed.
+---
+---```lua
+---default = 'false'
+---```
+---@field keep_indents_on_empty_lines? _.lua_ls.defs.Format.Bool
+---Line spacing after a comment.
+---
+---```lua
+---default = 'keep'
+---```
+---@field line_space_after_comment? _.lua_ls.defs.Format.LineSpace|string
+---Line spacing after a `do` statement.
+---
+---```lua
+---default = 'keep'
+---```
+---@field line_space_after_do_statement? _.lua_ls.defs.Format.LineSpace|string
+---Line spacing after an expression statement (for example a call).
+---
+---```lua
+---default = 'keep'
+---```
+---@field line_space_after_expression_statement? _.lua_ls.defs.Format.LineSpace|string
+---Line spacing after a `for` statement.
+---
+---```lua
+---default = 'keep'
+---```
+---@field line_space_after_for_statement? _.lua_ls.defs.Format.LineSpace|string
+---Line spacing after a function definition.
+---
+---```lua
+---default = 'fixed(2)'
+---```
+---@field line_space_after_function_statement? _.lua_ls.defs.Format.LineSpace|string
+---Line spacing after an `if` statement.
+---
+---```lua
+---default = 'keep'
+---```
+---@field line_space_after_if_statement? _.lua_ls.defs.Format.LineSpace|string
+---Line spacing after a `local` or assignment statement.
+---
+---```lua
+---default = 'keep'
+---```
+---@field line_space_after_local_or_assign_statement? _.lua_ls.defs.Format.LineSpace|string
+---Line spacing after a `repeat` statement.
+---
+---```lua
+---default = 'keep'
+---```
+---@field line_space_after_repeat_statement? _.lua_ls.defs.Format.LineSpace|string
+---Line spacing after a `while` statement.
+---
+---```lua
+---default = 'keep'
+---```
+---@field line_space_after_while_statement? _.lua_ls.defs.Format.LineSpace|string
+---Line spacing before and after a block (`do ... end`).
+---
+---```lua
+---default = 'fixed(1)'
+---```
+---@field line_space_around_block? _.lua_ls.defs.Format.LineSpace|string
+---Maximum width of a line, in UTF-8 characters. A breakable structure that exceeds it is broken onto the next line. `'unset'` disables the check.
+---
+---```lua
+---default = '120'
+---```
+---@field max_line_length? _.lua_ls.defs.Format.UInt|'unset'
+---Do not indent the conditions of an `if` statement that span several lines.
+---
+---```lua
+---default = 'false'
+---```
+---@field never_indent_before_if_condition? _.lua_ls.defs.Format.Bool
+---Do not indent the comments placed above `if` / `elseif` / `else`.
+---
+---```lua
+---default = 'false'
+---```
+---@field never_indent_comment_on_if_branch? _.lua_ls.defs.Format.Bool
+---Unifies the quotes of string literals, or leaves them as they are.
+---
+---```lua
+---default = 'none'
+---```
+---@field quote_style? _.lua_ls.defs.Format.QuoteStyle
+---Remove the trailing comma of a call argument list (extended syntax).
+---
+---```lua
+---default = 'false'
+---```
+---@field remove_call_expression_list_finish_comma? _.lua_ls.defs.Format.Bool
+---Remove the leading zero of floats between 0 and 1 (`0.5` becomes `.5`).
+---
+---```lua
+---default = 'false'
+---```
+---@field remove_leading_zero_in_float? _.lua_ls.defs.Format.Bool
+---Space after a comma.
+---
+---```lua
+---default = 'true'
+---```
+---@field space_after_comma? _.lua_ls.defs.Format.Bool
+---Space after a comma in the lists of a `for` statement.
+---
+---```lua
+---default = 'true'
+---```
+---@field space_after_comma_in_for_statement? _.lua_ls.defs.Format.Bool
+---Convert `---` to `--- ` and `--` to `-- ` (insert a space after the dashes of a comment).
+---
+---```lua
+---default = 'false'
+---```
+---@field space_after_comment_dash? _.lua_ls.defs.Format.Bool
+---Spaces around the assignment operator `=`.
+---
+---```lua
+---default = 'always'
+---```
+---@field space_around_assign_operator? _.lua_ls.defs.Format.SpaceAround
+---Spaces around the string concatenation operator `..`.
+---
+---```lua
+---default = 'always'
+---```
+---@field space_around_concat_operator? _.lua_ls.defs.Format.SpaceAround
+---Spaces around the comparison operators (`==`, `~=`, `<=`, `>=`).
+---
+---```lua
+---default = 'true'
+---```
+---@field space_around_logical_operator? _.lua_ls.defs.Format.Bool
+---Spaces around the mathematical operators.
+---
+---```lua
+---default = 'true'
+---```
+---@field space_around_math_operator? _.lua_ls.defs.Format.Bool
+---Spaces around the exponent operator `^` (overrides `space_around_math_operator` for `^`).
+---
+---```lua
+---default = 'true'
+---```
+---@field ['space_around_math_operator.exponent']? _.lua_ls.defs.Format.Bool
+---Special case for the append idiom `t[#t+1] = 1`: when `'true'` the `+` has no spaces,
+---when `'false'` it follows the normal operator spacing (`t[#t + 1]`).
+---
+---```lua
+---default = 'false'
+---```
+---@field space_around_table_append_operator? _.lua_ls.defs.Format.Bool
 ---Spaces between the braces and the fields of a non-empty table: `{ 1, 2 }` or `{1, 2}`.
 ---
 ---```lua
@@ -1849,24 +2086,18 @@
 ---default = 'true'
 ---```
 ---@field space_before_attribute? _.lua_ls.defs.Format.Bool
----Space before the `(` in a function definition: `function f ()`.
----
----```lua
----default = 'false'
----```
----@field space_before_function_open_parenthesis? _.lua_ls.defs.Format.Bool
----Space before the `(` of a function call: `f ()`.
----
----```lua
----default = 'false'
----```
----@field space_before_function_call_open_parenthesis? _.lua_ls.defs.Format.Bool
 ---Space before the `(` of an anonymous function: `function ()`.
 ---
 ---```lua
 ---default = 'false'
 ---```
 ---@field space_before_closure_open_parenthesis? _.lua_ls.defs.Format.Bool
+---Space before the `(` of a function call: `f ()`.
+---
+---```lua
+---default = 'false'
+---```
+---@field space_before_function_call_open_parenthesis? _.lua_ls.defs.Format.Bool
 ---Space before a single string/table argument of a call written without parentheses.
 ---
 ---```lua
@@ -1885,6 +2116,18 @@
 ---default = 'always'
 ---```
 ---@field ['space_before_function_call_single_arg.table']? _.lua_ls.defs.Format.SingleArgSpace
+---Space before the `(` in a function definition: `function f ()`.
+---
+---```lua
+---default = 'false'
+---```
+---@field space_before_function_open_parenthesis? _.lua_ls.defs.Format.Bool
+---Number of spaces between a token and an inline comment that follows it on the same line, or `keep` to leave them.
+---
+---```lua
+---default = '1'
+---```
+---@field space_before_inline_comment? _.lua_ls.defs.Format.UInt|'keep'
 ---Space before the `[` of an index expression: `t [1]`.
 ---
 ---```lua
@@ -1909,265 +2152,24 @@
 ---default = 'false'
 ---```
 ---@field space_inside_square_brackets? _.lua_ls.defs.Format.Bool
----Special case for the append idiom `t[#t+1] = 1`: when `'true'` the `+` has no spaces, when `'false'` it follows the normal operator spacing (`t[#t + 1]`).
+---Width of a tab. Only used when `indent_style` is `tab`; its effect is usually editor related.
 ---
 ---```lua
----default = 'false'
+---default = '4'
 ---```
----@field space_around_table_append_operator? _.lua_ls.defs.Format.Bool
----Do not format the spaces inside the argument list of calls.
+---@field tab_width? _.lua_ls.defs.Format.UInt
+---Separator used between the fields of a table.
 ---
 ---```lua
----default = 'false'
+---default = 'comma'
 ---```
----@field ignore_spaces_inside_function_call? _.lua_ls.defs.Format.Bool
----Number of spaces between a token and an inline comment that follows it on the same line, or `keep` to leave them.
----
----```lua
----default = '1'
----```
----@field space_before_inline_comment? _.lua_ls.defs.Format.UInt|'keep'
----Convert `---` to `--- ` and `--` to `-- ` (insert a space after the dashes of a comment).
----
----```lua
----default = 'false'
----```
----@field space_after_comment_dash? _.lua_ls.defs.Format.Bool
----Spaces around the mathematical operators.
----
----```lua
----default = 'true'
----```
----@field space_around_math_operator? _.lua_ls.defs.Format.Bool
----Spaces around the exponent operator `^` (overrides `space_around_math_operator` for `^`).
----
----```lua
----default = 'true'
----```
----@field ['space_around_math_operator.exponent']? _.lua_ls.defs.Format.Bool
----Space after a comma.
----
----```lua
----default = 'true'
----```
----@field space_after_comma? _.lua_ls.defs.Format.Bool
----Space after a comma in the lists of a `for` statement.
----
----```lua
----default = 'true'
----```
----@field space_after_comma_in_for_statement? _.lua_ls.defs.Format.Bool
----Spaces around the string concatenation operator `..`.
----
----```lua
----default = 'always'
----```
----@field space_around_concat_operator? _.lua_ls.defs.Format.SpaceAround
----Spaces around the comparison operators (`==`, `~=`, `<=`, `>=`).
----
----```lua
----default = 'true'
----```
----@field space_around_logical_operator? _.lua_ls.defs.Format.Bool
----Spaces around the assignment operator `=`.
----
----```lua
----default = 'always'
----```
----@field space_around_assign_operator? _.lua_ls.defs.Format.SpaceAround
----Align the arguments of a call that continue on the next line to the first argument.
----
----```lua
----default = 'false'
----```
----@field align_call_args? _.lua_ls.defs.Format.Bool
----Align the parameters of a function definition that continue on the next line to the first parameter.
----
----```lua
----default = 'true'
----```
----@field align_function_params? _.lua_ls.defs.Format.Bool
----Align the `=` of consecutive assignment statements (comment lines in between are allowed).
----
----```lua
----default = 'when_extra_space'
----```
----@field align_continuous_assign_statement? _.lua_ls.defs.Format.ContinuousAlign
----Align the `=` of consecutive `key = value` fields of a table.
----
----```lua
----default = 'when_extra_space'
----```
----@field align_continuous_rect_table_field? _.lua_ls.defs.Format.ContinuousAlign
----Maximum distance, in lines, between two statements or fields for them to stay in the same alignment group.
----
----```lua
----default = '2'
----```
----@field align_continuous_line_space? _.lua_ls.defs.Format.UInt
----Align the branches of an `if` statement, including the ones made of `and` / `or`. When enabled, it also turns on `never_indent_before_if_condition`.
----
----```lua
----default = 'false'
----```
----@field align_if_branch? _.lua_ls.defs.Format.Bool
----Align the arguments of consecutive, similar call statements.
----
----```lua
----default = 'false'
----```
----@field align_continuous_similar_call_args? _.lua_ls.defs.Format.Bool
----Align consecutive inline comments. Only effective when `space_before_inline_comment` is a number.
----
----```lua
----default = 'true'
----```
----@field align_continuous_inline_comment? _.lua_ls.defs.Format.Bool
----Align the items of consecutive array-like rows in a table.
----
----```lua
----default = 'normal'
----```
----@field align_array_table? _.lua_ls.defs.Format.AlignArrayTable
----Align chained member accesses split over several lines.
----
----```lua
----default = 'none'
----```
----@field align_chain_expr? _.lua_ls.defs.Format.AlignChainExpr
----Do not indent the conditions of an `if` statement that span several lines.
----
----```lua
----default = 'false'
----```
----@field never_indent_before_if_condition? _.lua_ls.defs.Format.Bool
----Do not indent the comments placed above `if` / `elseif` / `else`.
----
----```lua
----default = 'false'
----```
----@field never_indent_comment_on_if_branch? _.lua_ls.defs.Format.Bool
----When `'true'` empty lines keep the indentation they would have if they contained code, otherwise tabs and spaces are removed.
----
----```lua
----default = 'false'
----```
----@field keep_indents_on_empty_lines? _.lua_ls.defs.Format.Bool
----Allow comments that are not indented to stay non-indented.
----
----```lua
----default = 'false'
----```
----@field allow_non_indented_comments? _.lua_ls.defs.Format.Bool
----Line spacing after an `if` statement.
+---@field table_separator_style? _.lua_ls.defs.Format.TableSeparatorStyle
+---How to handle the separator of the last field of a table.
 ---
 ---```lua
 ---default = 'keep'
 ---```
----@field line_space_after_if_statement? _.lua_ls.defs.Format.LineSpace|string
----Line spacing after a `do` statement.
----
----```lua
----default = 'keep'
----```
----@field line_space_after_do_statement? _.lua_ls.defs.Format.LineSpace|string
----Line spacing after a `while` statement.
----
----```lua
----default = 'keep'
----```
----@field line_space_after_while_statement? _.lua_ls.defs.Format.LineSpace|string
----Line spacing after a `repeat` statement.
----
----```lua
----default = 'keep'
----```
----@field line_space_after_repeat_statement? _.lua_ls.defs.Format.LineSpace|string
----Line spacing after a `for` statement.
----
----```lua
----default = 'keep'
----```
----@field line_space_after_for_statement? _.lua_ls.defs.Format.LineSpace|string
----Line spacing after a `local` or assignment statement.
----
----```lua
----default = 'keep'
----```
----@field line_space_after_local_or_assign_statement? _.lua_ls.defs.Format.LineSpace|string
----Line spacing after a function definition.
----
----```lua
----default = 'fixed(2)'
----```
----@field line_space_after_function_statement? _.lua_ls.defs.Format.LineSpace|string
----Line spacing after an expression statement (for example a call).
----
----```lua
----default = 'keep'
----```
----@field line_space_after_expression_statement? _.lua_ls.defs.Format.LineSpace|string
----Line spacing after a comment.
----
----```lua
----default = 'keep'
----```
----@field line_space_after_comment? _.lua_ls.defs.Format.LineSpace|string
----Line spacing before and after a block (`do ... end`).
----
----```lua
----default = 'fixed(1)'
----```
----@field line_space_around_block? _.lua_ls.defs.Format.LineSpace|string
----When a list exceeds `max_line_length`, break every element onto its own line. Currently only effective for tables.
----
----```lua
----default = 'false'
----```
----@field break_all_list_when_line_exceed? _.lua_ls.defs.Format.Bool
----Collapse a list onto a single line when it fits within `max_line_length`. Currently only effective for tables.
----
----```lua
----default = 'false'
----```
----@field auto_collapse_lines? _.lua_ls.defs.Format.Bool
----Keep the `{` and the `}` of a multi-line table constructor on their own lines.
----
----```lua
----default = 'false'
----```
----@field break_before_braces? _.lua_ls.defs.Format.Bool
----When the fields of a table are broken onto separate lines.
----
----```lua
----default = 'smart'
----```
----@field break_table_list? _.lua_ls.defs.Format.BreakTableList
----Do not format the spaces after the `:` of a method call.
----
----```lua
----default = 'false'
----```
----@field ignore_space_after_colon? _.lua_ls.defs.Format.Bool
----Remove the trailing comma of a call argument list (extended syntax).
----
----```lua
----default = 'false'
----```
----@field remove_call_expression_list_finish_comma? _.lua_ls.defs.Format.Bool
----How the optional semicolon at the end of a statement is handled.
----
----```lua
----default = 'keep'
----```
----@field end_statement_with_semicolon? _.lua_ls.defs.Format.EndStatementWithSemicolon
----Remove the leading zero of floats between 0 and 1 (`0.5` becomes `.5`).
----
----```lua
----default = 'false'
----```
----@field remove_leading_zero_in_float? _.lua_ls.defs.Format.Bool
-
+---@field trailing_table_separator? _.lua_ls.defs.Format.TrailingTableSeparator
 
 
 ---@class (exact) _.lua_ls.settings.Lua.Format

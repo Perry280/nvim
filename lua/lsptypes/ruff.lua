@@ -2,32 +2,19 @@
 
 
 
----@alias _.ruff.settings.defs.Alias string
-
-
-
----@alias _.ruff.settings.defs.AllImports
----| 'all'
-
-
-
----@alias _.ruff.settings.defs.AllowedFloatValue number
-
-
-
----@alias _.ruff.settings.defs.AllowedValue string|integer|_.ruff.settings.defs.AllowedFloatValue
+---@alias _.ruff.defs.Direction 'dependencies'|'dependents'
 
 
 
 ---Configures Ruff's `analyze` command.
----@class (exact) _.ruff.settings.defs.AnalyzeOptions
+---@class (exact) _.ruff.defs.AnalyzeOptions
 ---Whether to detect imports from string literals. When enabled, Ruff will search for string
 ---literals that 'look like' import paths, and include them in the import map, if they resolve
 ---to valid Python modules.
 ---@field ['detect-string-imports']? boolean
 ---Whether to generate a map from file to files that it depends on (dependencies) or files that
 ---depend on it (dependents).
----@field direction? _.ruff.settings.defs.Direction
+---@field direction? _.ruff.defs.Direction
 ---A list of file patterns to exclude from analysis in addition to the files excluded globally (see [`exclude`](#exclude), and [`extend-exclude`](#extend-exclude)).
 ---
 ---Exclusions are based on globs, and can be either:
@@ -44,7 +31,7 @@
 ---@field exclude? string[]
 ---A map from file path to the list of Python or non-Python file paths or globs that should be
 ---considered dependencies of that file, regardless of whether relevant imports are detected.
----@field ['include-dependencies']? table
+---@field ['include-dependencies']? { [string]: string[] }
 ---Whether to enable preview mode. When preview mode is enabled, Ruff will expose unstable
 ---commands.
 ---@field preview? boolean
@@ -61,503 +48,46 @@
 
 
 
----@alias _.ruff.settings.defs.AnnotationSemanticsSelection table|string[]
-
-
-
----@class (exact) _.ruff.settings.defs.ApiBan
----The message to display when the API is used.
----@field msg string
+---@alias _.ruff.defs.Language
+---| 'python'
+---| 'pyi'
+---| 'ipynb'
+---| 'markdown'
 
 
-
----@alias _.ruff.settings.defs.BannedAliases string[]
-
-
-
----@alias _.ruff.settings.defs.ConstantType
----| 'bytes'
----| 'complex'
----| 'float'
----| 'int'
----| 'str'
 
-
-
----@alias _.ruff.settings.defs.Convention 'google'|'numpy'|'pep257'
-
-
-
----@alias _.ruff.settings.defs.Direction 'dependencies'|'dependents'
+---The maximum visual width to which the formatter should try to limit a line.
+---@alias _.ruff.defs.LineWidth integer
 
 
 
----@alias _.ruff.settings.defs.DocstringCodeLineWidth _.ruff.settings.defs.LineWidth|'dynamic'
+---@alias _.ruff.defs.DocstringCodeLineWidth _.ruff.defs.LineWidth|'dynamic'
 
-
-
----Options for the `flake8-annotations` plugin.
----@class (exact) _.ruff.settings.defs.Flake8AnnotationsOptions
----Whether to suppress `ANN401` for dynamically typed `*args` and
----`**kwargs` arguments.
----@field ['allow-star-arg-any']? boolean
----Whether to suppress `ANN*` rules for any declaration
----that hasn't been typed at all.
----This makes it easier to gradually add types to a codebase.
----@field ['ignore-fully-untyped']? boolean
----Whether to allow the omission of a return type hint for `__init__` if at
----least one argument is annotated.
----@field ['mypy-init-return']? boolean
----Whether to suppress `ANN000`-level violations for arguments matching the
----'dummy' variable regex (like `_`).
----@field ['suppress-dummy-args']? boolean
----Whether to suppress `ANN200`-level violations for functions that meet
----either of the following criteria:
----
----- Contain no `return` statement.
----- Explicit `return` statement(s) all return `None` (explicitly or
----  implicitly).
----@field ['suppress-none-returning']? boolean
-
-
-
----Options for the `flake8-bandit` plugin.
----@class (exact) _.ruff.settings.defs.Flake8BanditOptions
----A list of callable names, whose result may be safely passed into
----[`markupsafe.Markup`](https://markupsafe.palletsprojects.com/en/stable/escaping/#markupsafe.Markup).
----
----Expects to receive a list of fully-qualified names (e.g., `bleach.clean`, rather than `clean`).
----
----This setting helps you avoid false positives in code like:
----
----```python
----from bleach import clean
----from markupsafe import Markup
----
----cleaned_markup = Markup(clean(some_user_input))
----```
----
----Where the use of [`bleach.clean`](https://bleach.readthedocs.io/en/latest/clean.html)
----usually ensures that there's no XSS vulnerability.
----
----Although it is not recommended, you may also use this setting to whitelist other
----kinds of calls, e.g. calls to i18n translation functions, where how safe that is
----will depend on the implementation and how well the translations are audited.
----
----Another common use-case is to wrap the output of functions that generate markup
----like [`xml.etree.ElementTree.tostring`](https://docs.python.org/3/library/xml.etree.elementtree.html#xml.etree.ElementTree.tostring)
----or template rendering engines where sanitization of potential user input is either
----already baked in or has to happen before rendering.
----@field ['allowed-markup-calls']? string[]
----Whether to disallow `try`-`except`-`pass` (`S110`) for specific
----exception types. By default, `try`-`except`-`pass` is only
----disallowed for `Exception` and `BaseException`.
----@field ['check-typed-exception']? boolean
----A list of additional callable names that behave like
----[`markupsafe.Markup`](https://markupsafe.palletsprojects.com/en/stable/escaping/#markupsafe.Markup).
----
----Expects to receive a list of fully-qualified names (e.g., `webhelpers.html.literal`, rather than
----`literal`).
----@field ['extend-markup-names']? string[]
----A list of directories to consider temporary (see `S108`).
----@field ['hardcoded-tmp-directory']? string[]
----A list of directories to consider temporary, in addition to those
----specified by [`hardcoded-tmp-directory`](#lint_flake8-bandit_hardcoded-tmp-directory) (see `S108`).
----@field ['hardcoded-tmp-directory-extend']? string[]
 
 
+---@alias _.ruff.defs.IndentStyle 'tab'|'space'
 
----Options for the `flake8-boolean-trap` plugin
----@class (exact) _.ruff.settings.defs.Flake8BooleanTrapOptions
----Additional callable functions with which to allow boolean traps.
----
----Expects to receive a list of fully-qualified names (e.g., `pydantic.Field`, rather than
----`Field`).
----@field ['extend-allowed-calls']? string[]
-
-
-
----Options for the `flake8-bugbear` plugin.
----@class (exact) _.ruff.settings.defs.Flake8BugbearOptions
----Additional callable functions to consider 'immutable' when evaluating, e.g., the
----`function-call-in-parameter-default` rule (`B008`) or `function-call-in-dataclass-field-default`
----rule (`RUF009`).
----
----Expects to receive a list of fully-qualified names (e.g., `fastapi.Query`, rather than
----`Query`).
----@field ['extend-immutable-calls']? string[]
-
-
-
----Options for the `flake8-builtins` plugin.
----@class (exact) _.ruff.settings.defs.Flake8BuiltinsOptions
----List of builtin module names to allow.
----@field ['allowed-modules']? string[]
----Ignore list of builtins.
----@field ignorelist? string[]
----Compare module names instead of full module paths.
----
----Used by [`A005` - `stdlib-module-shadowing`](https://docs.astral.sh/ruff/rules/stdlib-module-shadowing/).
----@field ['strict-checking']? boolean
-
-
-
----Options for the `flake8-comprehensions` plugin.
----@class (exact) _.ruff.settings.defs.Flake8ComprehensionsOptions
----Allow `dict` calls that make use of keyword arguments (e.g., `dict(a=1, b=2)`).
----@field ['allow-dict-calls-with-keyword-arguments']? boolean
-
-
-
----Options for the `flake8-copyright` plugin.
----@class (exact) _.ruff.settings.defs.Flake8CopyrightOptions
----Author to enforce within the copyright notice. If provided, the
----author must be present immediately following the copyright notice.
----@field author? string
----A minimum file size (in bytes) required for a copyright notice to
----be enforced. By default, all files are validated.
----@field ['min-file-size']? integer
----The regular expression used to match the copyright notice, compiled
----with the [`regex`](https://docs.rs/regex/latest/regex/) crate.
----Defaults to `(?i)Copyright\s+((?:\(C\)|©)\s+)?\d{4}((-|,\s)\d{4})*`, which matches
----the following:
----
----- `Copyright 2023`
----- `Copyright (C) 2023`
----- `Copyright 2021-2023`
----- `Copyright (C) 2021-2023`
----- `Copyright (C) 2021, 2023`
----@field ['notice-rgx']? string
-
-
-
----Options for the `flake8-errmsg` plugin.
----@class (exact) _.ruff.settings.defs.Flake8ErrMsgOptions
----Maximum string length for string literals in exception messages.
----@field ['max-string-length']? integer
-
-
-
----Options for the `flake8-gettext` plugin.
----@class (exact) _.ruff.settings.defs.Flake8GetTextOptions
----Additional function names to consider as internationalization calls, in addition to those
----included in [`function-names`](#lint_flake8-gettext_function-names).
----@field ['extend-function-names']? _.ruff.settings.defs.Name[]
----The function names to consider as internationalization calls.
----@field ['function-names']? _.ruff.settings.defs.Name[]
-
-
-
----Options for the `flake8-implicit-str-concat` plugin
----@class (exact) _.ruff.settings.defs.Flake8ImplicitStrConcatOptions
----Whether to allow implicit string concatenations for multiline strings.
----By default, implicit concatenations of multiline strings are
----allowed (but continuation lines, delimited with a backslash, are
----prohibited).
----
----Setting `allow-multiline = false` will automatically disable the
----`explicit-string-concatenation` (`ISC003`) rule. Otherwise, both
----implicit and explicit multiline string concatenations would be seen
----as violations, making it impossible to write a linter-compliant multiline
----string.
----@field ['allow-multiline']? boolean
-
-
-
----Options for the `flake8-import-conventions` plugin
----@class (exact) _.ruff.settings.defs.Flake8ImportConventionsOptions
----The conventional aliases for imports. These aliases can be extended by
----the [`extend-aliases`](#lint_flake8-import-conventions_extend-aliases) option.
----@field aliases? table
----A mapping from module to its banned import aliases.
----@field ['banned-aliases']? table
----A list of modules that should not be imported from using the
----`from ... import ...` syntax.
----
----For example, given `banned-from = ['pandas']`, `from pandas import DataFrame`
----would be disallowed, while `import pandas` would be allowed.
----@field ['banned-from']? string[]
----A mapping from module to conventional import alias. These aliases will
----be added to the [`aliases`](#lint_flake8-import-conventions_aliases) mapping
----and will override any existing `aliases` if the two settings overlap.
----@field ['extend-aliases']? table
-
-
-
----Options for the `flake8-pytest-style` plugin
----@class (exact) _.ruff.settings.defs.Flake8PytestStyleOptions
----Boolean flag specifying whether `@pytest.fixture()` without parameters
----should have parentheses. If the option is set to `false` (the default),
----`@pytest.fixture` is valid and `@pytest.fixture()` is invalid. If set
----to `true`, `@pytest.fixture()` is valid and `@pytest.fixture` is
----invalid.
----@field ['fixture-parentheses']? boolean
----Boolean flag specifying whether `@pytest.mark.foo()` without parameters
----should have parentheses. If the option is set to `false` (the
----default), `@pytest.mark.foo` is valid and `@pytest.mark.foo()` is
----invalid. If set to `true`, `@pytest.mark.foo()` is valid and
----`@pytest.mark.foo` is invalid.
----@field ['mark-parentheses']? boolean
----Expected type for multiple argument names in `@pytest.mark.parametrize`.
----The following values are supported:
----
----- `csv` — a comma-separated list, e.g.
----  `@pytest.mark.parametrize('name1,name2', ...)`
----- `tuple` (default) — e.g.
----  `@pytest.mark.parametrize(('name1', 'name2'), ...)`
----- `list` — e.g. `@pytest.mark.parametrize(['name1', 'name2'], ...)`
----@field ['parametrize-names-type']? _.ruff.settings.defs.ParametrizeNameType
----Expected type for each row of values in `@pytest.mark.parametrize` in
----case of multiple parameters. The following values are supported:
----
----- `tuple` (default) — e.g.
----  `@pytest.mark.parametrize(('name1', 'name2'), [(1, 2), (3, 4)])`
----- `list` — e.g.
----  `@pytest.mark.parametrize(('name1', 'name2'), [[1, 2], [3, 4]])`
----@field ['parametrize-values-row-type']? _.ruff.settings.defs.ParametrizeValuesRowType
----Expected type for the list of values rows in `@pytest.mark.parametrize`.
----The following values are supported:
----
----- `tuple` — e.g. `@pytest.mark.parametrize('name', (1, 2, 3))`
----- `list` (default) — e.g. `@pytest.mark.parametrize('name', [1, 2, 3])`
----@field ['parametrize-values-type']? _.ruff.settings.defs.ParametrizeValuesType
----List of additional exception names that require a match= parameter in a
----`pytest.raises()` call. This extends the default list of exceptions
----that require a match= parameter.
----This option is useful if you want to extend the default list of
----exceptions that require a match= parameter without having to specify
----the entire list.
----Note that this option does not remove any exceptions from the default
----list.
----
----Supports glob patterns. For more information on the glob syntax, refer
----to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
----@field ['raises-extend-require-match-for']? string[]
----List of exception names that require a match= parameter in a
----`pytest.raises()` call.
----
----Supports glob patterns. For more information on the glob syntax, refer
----to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
----@field ['raises-require-match-for']? string[]
----List of additional warning names that require a match= parameter in a
----`pytest.warns()` call. This extends the default list of warnings that
----require a match= parameter.
----
----This option is useful if you want to extend the default list of warnings
----that require a match= parameter without having to specify the entire
----list.
----
----Note that this option does not remove any warnings from the default
----list.
----
----Supports glob patterns. For more information on the glob syntax, refer
----to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
----@field ['warns-extend-require-match-for']? string[]
----List of warning names that require a match= parameter in a
----`pytest.warns()` call.
----
----Supports glob patterns. For more information on the glob syntax, refer
----to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
----@field ['warns-require-match-for']? string[]
-
-
-
----Options for the `flake8-quotes` plugin.
----@class (exact) _.ruff.settings.defs.Flake8QuotesOptions
----Whether to avoid using single quotes if a string contains single quotes,
----or vice-versa with double quotes, as per [PEP 8](https://peps.python.org/pep-0008/#string-quotes).
----This minimizes the need to escape quotation marks within strings.
----@field ['avoid-escape']? boolean
----Quote style to prefer for docstrings (either 'single' or 'double').
----
----When using the formatter, only 'double' is compatible, as the formatter
----enforces double quotes for docstrings strings.
----@field ['docstring-quotes']? _.ruff.settings.defs.Quote
----Quote style to prefer for inline strings (either 'single' or
----'double').
----
----When using the formatter, ensure that [`format.quote-style`](#format_quote-style) is set to
----the same preferred quote style.
----@field ['inline-quotes']? _.ruff.settings.defs.Quote
----Quote style to prefer for multiline strings (either 'single' or
----'double').
----
----When using the formatter, only 'double' is compatible, as the formatter
----enforces double quotes for multiline strings.
----@field ['multiline-quotes']? _.ruff.settings.defs.Quote
-
-
-
----Options for the `flake8_self` plugin.
----@class (exact) _.ruff.settings.defs.Flake8SelfOptions
----Additional names to ignore when considering `flake8-self` violations,
----in addition to those included in [`ignore-names`](#lint_flake8-self_ignore-names).
----@field ['extend-ignore-names']? _.ruff.settings.defs.Name[]
----A list of names to ignore when considering `flake8-self` violations.
----@field ['ignore-names']? _.ruff.settings.defs.Name[]
-
-
-
----Options for the `flake8-tidy-imports` plugin
----@class (exact) _.ruff.settings.defs.Flake8TidyImportsOptions
----Specific modules that may not be imported lazily, or `'all'` to forbid lazy imports except
----for any modules excluded from the selector. This rule is only enforced when targeting
----Python 3.15 or newer.
----@field ['ban-lazy']? _.ruff.settings.defs.ImportSelector
----Whether to ban all relative imports (`'all'`), or only those imports
----that extend into the parent module or beyond (`'parents'`).
----@field ['ban-relative-imports']? _.ruff.settings.defs.Strictness
----Specific modules or module members that may not be imported or accessed.
----These can be extended by the
----[`extend-banned-api`](#lint_flake8-tidy-imports_extend-banned-api) option.
----
----Note that this rule is only meant to flag accidental uses,
----and can be circumvented via `eval` or `importlib`.
----@field ['banned-api']? table
----List of specific modules that may not be imported at module level, and should instead be
----imported lazily (e.g., within a function definition, or an `if TYPE_CHECKING:`
----block, or some other nested context). This also affects the rule `import-outside-top-level`
----if `banned-module-level-imports` is enabled.
----@field ['banned-module-level-imports']? string[]
----Additional modules or module members that may not be imported or accessed.
----These entries will be added to the
----[`banned-api`](#lint_flake8-tidy-imports_banned-api) mapping and will override
----any existing entries if the two settings overlap.
----@field ['extend-banned-api']? table
----Specific modules that must be imported lazily in contexts where `lazy import` is legal, or
----`'all'` to require every lazily-convertible import to use the `lazy` keyword. Ruff ignores
----contexts where `lazy import` is invalid, such as functions, classes, `try`/`except`
----blocks, `__future__` imports, and `from ... import *` statements. This rule is only
----enforced when targeting Python 3.15 or newer.
----@field ['require-lazy']? _.ruff.settings.defs.ImportSelector
-
-
-
----Options for the `flake8-type-checking` plugin
----@class (exact) _.ruff.settings.defs.Flake8TypeCheckingOptions
----Exempt certain modules from needing to be moved into type-checking
----blocks.
----@field ['exempt-modules']? string[]
----Whether to add quotes around type annotations, if doing so would allow
----the corresponding import to be moved into a type-checking block.
----
----For example, in the following, Python requires that `Sequence` be
----available at runtime, despite the fact that it's only used in a type
----annotation:
----
----```python
----from collections.abc import Sequence
----
----
----def func(value: Sequence[int]) -> None:
----    ...
----```
----
----In other words, moving `from collections.abc import Sequence` into an
----`if TYPE_CHECKING:` block above would cause a runtime error, as the
----type would no longer be available at runtime.
----
----By default, Ruff will respect such runtime semantics and avoid moving
----the import to prevent such runtime errors.
----
----Setting `quote-annotations` to `true` will instruct Ruff to add quotes
----around the annotation (e.g., `'Sequence[int]'`), which in turn enables
----Ruff to move the import into an `if TYPE_CHECKING:` block, like so:
----
----```python
----from typing import TYPE_CHECKING
----
----if TYPE_CHECKING:
----    from collections.abc import Sequence
----
----
----def func(value: 'Sequence[int]') -> None:
----    ...
----```
----
----Note that this setting has no effect when `from __future__ import annotations`
----is present, as `__future__` annotations are always treated equivalently
----to quoted annotations. Similarly, this setting has no effect on Python
----versions after 3.14 because these annotations are also deferred.
----@field ['quote-annotations']? boolean
----Exempt classes that list any of the enumerated classes as a base class
----from needing to be moved into type-checking blocks.
----
----This can either be configured as a list, if all entries share the same
----runtime semantics of being runtime required. Or a table where each entry
----is assigned to its desired runtime semantics.
----
----A common example for `'runtime'` required semantics is Pydantic's `pydantic.BaseModel`
----but can also support user-defined classes that inherit from those base classes.
----For example, if you define a common `BaseModel` subclass that's used throughout
----your project (e.g., `class Base(BaseModel) ...` in `base.py`), you can add it to
----this list/table (`runtime-evaluated-base-classes = ['base.Base']`) to exempt
----models from being moved into type-checking blocks.
----
----```toml
----[tool.ruff.lint.flake8-type-checking]
----runtime-evaluated-base-classes = ['pydantic.BaseModel']
----```
----
----Or
----
----```toml
----[tool.ruff.lint.flake8-type-checking.runtime-evaluated-base-classes]
----'pydantic.BaseModel' = 'required'
----```
----
----For some use-cases like SQLAlchemy's `sqlalchemy.orm.DeclarativeBase` it makes more
----sense to mark the class as runtime `'ambiguous'`, since references to other models do
----not need to resolve at runtime. With these semantics ruff will assume the annotations
----already contain all of the correct forward references, and will not attempt to move
----related imports and/or quote annotations.
----
----```toml
----[tool.ruff.lint.flake8-type-checking.runtime-evaluated-base-classes]
----'sqlalchemy.orm.DeclarativeBase' = 'ambiguous'
----```
----@field ['runtime-evaluated-base-classes']? _.ruff.settings.defs.AnnotationSemanticsSelection
----Exempt classes and functions decorated with any of the enumerated
----decorators from being moved into type-checking blocks.
----
----Common examples include Pydantic's `@pydantic.validate_call` decorator
----(for functions) and attrs' `@attrs.define` decorator (for classes).
----
----This also supports framework decorators like FastAPI's `fastapi.FastAPI.get`
----which will work across assignments in the same module.
----
----For example:
----```python
----from fastapi import FastAPI
----
----app = FastAPI('app')
----
----@app.get('/home')
----def home() -> str: ...
----```
----
----Here `app.get` will correctly be identified as `fastapi.FastAPI.get`.
----
----Just like with `runtime-evaluated-base-classes` it's possible to mark
----decorators as runtime `'ambiguous'`.
----@field ['runtime-evaluated-decorators']? _.ruff.settings.defs.AnnotationSemanticsSelection
----Enforce `TC001`, `TC002`, and `TC003` rules even when valid runtime imports
----are present for the same module.
----
----See flake8-type-checking's [strict](https://github.com/snok/flake8-type-checking#strict) option.
----@field strict? boolean
-
-
-
----Options for the `flake8-unused-arguments` plugin
----@class (exact) _.ruff.settings.defs.Flake8UnusedArgumentsOptions
----Whether to allow unused variadic arguments, like `*args` and `**kwargs`.
----@field ['ignore-variadic-names']? boolean
+
+
+---@alias _.ruff.defs.LineEnding 'auto'|'lf'|'cr-lf'|'native'
+
+
+
+---@alias _.ruff.defs.NestedStringQuoteStyle
+---| 'alternating'
+---| 'preferred'
+
+
+
+---@alias _.ruff.defs.QuoteStyle
+---| 'single'
+---| 'double'
+---| 'preserve'
 
 
 
 ---Configures the way Ruff formats your code.
----@class (exact) _.ruff.settings.defs.FormatOptions
+---@class (exact) _.ruff.defs.FormatOptions
 ---Whether to format code snippets in docstrings.
 ---
 ---When this is enabled, Python code examples within docstrings are
@@ -689,7 +219,7 @@
 ---    '''
 ---    pass
 ---```
----@field ['docstring-code-line-length']? _.ruff.settings.defs.DocstringCodeLineWidth
+---@field ['docstring-code-line-length']? _.ruff.defs.DocstringCodeLineWidth
 ---A list of file patterns to exclude from formatting in addition to the files excluded globally (see [`exclude`](#exclude), and [`extend-exclude`](#extend-exclude)).
 ---
 ---Exclusions are based on globs, and can be either:
@@ -724,14 +254,14 @@
 ---We care about accessibility; if you do not need tabs for accessibility, we do not recommend you use them.
 ---
 ---See [`indent-width`](#indent-width) to configure the number of spaces per indentation and the tab width.
----@field ['indent-style']? _.ruff.settings.defs.IndentStyle
+---@field ['indent-style']? _.ruff.defs.IndentStyle
 ---The character Ruff uses at the end of a line.
 ---
 ---* `auto`: The newline style is detected automatically on a file per file basis. Files with mixed line endings will be converted to the first detected line ending. Defaults to `\n` for files that contain no line endings.
 ---* `lf`: Line endings will be converted to `\n`. The default line ending on Unix.
 ---* `cr-lf`: Line endings will be converted to `\r\n`. The default line ending on Windows.
 ---* `native`: Line endings will be converted to `\n` on Unix and `\r\n` on Windows.
----@field ['line-ending']? _.ruff.settings.defs.LineEnding
+---@field ['line-ending']? _.ruff.defs.LineEnding
 ---Controls the quote style for nested strings inside interpolated string expressions.
 ---
 ---- `alternating` (default): Use alternating quotes.
@@ -743,7 +273,7 @@
 ---```
 ---
 ---Note: This setting has no effect when targeting Python versions below 3.12.
----@field ['nested-string-quote-style']? _.ruff.settings.defs.NestedStringQuoteStyle
+---@field ['nested-string-quote-style']? _.ruff.defs.NestedStringQuoteStyle
 ---Whether to enable the unstable preview style formatting.
 ---@field preview? boolean
 ---Configures the preferred quote character for strings. The recommended options are
@@ -769,7 +299,7 @@
 ---In addition, Ruff supports the quote style `preserve` for projects that already use
 ---a mixture of single and double quotes and can't migrate to the `double` or `single` style.
 ---The quote style `preserve` leaves the quotes of all strings unchanged.
----@field ['quote-style']? _.ruff.settings.defs.QuoteStyle
+---@field ['quote-style']? _.ruff.defs.QuoteStyle
 ---Ruff uses existing trailing commas as an indication that short lines should be left separate.
 ---If this option is set to `true`, the magic trailing comma is ignored.
 ---
@@ -795,918 +325,19 @@
 
 
 
----@alias _.ruff.settings.defs.ImportSection _.ruff.settings.defs.ImportType|string
-
-
-
----@alias _.ruff.settings.defs.ImportSelection _.ruff.settings.defs.AllImports|string[]
-
-
-
----@alias _.ruff.settings.defs.ImportSelector _.ruff.settings.defs.ImportSelection|_.ruff.settings.defs.ImportSelectorSettings
-
-
-
----@class (exact) _.ruff.settings.defs.ImportSelectorSettings
----```lua
----default = {}
----```
----@field exclude? string[]
----@field include _.ruff.settings.defs.ImportSelection
-
-
-
----@alias _.ruff.settings.defs.ImportType
----| 'future'
----| 'standard-library'
----| 'third-party'
----| 'first-party'
----| 'local-folder'
-
-
-
----@alias _.ruff.settings.defs.IndentStyle 'tab'|'space'
-
-
-
 ---The size of a tab.
----@alias _.ruff.settings.defs.IndentWidth integer
-
-
-
----Options for the `isort` plugin.
----@class (exact) _.ruff.settings.defs.IsortOptions
----Sort imports taking into account case sensitivity.
----
----Note that the [`order-by-type`](#lint_isort_order-by-type) setting will
----take precedence over this one when enabled.
----@field ['case-sensitive']? boolean
----An override list of tokens to always recognize as a Class for
----[`order-by-type`](#lint_isort_order-by-type) regardless of casing.
----@field classes? string[]
----Combines as imports on the same line. See isort's [`combine-as-imports`](https://pycqa.github.io/isort/docs/configuration/options.html#combine-as-imports)
----option.
----@field ['combine-as-imports']? boolean
----An override list of tokens to always recognize as a CONSTANT
----for [`order-by-type`](#lint_isort_order-by-type) regardless of casing.
----@field constants? string[]
----Define a default section for any imports that don't fit into the specified [`section-order`](#lint_isort_section-order).
----@field ['default-section']? _.ruff.settings.defs.ImportSection
----Whether to automatically mark imports from within the same package as first-party.
----For example, when `detect-same-package = true`, then when analyzing files within the
----`foo` package, any imports from within the `foo` package will be considered first-party.
----
----This heuristic is often unnecessary when `src` is configured to detect all first-party
----sources; however, if `src` is _not_ configured, this heuristic can be useful to detect
----first-party imports from _within_ (but not _across_) first-party packages.
----@field ['detect-same-package']? boolean
----A list of modules to consider standard-library, in addition to those
----known to Ruff in advance.
----
----Supports glob patterns. For more information on the glob syntax, refer
----to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
----@field ['extra-standard-library']? string[]
----Forces all from imports to appear on their own line.
----@field ['force-single-line']? boolean
----Don't sort straight-style imports (like `import sys`) before from-style
----imports (like `from itertools import groupby`). Instead, sort the
----imports by module, independent of import style.
----@field ['force-sort-within-sections']? boolean
----Force specific imports to the top of their appropriate section.
----@field ['force-to-top']? string[]
----Force `import from` statements with multiple members and at least one
----alias (e.g., `import A as B`) to wrap such that every line contains
----exactly one member. For example, this formatting would be retained,
----rather than condensing to a single line:
----
----```python
----from .utils import (
----    test_directory as test_directory,
----    test_id as test_id
----)
----```
----
----Note that this setting is only effective when combined with
----`combine-as-imports = true`. When [`combine-as-imports`](#lint_isort_combine-as-imports) isn't
----enabled, every aliased `import from` will be given its own line, in
----which case, wrapping is not necessary.
----
----When using the formatter, ensure that [`format.skip-magic-trailing-comma`](#format_skip-magic-trailing-comma) is set to `false` (default)
----when enabling `force-wrap-aliases` to avoid that the formatter collapses members if they all fit on a single line.
----@field ['force-wrap-aliases']? boolean
----A list of modules to separate into auxiliary block(s) of imports,
----in the order specified.
----@field ['forced-separate']? string[]
----Whether to place `import from` imports before straight imports when sorting.
----
----For example, by default, imports will be sorted such that straight imports appear
----before `import from` imports, as in:
----```python
----import os
----import sys
----from typing import List
----```
----
----Setting `from-first = true` will instead sort such that `import from` imports appear
----before straight imports, as in:
----```python
----from typing import List
----import os
----import sys
----```
----@field ['from-first']? boolean
----A mapping from import section names to their heading comments.
----
----When set, a comment with the specified text will be added above imports
----in the corresponding section. If a heading comment already exists, it
----will be replaced.
----
----Compatible with isort's `import_heading_{section_name}` settings.
----@field ['import-heading']? table
----A list of modules to consider first-party, regardless of whether they
----can be identified as such via introspection of the local filesystem.
----
----Supports glob patterns. For more information on the glob syntax, refer
----to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
----@field ['known-first-party']? string[]
----A list of modules to consider being a local folder.
----Generally, this is reserved for relative imports (`from . import module`).
----
----Supports glob patterns. For more information on the glob syntax, refer
----to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
----@field ['known-local-folder']? string[]
----A list of modules to consider third-party, regardless of whether they
----can be identified as such via introspection of the local filesystem.
----
----Supports glob patterns. For more information on the glob syntax, refer
----to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
----@field ['known-third-party']? string[]
----Sort imports by their string length, such that shorter imports appear
----before longer imports. For example, by default, imports will be sorted
----alphabetically, as in:
----```python
----import collections
----import os
----```
----
----Setting `length-sort = true` will instead sort such that shorter imports
----appear before longer imports, as in:
----```python
----import os
----import collections
----```
----@field ['length-sort']? boolean
----Sort straight imports by their string length. Similar to [`length-sort`](#lint_isort_length-sort),
----but applies only to straight imports and doesn't affect `from` imports.
----@field ['length-sort-straight']? boolean
----The number of blank lines to place after imports.
----Use `-1` for automatic determination.
----
----Ruff uses at most one blank line after imports in typing stub files (files with `.pyi` extension) in accordance to
----the typing style recommendations ([source](https://typing.python.org/en/latest/guides/writing_stubs.html#blank-lines)).
----
----When using the formatter, only the values `-1`, `1`, and `2` are compatible because
----it enforces at least one empty and at most two empty lines after imports.
----@field ['lines-after-imports']? integer
----The number of lines to place between 'direct' and `import from` imports.
----
----When using the formatter, only the values `0` and `1` are compatible because
----it preserves up to one empty line after imports in nested blocks.
----@field ['lines-between-types']? integer
----A list of sections that should _not_ be delineated from the previous
----section via empty lines.
----@field ['no-lines-before']? _.ruff.settings.defs.ImportSection[]
----Put all imports into the same section bucket.
----
----For example, rather than separating standard library and third-party imports, as in:
----```python
----import os
----import sys
----
----import numpy
----import pandas
----```
----
----Setting `no-sections = true` will instead group all imports into a single section:
----```python
----import numpy
----import os
----import pandas
----import sys
----```
----@field ['no-sections']? boolean
----Order imports by type, which is determined by case, in addition to
----alphabetically.
----
----Note that this option takes precedence over the
----[`case-sensitive`](#lint_isort_case-sensitive) setting when enabled.
----@field ['order-by-type']? boolean
----Whether to place 'closer' imports (fewer `.` characters, most local)
----before 'further' imports (more `.` characters, least local), or vice
----versa.
----
----The default ('furthest-to-closest') is equivalent to isort's
----[`reverse-relative`](https://pycqa.github.io/isort/docs/configuration/options.html#reverse-relative) default (`reverse-relative = false`); setting
----this to 'closest-to-furthest' is equivalent to isort's
----`reverse-relative = true`.
----@field ['relative-imports-order']? _.ruff.settings.defs.RelativeImportsOrder
----Add the specified import line to all files.
----@field ['required-imports']? _.ruff.settings.defs.NameImports[]
----Override in which order the sections should be output. Can be used to move custom sections.
----@field ['section-order']? _.ruff.settings.defs.ImportSection[]
----A list of mappings from section names to modules.
----
----By default, imports are categorized according to their type (e.g., `future`, `third-party`,
----and so on). This setting allows you to group modules into custom sections, to augment or
----override the built-in sections.
----
----For example, to group all testing utilities, you could create a `testing` section:
----```toml
----testing = ['pytest', 'hypothesis']
----```
----
----The values in the list are treated as glob patterns. For example, to match all packages in
----the LangChain ecosystem (`langchain-core`, `langchain-openai`, etc.):
----```toml
----langchain = ['langchain-*']
----```
----
----Custom sections should typically be inserted into the [`section-order`](#lint_isort_section-order) list to ensure that
----they're displayed as a standalone group and in the intended order, as in:
----```toml
----section-order = [
----  'future',
----  'standard-library',
----  'third-party',
----  'first-party',
----  'local-folder',
----  'testing'
----]
----```
----
----If a custom section is omitted from [`section-order`](#lint_isort_section-order), imports in that section will be
----assigned to the [`default-section`](#lint_isort_default-section) (which defaults to `third-party`).
----@field sections? table
----One or more modules to exclude from the single line rule.
----@field ['single-line-exclusions']? string[]
----If a comma is placed after the last member in a multi-line import, then
----the imports will never be folded into one line.
----
----See isort's [`split-on-trailing-comma`](https://pycqa.github.io/isort/docs/configuration/options.html#split-on-trailing-comma) option.
----
----When using the formatter, ensure that [`format.skip-magic-trailing-comma`](#format_skip-magic-trailing-comma) is set to `false` (default) when enabling `split-on-trailing-comma`
----to avoid that the formatter removes the trailing commas.
----@field ['split-on-trailing-comma']? boolean
----An override list of tokens to always recognize as a var
----for [`order-by-type`](#lint_isort_order-by-type) regardless of casing.
----@field variables? string[]
-
-
-
----@alias _.ruff.settings.defs.Language
----| 'python'
----| 'pyi'
----| 'ipynb'
----| 'markdown'
-
-
-
----@alias _.ruff.settings.defs.LineEnding 'auto'|'lf'|'cr-lf'|'native'
+---@alias _.ruff.defs.IndentWidth integer
 
 
 
 ---The length of a line of text that is considered too long.
 ---
 ---The allowed range of values is 1..=65535
----@alias _.ruff.settings.defs.LineLength integer
+---@alias _.ruff.defs.LineLength integer
 
 
 
----The maximum visual width to which the formatter should try to limit a line.
----@alias _.ruff.settings.defs.LineWidth integer
-
-
-
----Configures how Ruff checks your code.
----
----Options specified in the `lint` section take precedence over the deprecated top-level settings.
----@class (exact) _.ruff.settings.defs.LintOptions
----A list of allowed 'confusable' Unicode characters to ignore when
----enforcing `RUF001`, `RUF002`, and `RUF003`.
----@field ['allowed-confusables']? string[]
----A regular expression used to identify 'dummy' variables, or those which
----should be ignored when enforcing (e.g.) unused-variable rules. The
----default expression matches `_`, `__`, `_var`, and `_次`, but not `_var_`
----or `_次_`.
----@field ['dummy-variable-rgx']? string
----A list of file patterns to exclude from linting in addition to the files excluded globally (see [`exclude`](#exclude), and [`extend-exclude`](#extend-exclude)).
----
----Exclusions are based on globs, and can be either:
----
----- Single-path patterns, like `.mypy_cache` (to exclude any directory
----  named `.mypy_cache` in the tree), `foo.py` (to exclude any file named
----  `foo.py`), or `foo_*.py` (to exclude any file matching `foo_*.py` ).
----- Relative patterns, like `directory/foo.py` (to exclude that specific
----  file) or `directory/*.py` (to exclude any Python files in
----  `directory`). Note that these paths are relative to the project root
----  (e.g., the directory containing your `pyproject.toml`).
----
----For more information on the glob syntax, refer to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
----@field exclude? string[]
----Whether to require exact codes to select preview rules. When enabled,
----preview rules will not be selected by prefixes — the full code of each
----preview rule will be required to enable the rule.
----@field ['explicit-preview-rules']? boolean
----A list of rule codes or prefixes to consider fixable, in addition to those
----specified by [`fixable`](#lint_fixable).
----@field ['extend-fixable']? _.ruff.settings.defs.RuleSelector[]
----A list of mappings from file pattern to rule codes or prefixes to
----exclude, in addition to any rules excluded by [`per-file-ignores`](#lint_per-file-ignores).
----@field ['extend-per-file-ignores']? table
----A list of rule codes or prefixes for which unsafe fixes should be considered
----safe.
----@field ['extend-safe-fixes']? _.ruff.settings.defs.RuleSelector[]
----A list of rule codes or prefixes to enable, in addition to those
----specified by [`select`](#lint_select).
----
----Unlike [`select`](#lint_select), which _replaces_ the default rule set
----when specified, `extend-select` _adds_ to whatever rules are already
----active. This makes `extend-select` the preferred option when you want
----to enable additional rules on top of the defaults without having to
----enumerate them.
----
----For example, to enable the defaults plus flake8-bugbear:
----
----```toml
----[tool.ruff.lint]
----# Adds flake8-bugbear on top of the default rules.
----extend-select = ['B']
----```
----
----Using `select = ['B']` instead would _replace_ the defaults, enabling
----only flake8-bugbear.
----@field ['extend-select']? _.ruff.settings.defs.RuleSelector[]
----A list of rule codes or prefixes for which safe fixes should be considered
----unsafe.
----@field ['extend-unsafe-fixes']? _.ruff.settings.defs.RuleSelector[]
----A list of rule codes or prefixes that are unsupported by Ruff, but should be
----preserved when (e.g.) validating `# noqa` directives. Useful for
----retaining `# noqa` directives that cover plugins not yet implemented
----by Ruff.
----@field external? string[]
----A list of rule codes or prefixes to consider fixable. By default,
----all rules are considered fixable.
----@field fixable? _.ruff.settings.defs.RuleSelector[]
----Options for the `flake8-annotations` plugin.
----@field ['flake8-annotations']? _.ruff.settings.defs.Flake8AnnotationsOptions
----Options for the `flake8-bandit` plugin.
----@field ['flake8-bandit']? _.ruff.settings.defs.Flake8BanditOptions
----Options for the `flake8-boolean-trap` plugin.
----@field ['flake8-boolean-trap']? _.ruff.settings.defs.Flake8BooleanTrapOptions
----Options for the `flake8-bugbear` plugin.
----@field ['flake8-bugbear']? _.ruff.settings.defs.Flake8BugbearOptions
----Options for the `flake8-builtins` plugin.
----@field ['flake8-builtins']? _.ruff.settings.defs.Flake8BuiltinsOptions
----Options for the `flake8-comprehensions` plugin.
----@field ['flake8-comprehensions']? _.ruff.settings.defs.Flake8ComprehensionsOptions
----Options for the `flake8-copyright` plugin.
----@field ['flake8-copyright']? _.ruff.settings.defs.Flake8CopyrightOptions
----Options for the `flake8-errmsg` plugin.
----@field ['flake8-errmsg']? _.ruff.settings.defs.Flake8ErrMsgOptions
----Options for the `flake8-gettext` plugin.
----@field ['flake8-gettext']? _.ruff.settings.defs.Flake8GetTextOptions
----Options for the `flake8-implicit-str-concat` plugin.
----@field ['flake8-implicit-str-concat']? _.ruff.settings.defs.Flake8ImplicitStrConcatOptions
----Options for the `flake8-import-conventions` plugin.
----@field ['flake8-import-conventions']? _.ruff.settings.defs.Flake8ImportConventionsOptions
----Options for the `flake8-pytest-style` plugin.
----@field ['flake8-pytest-style']? _.ruff.settings.defs.Flake8PytestStyleOptions
----Options for the `flake8-quotes` plugin.
----@field ['flake8-quotes']? _.ruff.settings.defs.Flake8QuotesOptions
----Options for the `flake8_self` plugin.
----@field ['flake8-self']? _.ruff.settings.defs.Flake8SelfOptions
----Options for the `flake8-tidy-imports` plugin.
----@field ['flake8-tidy-imports']? _.ruff.settings.defs.Flake8TidyImportsOptions
----Options for the `flake8-type-checking` plugin.
----@field ['flake8-type-checking']? _.ruff.settings.defs.Flake8TypeCheckingOptions
----Options for the `flake8-unused-arguments` plugin.
----@field ['flake8-unused-arguments']? _.ruff.settings.defs.Flake8UnusedArgumentsOptions
----Whether to allow rules to add `from __future__ import annotations` in cases where this would
----simplify a fix or enable a new diagnostic.
----
----For example, `TC001`, `TC002`, and `TC003` can move more imports into `TYPE_CHECKING` blocks
----if `__future__` annotations are enabled.
----@field ['future-annotations']? boolean
----A list of rule codes or prefixes to ignore. Prefixes can specify exact
----rules (like `F841`), entire groups (like `F`), or anything in
----between.
----
----When breaking ties between enabled and disabled rules (via `select` and
----`ignore`, respectively), more specific prefixes override less
----specific prefixes. `ignore` takes precedence over `select` if the same
----prefix appears in both.
----
----In preview, categories like `correctness` and `suspicious` can be used
----in addition to rule codes and linter group prefixes.
----@field ignore? _.ruff.settings.defs.RuleSelector[]
----Options for the `isort` plugin.
----@field isort? _.ruff.settings.defs.IsortOptions
----A list of objects that should be treated equivalently to a
----`logging.Logger` object.
----
----This is useful for ensuring proper diagnostics (e.g., to identify
----`logging` deprecations and other best-practices) for projects that
----re-export a `logging.Logger` object from a common module.
----
----For example, if you have a module `logging_setup.py` with the following
----contents:
----```python
----import logging
----
----logger = logging.getLogger(__name__)
----```
----
----Adding `'logging_setup.logger'` to `logger-objects` will ensure that
----`logging_setup.logger` is treated as a `logging.Logger` object when
----imported from other modules (e.g., `from logging_setup import logger`).
----@field ['logger-objects']? string[]
----Options for the `mccabe` plugin.
----@field mccabe? _.ruff.settings.defs.McCabeOptions
----Options for the `pep8-naming` plugin.
----@field ['pep8-naming']? _.ruff.settings.defs.Pep8NamingOptions
----A list of mappings from file pattern to rule codes or prefixes to
----exclude, when considering any matching files. An initial '!' negates
----the file pattern.
----
----For more information on the glob syntax, refer to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
----@field ['per-file-ignores']? table
----Whether to enable preview mode. When preview mode is enabled, Ruff will
----use unstable rules and fixes.
----@field preview? boolean
----Options for the `pycodestyle` plugin.
----@field pycodestyle? _.ruff.settings.defs.PycodestyleOptions
----Options for the `pydoclint` plugin.
----@field pydoclint? _.ruff.settings.defs.PydoclintOptions
----Options for the `pydocstyle` plugin.
----@field pydocstyle? _.ruff.settings.defs.PydocstyleOptions
----Options for the `pyflakes` plugin.
----@field pyflakes? _.ruff.settings.defs.PyflakesOptions
----Options for the `pylint` plugin.
----@field pylint? _.ruff.settings.defs.PylintOptions
----Options for the `pyupgrade` plugin.
----@field pyupgrade? _.ruff.settings.defs.PyUpgradeOptions
----Options for the `ruff` plugin
----@field ruff? _.ruff.settings.defs.RuffOptions
----A list of rule codes or prefixes to enable. Prefixes can specify exact
----rules (like `F841`), entire groups (like `F`), or anything in
----between.
----
----When breaking ties between enabled and disabled rules (via `select` and
----`ignore`, respectively), more specific prefixes override less
----specific prefixes. `ignore` takes precedence over `select` if the
----same prefix appears in both.
----
----In preview, categories like `correctness` and `suspicious` can be used
----in addition to rule codes and linter group prefixes.
----@field select? _.ruff.settings.defs.RuleSelector[]
----A list of task tags to recognize (e.g., 'TODO', 'FIXME', 'XXX').
----
----Comments starting with these tags will be ignored by commented-out code
----detection (`ERA`), and skipped by line-length rules (`E501`) if
----[`ignore-overlong-task-comments`](#lint_pycodestyle_ignore-overlong-task-comments) is set to `true`.
----@field ['task-tags']? string[]
----Whether to allow imports from the third-party `typing_extensions` module for Python versions
----before a symbol was added to the first-party `typing` module.
----
----Many rules try to import symbols from the `typing` module but fall back to
----`typing_extensions` for earlier versions of Python. This option can be used to disable this
----fallback behavior in cases where `typing_extensions` is not installed.
----@field ['typing-extensions']? boolean
----A list of modules whose exports should be treated equivalently to
----members of the `typing` module.
----
----This is useful for ensuring proper type annotation inference for
----projects that re-export `typing` and `typing_extensions` members
----from a compatibility module. If omitted, any members imported from
----modules apart from `typing` and `typing_extensions` will be treated
----as ordinary Python objects.
----@field ['typing-modules']? string[]
----A list of rule codes or prefixes to consider non-fixable.
----@field unfixable? _.ruff.settings.defs.RuleSelector[]
-
-
-
----Options for the `mccabe` plugin.
----@class (exact) _.ruff.settings.defs.McCabeOptions
----The maximum McCabe complexity to allow before triggering `C901` errors.
----@field ['max-complexity']? integer
-
-
-
----An immutable name.
----
----# Choosing a string representation
----
----On 64-bit targets, [`CharStr`] occupies 16 bytes and stores up to 16 UTF-8 bytes inline. Longer
----values use an exactly-sized, reference-counted allocation, so cloning a heap-backed value
----reuses its allocation. [`compact_str::CompactString`] occupies 24 bytes, stores up to 24 bytes
----inline, and remains mutable; cloning a heap-backed value copies its contents into a new
----allocation.
----
----Prefer `CharStr` for immutable text that is retained densely or passed between owners, when
----either the smaller handle or structural sharing offsets the extra heap allocations for values
----between 17 and 24 bytes. Prefer `CompactString` for uniquely owned text, especially when it is
----built incrementally, mutated, or commonly falls in that 17-to-24-byte range.
----
----`Name` uses `CharStr` because names appear throughout the AST and repeated heap-backed parser
----names share an allocation. By contrast, [`crate::DebugText`] uses `CompactString` because it
----builds a uniquely owned buffer incrementally, and `ty_module_resolver::ModuleName` uses
----`CompactString` because module names can be extended in place.
----
----Converting a borrowed `&str` into `CharStr` creates a new value and does not preserve structural
----sharing. When an API retains text already held in a `CharStr` (including a `Name`), pass or clone
----the owned value rather than converting it through `&str`. This is especially relevant at Salsa
----interning boundaries.
----@alias _.ruff.settings.defs.Name string
-
-
-
----@alias _.ruff.settings.defs.NameImports string
-
-
-
----@alias _.ruff.settings.defs.NestedStringQuoteStyle
----| 'alternating'
----| 'preferred'
-
-
-
----@alias _.ruff.settings.defs.OutputFormat
----| 'concise'
----| 'full'
----| 'json'
----| 'json-lines'
----| 'junit'
----| 'grouped'
----| 'github'
----| 'gitlab'
----| 'pylint'
----| 'rdjson'
----| 'azure'
----| 'sarif'
-
-
-
----@alias _.ruff.settings.defs.ParametrizeNameType
----| 'csv'
----| 'tuple'
----| 'list'
-
-
-
----@alias _.ruff.settings.defs.ParametrizeValuesRowType
----| 'tuple'
----| 'list'
-
-
-
----@alias _.ruff.settings.defs.ParametrizeValuesType
----| 'tuple'
----| 'list'
-
-
-
----Options for the `pep8-naming` plugin.
----@class (exact) _.ruff.settings.defs.Pep8NamingOptions
----A list of decorators that, when applied to a method, indicate that the
----method should be treated as a class method (in addition to the builtin
----`@classmethod`).
----
----For example, Ruff will expect that any method decorated by a decorator
----in this list takes a `cls` argument as its first argument.
----
----Expects to receive a list of fully-qualified names (e.g., `pydantic.validator`,
----rather than `validator`) or alternatively a plain name which is then matched against
----the last segment in case the decorator itself consists of a dotted name.
----@field ['classmethod-decorators']? string[]
----Additional names (or patterns) to ignore when considering `pep8-naming` violations,
----in addition to those included in [`ignore-names`](#lint_pep8-naming_ignore-names).
----
----Supports glob patterns. For example, to ignore all names starting with `test_`
----or ending with `_test`, you could use `ignore-names = ['test_*', '*_test']`.
----For more information on the glob syntax, refer to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
----@field ['extend-ignore-names']? string[]
----A list of names (or patterns) to ignore when considering `pep8-naming` violations.
----
----Supports glob patterns. For example, to ignore all names starting with `test_`
----or ending with `_test`, you could use `ignore-names = ['test_*', '*_test']`.
----For more information on the glob syntax, refer to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
----@field ['ignore-names']? string[]
----A list of decorators that, when applied to a method, indicate that the
----method should be treated as a static method (in addition to the builtin
----`@staticmethod`).
----
----For example, Ruff will expect that any method decorated by a decorator
----in this list has no `self` or `cls` argument.
----
----Expects to receive a list of fully-qualified names (e.g., `belay.Device.teardown`,
----rather than `teardown`) or alternatively a plain name which is then matched against
----the last segment in case the decorator itself consists of a dotted name.
----@field ['staticmethod-decorators']? string[]
-
-
-
----Options for the `pyupgrade` plugin.
----@class (exact) _.ruff.settings.defs.PyUpgradeOptions
----Whether to avoid [PEP 585](https://peps.python.org/pep-0585/) (`List[int]` -> `list[int]`) and [PEP 604](https://peps.python.org/pep-0604/)
----(`Union[str, int]` -> `str | int`) rewrites even if a file imports
----`from __future__ import annotations`.
----
----This setting is only applicable when the target Python version is below
----3.9 and 3.10 respectively, and is most commonly used when working with
----libraries like Pydantic and FastAPI, which rely on the ability to parse
----type annotations at runtime. The use of `from __future__ import annotations`
----causes Python to treat the type annotations as strings, which typically
----allows for the use of language features that appear in later Python
----versions but are not yet supported by the current version (e.g., `str |
----int`). However, libraries that rely on runtime type annotations will
----break if the annotations are incompatible with the current Python
----version.
----
----For example, while the following is valid Python 3.8 code due to the
----presence of `from __future__ import annotations`, the use of `str | int`
----prior to Python 3.10 will cause Pydantic to raise a `TypeError` at
----runtime:
----
----```python
----from __future__ import annotations
----
----import pydantic
----
----class Foo(pydantic.BaseModel):
----    bar: str | int
----```
----@field ['keep-runtime-typing']? boolean
-
-
-
----Options for the `pycodestyle` plugin.
----@class (exact) _.ruff.settings.defs.PycodestyleOptions
----Whether line-length violations (`E501`) should be triggered for
----comments starting with [`task-tags`](#lint_task-tags) (by default: 'TODO', 'FIXME',
----and 'XXX').
----@field ['ignore-overlong-task-comments']? boolean
----The maximum line length to allow for [`doc-line-too-long`](https://docs.astral.sh/ruff/rules/doc-line-too-long/) violations within
----documentation (`W505`), including standalone comments. By default,
----this is set to `null` which disables reporting violations.
----
----The length is determined by the number of characters per line, except for lines containing Asian characters or emojis.
----For these lines, the [unicode width](https://unicode.org/reports/tr11/) of each character is added up to determine the length.
----
----See the [`doc-line-too-long`](https://docs.astral.sh/ruff/rules/doc-line-too-long/) rule for more information.
----@field ['max-doc-length']? _.ruff.settings.defs.LineLength
----The maximum line length to allow for [`line-too-long`](https://docs.astral.sh/ruff/rules/line-too-long/) violations. By default,
----this is set to the value of the [`line-length`](#line-length) option.
----
----Use this option when you want to detect extra-long lines that the formatter can't automatically split by setting
----`pycodestyle.line-length` to a value larger than [`line-length`](#line-length).
----
----```toml
----# The formatter wraps lines at a length of 88.
----line-length = 88
----
----[pycodestyle]
----# E501 reports lines that exceed the length of 100.
----max-line-length = 100
----```
----
----The length is determined by the number of characters per line, except for lines containing East Asian characters or emojis.
----For these lines, the [unicode width](https://unicode.org/reports/tr11/) of each character is added up to determine the length.
----
----See the [`line-too-long`](https://docs.astral.sh/ruff/rules/line-too-long/) rule for more information.
----@field ['max-line-length']? _.ruff.settings.defs.LineLength
-
-
-
----Options for the `pydoclint` plugin.
----@class (exact) _.ruff.settings.defs.PydoclintOptions
----Skip docstrings which fit on a single line.
----
----Note: The corresponding setting in `pydoclint`
----is named `skip-checking-short-docstrings`.
----@field ['ignore-one-line-docstrings']? boolean
-
-
-
----Options for the `pydocstyle` plugin.
----@class (exact) _.ruff.settings.defs.PydocstyleOptions
----Whether to use Google-style, NumPy-style conventions, or the [PEP 257](https://peps.python.org/pep-0257/)
----defaults when analyzing docstring sections.
----
----Enabling a convention will disable all rules that are not included in
----the specified convention. As such, the intended workflow is to enable a
----convention and then selectively enable or disable any additional rules
----on top of it.
----
----For example, to use Google-style conventions but avoid requiring
----documentation for every function parameter:
----
----```toml
----[tool.ruff.lint]
----# Enable all `pydocstyle` rules, limiting to those that adhere to the
----# Google convention via `convention = 'google'`, below.
----select = ['D']
----
----# On top of the Google convention, disable `D417`, which requires
----# documentation for every function parameter.
----ignore = ['D417']
----
----[tool.ruff.lint.pydocstyle]
----convention = 'google'
----```
----
----The PEP 257 convention includes all `D` errors apart from:
----[`D203`](rules/incorrect-blank-line-before-class-docstring.md),
----[`D212`](rules/multiline-docstring-summary-on-separate-line.md),
----[`D213`](rules/multiline-docstring-summary-on-first-line.md),
----[`D214`](rules/over-indented-docstring-section.md),
----[`D215`](rules/over-indented-docstring-section-underline.md),
----[`D404`](rules/docstring-starts-with-this.md),
----[`D405`](rules/incorrectly-capitalized-docstring-section-name.md),
----[`D406`](rules/missing-newline-after-docstring-section-name.md),
----[`D407`](rules/missing-docstring-section-underline.md),
----[`D408`](rules/blank-line-before-docstring-section-underline.md),
----[`D409`](rules/incorrect-docstring-section-underline-length.md),
----[`D410`](rules/missing-blank-line-after-docstring-section.md),
----[`D411`](rules/missing-blank-line-before-docstring-section.md),
----[`D413`](rules/missing-blank-line-after-last-docstring-section.md),
----[`D415`](rules/docstring-summary-without-terminal-punctuation.md),
----[`D416`](rules/docstring-section-name-without-colon.md),
----[`D417`](rules/undocumented-parameter.md), and
----[`D420`](rules/incorrect-docstring-section-order.md).
----
----The NumPy convention includes all `D` errors apart from:
----[`D107`](rules/undocumented-public-init.md),
----[`D203`](rules/incorrect-blank-line-before-class-docstring.md),
----[`D212`](rules/multiline-docstring-summary-on-separate-line.md),
----[`D213`](rules/multiline-docstring-summary-on-first-line.md),
----[`D402`](rules/signature-in-docstring.md),
----[`D413`](rules/missing-blank-line-after-last-docstring-section.md),
----[`D415`](rules/docstring-summary-without-terminal-punctuation.md),
----[`D416`](rules/docstring-section-name-without-colon.md), and
----[`D417`](rules/undocumented-parameter.md).
----
----The Google convention includes all `D` errors apart from:
----[`D203`](rules/incorrect-blank-line-before-class-docstring.md),
----[`D204`](rules/incorrect-blank-line-after-class-docstring.md),
----[`D213`](rules/multiline-docstring-summary-on-first-line.md),
----[`D215`](rules/over-indented-docstring-section-underline.md),
----[`D400`](rules/docstring-summary-without-period.md),
----[`D401`](rules/non-imperative-docstring-summary.md),
----[`D404`](rules/docstring-starts-with-this.md),
----[`D406`](rules/missing-newline-after-docstring-section-name.md),
----[`D407`](rules/missing-docstring-section-underline.md),
----[`D408`](rules/blank-line-before-docstring-section-underline.md),
----[`D409`](rules/incorrect-docstring-section-underline-length.md), and
----[`D413`](rules/missing-blank-line-after-last-docstring-section.md).
----
----For more information see the [FAQ](faq.md#does-ruff-support-numpy-or-google-style-docstrings) entry.
----
----To enable an additional rule that's excluded from the convention,
----select the desired rule via its fully qualified rule code (e.g.,
----`D400` instead of `D4` or `D40`):
----
----```toml
----[tool.ruff.lint]
----# Enable D400 on top of the Google convention.
----extend-select = ['D400']
----
----[tool.ruff.lint.pydocstyle]
----convention = 'google'
----```
----@field convention? _.ruff.settings.defs.Convention
----Ignore docstrings for functions or methods decorated with the
----specified fully-qualified decorators.
----@field ['ignore-decorators']? string[]
----If set to `true`, ignore missing documentation for `*args` and `**kwargs` parameters.
----@field ['ignore-var-parameters']? boolean
----A list of decorators that, when applied to a method, indicate that the
----method should be treated as a property (in addition to the builtin
----`@property` and standard-library `@functools.cached_property`).
----
----For example, Ruff will expect that any method decorated by a decorator
----in this list can use a non-imperative summary line.
----@field ['property-decorators']? string[]
-
-
-
----Options for the `pyflakes` plugin.
----@class (exact) _.ruff.settings.defs.PyflakesOptions
----A list of modules to ignore when considering unused imports.
----
----Used to prevent violations for specific modules that are known to have side effects on
----import (e.g., `hvplot.pandas`).
----
----Modules in this list are expected to be fully-qualified names (e.g., `hvplot.pandas`). Any
----submodule of a given module will also be ignored (e.g., given `hvplot`, `hvplot.pandas`
----will also be ignored).
----@field ['allowed-unused-imports']? string[]
----Additional functions or classes to consider generic, such that any
----subscripts should be treated as type annotation (e.g., `ForeignKey` in
----`django.db.models.ForeignKey['User']`.
----
----Expects to receive a list of fully-qualified names (e.g., `django.db.models.ForeignKey`,
----rather than `ForeignKey`).
----@field ['extend-generics']? string[]
-
-
-
----Options for the `pylint` plugin.
----@class (exact) _.ruff.settings.defs.PylintOptions
----Dunder methods name to allow, in addition to the default set from the
----Python standard library (see `PLW3201`).
----@field ['allow-dunder-method-names']? string[]
----Constant types to ignore when used as 'magic values' (see `PLR2004`).
----@field ['allow-magic-value-types']? _.ruff.settings.defs.ConstantType[]
----Specific literal values to ignore when used as 'magic values' (see `PLR2004`).
----@field ['allow-magic-values']? _.ruff.settings.defs.AllowedValue[]
----Literal values to ignore when used as 'magic values' (see `PLR2004`),
----in addition to those included in [`allow-magic-values`](#lint_pylint_allow-magic-values).
----@field ['extend-allow-magic-values']? _.ruff.settings.defs.AllowedValue[]
----Maximum number of arguments allowed for a function or method definition
----(see `PLR0913`).
----@field ['max-args']? integer
----Maximum number of Boolean expressions allowed within a single `if` statement
----(see `PLR0916`).
----@field ['max-bool-expr']? integer
----Maximum number of branches allowed for a function or method body (see `PLR0912`).
----@field ['max-branches']? integer
----Maximum number of local variables allowed for a function or method body (see `PLR0914`).
----@field ['max-locals']? integer
----Maximum number of nested blocks allowed within a function or method body
----(see `PLR1702`).
----@field ['max-nested-blocks']? integer
----Maximum number of positional arguments allowed for a function or method definition
----(see `PLR0917`).
----
----If not specified, defaults to the value of `max-args`.
----@field ['max-positional-args']? integer
----Maximum number of public methods allowed for a class (see `PLR0904`).
----@field ['max-public-methods']? integer
----Maximum number of return statements allowed for a function or method
----body (see `PLR0911`)
----@field ['max-returns']? integer
----Maximum number of statements allowed for a function or method body (see `PLR0915`).
----@field ['max-statements']? integer
----Maximum number of statements allowed for a try clause body (see `W0717`).
----@field ['max-statements-in-try']? integer
-
-
-
----@alias _.ruff.settings.defs.PythonVersion
----| 'py37'
----| 'py38'
----| 'py39'
----| 'py310'
----| 'py311'
----| 'py312'
----| 'py313'
----| 'py314'
----| 'py315'
-
-
-
----@alias _.ruff.settings.defs.Quote 'double'|'single'
-
-
-
----@alias _.ruff.settings.defs.QuoteStyle
----| 'single'
----| 'double'
----| 'preserve'
-
-
-
----@alias _.ruff.settings.defs.RelativeImportsOrder 'closest-to-furthest'|'furthest-to-closest'
-
-
-
----@alias _.ruff.settings.defs.RequiredVersion string
-
-
-
----Options for the `ruff` plugin
----@class (exact) _.ruff.settings.defs.RuffOptions
----Whether to prefer accessing items keyed by tuples with
----parentheses around the tuple (see `RUF031`).
----@field ['parenthesize-tuple-in-subscript']? boolean
----Whether to require `__init__.py` files to contain no code at all, including imports and
----`__all__` assignments (see `RUF067`). Module and attribute docstrings are still allowed.
----@field ['strictly-empty-init-modules']? boolean
-
-
-
----@alias _.ruff.settings.defs.RuleSelector
+---@alias _.ruff.defs.RuleSelector
 ---| 'A'
 ---| 'A0'
 ---| 'A00'
@@ -4137,6 +2768,455 @@
 
 
 
+---Options for the `flake8-annotations` plugin.
+---@class (exact) _.ruff.defs.Flake8AnnotationsOptions
+---Whether to suppress `ANN401` for dynamically typed `*args` and
+---`**kwargs` arguments.
+---@field ['allow-star-arg-any']? boolean
+---Whether to suppress `ANN*` rules for any declaration
+---that hasn't been typed at all.
+---This makes it easier to gradually add types to a codebase.
+---@field ['ignore-fully-untyped']? boolean
+---Whether to allow the omission of a return type hint for `__init__` if at
+---least one argument is annotated.
+---@field ['mypy-init-return']? boolean
+---Whether to suppress `ANN000`-level violations for arguments matching the
+---'dummy' variable regex (like `_`).
+---@field ['suppress-dummy-args']? boolean
+---Whether to suppress `ANN200`-level violations for functions that meet
+---either of the following criteria:
+---
+---- Contain no `return` statement.
+---- Explicit `return` statement(s) all return `None` (explicitly or
+---  implicitly).
+---@field ['suppress-none-returning']? boolean
+
+
+
+---Options for the `flake8-bandit` plugin.
+---@class (exact) _.ruff.defs.Flake8BanditOptions
+---A list of callable names, whose result may be safely passed into
+---[`markupsafe.Markup`](https://markupsafe.palletsprojects.com/en/stable/escaping/#markupsafe.Markup).
+---
+---Expects to receive a list of fully-qualified names (e.g., `bleach.clean`, rather than `clean`).
+---
+---This setting helps you avoid false positives in code like:
+---
+---```python
+---from bleach import clean
+---from markupsafe import Markup
+---
+---cleaned_markup = Markup(clean(some_user_input))
+---```
+---
+---Where the use of [`bleach.clean`](https://bleach.readthedocs.io/en/latest/clean.html)
+---usually ensures that there's no XSS vulnerability.
+---
+---Although it is not recommended, you may also use this setting to whitelist other
+---kinds of calls, e.g. calls to i18n translation functions, where how safe that is
+---will depend on the implementation and how well the translations are audited.
+---
+---Another common use-case is to wrap the output of functions that generate markup
+---like [`xml.etree.ElementTree.tostring`](https://docs.python.org/3/library/xml.etree.elementtree.html#xml.etree.ElementTree.tostring)
+---or template rendering engines where sanitization of potential user input is either
+---already baked in or has to happen before rendering.
+---@field ['allowed-markup-calls']? string[]
+---Whether to disallow `try`-`except`-`pass` (`S110`) for specific
+---exception types. By default, `try`-`except`-`pass` is only
+---disallowed for `Exception` and `BaseException`.
+---@field ['check-typed-exception']? boolean
+---A list of additional callable names that behave like
+---[`markupsafe.Markup`](https://markupsafe.palletsprojects.com/en/stable/escaping/#markupsafe.Markup).
+---
+---Expects to receive a list of fully-qualified names (e.g., `webhelpers.html.literal`, rather than
+---`literal`).
+---@field ['extend-markup-names']? string[]
+---A list of directories to consider temporary (see `S108`).
+---@field ['hardcoded-tmp-directory']? string[]
+---A list of directories to consider temporary, in addition to those
+---specified by [`hardcoded-tmp-directory`](#lint_flake8-bandit_hardcoded-tmp-directory) (see `S108`).
+---@field ['hardcoded-tmp-directory-extend']? string[]
+
+
+
+---Options for the `flake8-boolean-trap` plugin
+---@class (exact) _.ruff.defs.Flake8BooleanTrapOptions
+---Additional callable functions with which to allow boolean traps.
+---
+---Expects to receive a list of fully-qualified names (e.g., `pydantic.Field`, rather than
+---`Field`).
+---@field ['extend-allowed-calls']? string[]
+
+
+
+---Options for the `flake8-bugbear` plugin.
+---@class (exact) _.ruff.defs.Flake8BugbearOptions
+---Additional callable functions to consider 'immutable' when evaluating, e.g., the
+---`function-call-in-parameter-default` rule (`B008`) or `function-call-in-dataclass-field-default`
+---rule (`RUF009`).
+---
+---Expects to receive a list of fully-qualified names (e.g., `fastapi.Query`, rather than
+---`Query`).
+---@field ['extend-immutable-calls']? string[]
+
+
+
+---Options for the `flake8-builtins` plugin.
+---@class (exact) _.ruff.defs.Flake8BuiltinsOptions
+---List of builtin module names to allow.
+---@field ['allowed-modules']? string[]
+---Ignore list of builtins.
+---@field ignorelist? string[]
+---Compare module names instead of full module paths.
+---
+---Used by [`A005` - `stdlib-module-shadowing`](https://docs.astral.sh/ruff/rules/stdlib-module-shadowing/).
+---@field ['strict-checking']? boolean
+
+
+
+---Options for the `flake8-comprehensions` plugin.
+---@class (exact) _.ruff.defs.Flake8ComprehensionsOptions
+---Allow `dict` calls that make use of keyword arguments (e.g., `dict(a=1, b=2)`).
+---@field ['allow-dict-calls-with-keyword-arguments']? boolean
+
+
+
+---Options for the `flake8-copyright` plugin.
+---@class (exact) _.ruff.defs.Flake8CopyrightOptions
+---Author to enforce within the copyright notice. If provided, the
+---author must be present immediately following the copyright notice.
+---@field author? string
+---A minimum file size (in bytes) required for a copyright notice to
+---be enforced. By default, all files are validated.
+---@field ['min-file-size']? integer
+---The regular expression used to match the copyright notice, compiled
+---with the [`regex`](https://docs.rs/regex/latest/regex/) crate.
+---Defaults to `(?i)Copyright\s+((?:\(C\)|©)\s+)?\d{4}((-|,\s)\d{4})*`, which matches
+---the following:
+---
+---- `Copyright 2023`
+---- `Copyright (C) 2023`
+---- `Copyright 2021-2023`
+---- `Copyright (C) 2021-2023`
+---- `Copyright (C) 2021, 2023`
+---@field ['notice-rgx']? string
+
+
+
+---Options for the `flake8-errmsg` plugin.
+---@class (exact) _.ruff.defs.Flake8ErrMsgOptions
+---Maximum string length for string literals in exception messages.
+---@field ['max-string-length']? integer
+
+
+
+---An immutable name.
+---
+---# Choosing a string representation
+---
+---On 64-bit targets, [`CharStr`] occupies 16 bytes and stores up to 16 UTF-8 bytes inline. Longer
+---values use an exactly-sized, reference-counted allocation, so cloning a heap-backed value
+---reuses its allocation. [`compact_str::CompactString`] occupies 24 bytes, stores up to 24 bytes
+---inline, and remains mutable; cloning a heap-backed value copies its contents into a new
+---allocation.
+---
+---Prefer `CharStr` for immutable text that is retained densely or passed between owners, when
+---either the smaller handle or structural sharing offsets the extra heap allocations for values
+---between 17 and 24 bytes. Prefer `CompactString` for uniquely owned text, especially when it is
+---built incrementally, mutated, or commonly falls in that 17-to-24-byte range.
+---
+---`Name` uses `CharStr` because names appear throughout the AST and repeated heap-backed parser
+---names share an allocation. By contrast, [`crate::DebugText`] uses `CompactString` because it
+---builds a uniquely owned buffer incrementally, and `ty_module_resolver::ModuleName` uses
+---`CompactString` because module names can be extended in place.
+---
+---Converting a borrowed `&str` into `CharStr` creates a new value and does not preserve structural
+---sharing. When an API retains text already held in a `CharStr` (including a `Name`), pass or clone
+---the owned value rather than converting it through `&str`. This is especially relevant at Salsa
+---interning boundaries.
+---@alias _.ruff.defs.Name string
+
+
+
+---Options for the `flake8-gettext` plugin.
+---@class (exact) _.ruff.defs.Flake8GetTextOptions
+---Additional function names to consider as internationalization calls, in addition to those
+---included in [`function-names`](#lint_flake8-gettext_function-names).
+---@field ['extend-function-names']? _.ruff.defs.Name[]
+---The function names to consider as internationalization calls.
+---@field ['function-names']? _.ruff.defs.Name[]
+
+
+
+---Options for the `flake8-implicit-str-concat` plugin
+---@class (exact) _.ruff.defs.Flake8ImplicitStrConcatOptions
+---Whether to allow implicit string concatenations for multiline strings.
+---By default, implicit concatenations of multiline strings are
+---allowed (but continuation lines, delimited with a backslash, are
+---prohibited).
+---
+---Setting `allow-multiline = false` will automatically disable the
+---`explicit-string-concatenation` (`ISC003`) rule. Otherwise, both
+---implicit and explicit multiline string concatenations would be seen
+---as violations, making it impossible to write a linter-compliant multiline
+---string.
+---@field ['allow-multiline']? boolean
+
+
+
+---@alias _.ruff.defs.Alias string
+
+
+
+---@alias _.ruff.defs.BannedAliases string[]
+
+
+
+---Options for the `flake8-import-conventions` plugin
+---@class (exact) _.ruff.defs.Flake8ImportConventionsOptions
+---The conventional aliases for imports. These aliases can be extended by
+---the [`extend-aliases`](#lint_flake8-import-conventions_extend-aliases) option.
+---
+---```lua
+---default = {
+---    altair = 'alt',
+---    datetime = 'dt',
+---    holoviews = 'hv',
+---    matplotlib = 'mpl',
+---    ['matplotlib.pyplot'] = 'plt',
+---    networkx = 'nx',
+---    numpy = 'np',
+---    numpy.typing = 'npt',
+---    pandas = 'pd',
+---    panel = 'pn',
+---    ['plotly.express'] = 'px',
+---    polars = 'pl',
+---    pyarrow = 'pa',
+---    seaborn = 'sns',
+---    tensorflow = 'tf',
+---    tkinter = 'tk',
+---    ['xml.etree.ElementTree'] = 'ET'
+---}
+---```
+---@field aliases? { [string]: _.ruff.defs.Alias }
+---A mapping from module to its banned import aliases.
+---@field ['banned-aliases']? { [string]: _.ruff.defs.BannedAliases }
+---A list of modules that should not be imported from using the
+---`from ... import ...` syntax.
+---
+---For example, given `banned-from = ['pandas']`, `from pandas import DataFrame`
+---would be disallowed, while `import pandas` would be allowed.
+---@field ['banned-from']? string[]
+---A mapping from module to conventional import alias. These aliases will
+---be added to the [`aliases`](#lint_flake8-import-conventions_aliases) mapping
+---and will override any existing `aliases` if the two settings overlap.
+---@field ['extend-aliases']? { [string]: _.ruff.defs.Alias }
+
+
+
+---@alias _.ruff.defs.ParametrizeNameType
+---| 'csv'
+---| 'tuple'
+---| 'list'
+
+
+
+---@alias _.ruff.defs.ParametrizeValuesRowType
+---| 'tuple'
+---| 'list'
+
+
+
+---@alias _.ruff.defs.ParametrizeValuesType
+---| 'tuple'
+---| 'list'
+
+
+
+---Options for the `flake8-pytest-style` plugin
+---@class (exact) _.ruff.defs.Flake8PytestStyleOptions
+---Boolean flag specifying whether `@pytest.fixture()` without parameters
+---should have parentheses. If the option is set to `false` (the default),
+---`@pytest.fixture` is valid and `@pytest.fixture()` is invalid. If set
+---to `true`, `@pytest.fixture()` is valid and `@pytest.fixture` is
+---invalid.
+---@field ['fixture-parentheses']? boolean
+---Boolean flag specifying whether `@pytest.mark.foo()` without parameters
+---should have parentheses. If the option is set to `false` (the
+---default), `@pytest.mark.foo` is valid and `@pytest.mark.foo()` is
+---invalid. If set to `true`, `@pytest.mark.foo()` is valid and
+---`@pytest.mark.foo` is invalid.
+---@field ['mark-parentheses']? boolean
+---Expected type for multiple argument names in `@pytest.mark.parametrize`.
+---The following values are supported:
+---
+---- `csv` — a comma-separated list, e.g.
+---  `@pytest.mark.parametrize('name1,name2', ...)`
+---- `tuple` (default) — e.g.
+---  `@pytest.mark.parametrize(('name1', 'name2'), ...)`
+---- `list` — e.g. `@pytest.mark.parametrize(['name1', 'name2'], ...)`
+---@field ['parametrize-names-type']? _.ruff.defs.ParametrizeNameType
+---Expected type for each row of values in `@pytest.mark.parametrize` in
+---case of multiple parameters. The following values are supported:
+---
+---- `tuple` (default) — e.g.
+---  `@pytest.mark.parametrize(('name1', 'name2'), [(1, 2), (3, 4)])`
+---- `list` — e.g.
+---  `@pytest.mark.parametrize(('name1', 'name2'), [[1, 2], [3, 4]])`
+---@field ['parametrize-values-row-type']? _.ruff.defs.ParametrizeValuesRowType
+---Expected type for the list of values rows in `@pytest.mark.parametrize`.
+---The following values are supported:
+---
+---- `tuple` — e.g. `@pytest.mark.parametrize('name', (1, 2, 3))`
+---- `list` (default) — e.g. `@pytest.mark.parametrize('name', [1, 2, 3])`
+---@field ['parametrize-values-type']? _.ruff.defs.ParametrizeValuesType
+---List of additional exception names that require a match= parameter in a
+---`pytest.raises()` call. This extends the default list of exceptions
+---that require a match= parameter.
+---This option is useful if you want to extend the default list of
+---exceptions that require a match= parameter without having to specify
+---the entire list.
+---Note that this option does not remove any exceptions from the default
+---list.
+---
+---Supports glob patterns. For more information on the glob syntax, refer
+---to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
+---@field ['raises-extend-require-match-for']? string[]
+---List of exception names that require a match= parameter in a
+---`pytest.raises()` call.
+---
+---Supports glob patterns. For more information on the glob syntax, refer
+---to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
+---@field ['raises-require-match-for']? string[]
+---List of additional warning names that require a match= parameter in a
+---`pytest.warns()` call. This extends the default list of warnings that
+---require a match= parameter.
+---
+---This option is useful if you want to extend the default list of warnings
+---that require a match= parameter without having to specify the entire
+---list.
+---
+---Note that this option does not remove any warnings from the default
+---list.
+---
+---Supports glob patterns. For more information on the glob syntax, refer
+---to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
+---@field ['warns-extend-require-match-for']? string[]
+---List of warning names that require a match= parameter in a
+---`pytest.warns()` call.
+---
+---Supports glob patterns. For more information on the glob syntax, refer
+---to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
+---@field ['warns-require-match-for']? string[]
+
+
+
+---@alias _.ruff.defs.Quote 'double'|'single'
+
+
+
+---Options for the `flake8-quotes` plugin.
+---@class (exact) _.ruff.defs.Flake8QuotesOptions
+---Whether to avoid using single quotes if a string contains single quotes,
+---or vice-versa with double quotes, as per [PEP 8](https://peps.python.org/pep-0008/#string-quotes).
+---This minimizes the need to escape quotation marks within strings.
+---@field ['avoid-escape']? boolean
+---Quote style to prefer for docstrings (either 'single' or 'double').
+---
+---When using the formatter, only 'double' is compatible, as the formatter
+---enforces double quotes for docstrings strings.
+---@field ['docstring-quotes']? _.ruff.defs.Quote
+---Quote style to prefer for inline strings (either 'single' or
+---'double').
+---
+---When using the formatter, ensure that [`format.quote-style`](#format_quote-style) is set to
+---the same preferred quote style.
+---@field ['inline-quotes']? _.ruff.defs.Quote
+---Quote style to prefer for multiline strings (either 'single' or
+---'double').
+---
+---When using the formatter, only 'double' is compatible, as the formatter
+---enforces double quotes for multiline strings.
+---@field ['multiline-quotes']? _.ruff.defs.Quote
+
+
+
+---Options for the `flake8_self` plugin.
+---@class (exact) _.ruff.defs.Flake8SelfOptions
+---Additional names to ignore when considering `flake8-self` violations,
+---in addition to those included in [`ignore-names`](#lint_flake8-self_ignore-names).
+---@field ['extend-ignore-names']? _.ruff.defs.Name[]
+---A list of names to ignore when considering `flake8-self` violations.
+---@field ['ignore-names']? _.ruff.defs.Name[]
+
+
+
+---@alias _.ruff.defs.AllImports 'all'
+
+
+
+---@alias _.ruff.defs.ImportSelection _.ruff.defs.AllImports|string[]
+
+
+
+---@alias _.ruff.defs.ImportSelector _.ruff.defs.ImportSelection|_.ruff.defs.ImportSelectorSettings
+
+
+
+---@class (exact) _.ruff.defs.ImportSelectorSettings
+---```lua
+---default = {}
+---```
+---@field exclude? _.ruff.defs.AllImports|string[]
+---@field include _.ruff.defs.ImportSelection
+
+
+
+---@alias _.ruff.defs.Strictness 'parents'|'all'
+
+
+
+---@class (exact) _.ruff.defs.ApiBan
+---The message to display when the API is used.
+---@field msg string
+
+
+
+---Options for the `flake8-tidy-imports` plugin
+---@class (exact) _.ruff.defs.Flake8TidyImportsOptions
+---Specific modules that may not be imported lazily, or `'all'` to forbid lazy imports except
+---for any modules excluded from the selector. This rule is only enforced when targeting
+---Python 3.15 or newer.
+---@field ['ban-lazy']? _.ruff.defs.ImportSelector
+---Whether to ban all relative imports (`'all'`), or only those imports
+---that extend into the parent module or beyond (`'parents'`).
+---@field ['ban-relative-imports']? _.ruff.defs.Strictness
+---Specific modules or module members that may not be imported or accessed.
+---These can be extended by the
+---[`extend-banned-api`](#lint_flake8-tidy-imports_extend-banned-api) option.
+---
+---Note that this rule is only meant to flag accidental uses,
+---and can be circumvented via `eval` or `importlib`.
+---@field ['banned-api']? { [string]: _.ruff.defs.ApiBan }
+---List of specific modules that may not be imported at module level, and should instead be
+---imported lazily (e.g., within a function definition, or an `if TYPE_CHECKING:`
+---block, or some other nested context). This also affects the rule `import-outside-top-level`
+---if `banned-module-level-imports` is enabled.
+---@field ['banned-module-level-imports']? string[]
+---Additional modules or module members that may not be imported or accessed.
+---These entries will be added to the
+---[`banned-api`](#lint_flake8-tidy-imports_banned-api) mapping and will override
+---any existing entries if the two settings overlap.
+---@field ['extend-banned-api']? { [string]: _.ruff.defs.ApiBan }
+---Specific modules that must be imported lazily in contexts where `lazy import` is legal, or
+---`'all'` to require every lazily-convertible import to use the `lazy` keyword. Ruff ignores
+---contexts where `lazy import` is invalid, such as functions, classes, `try`/`except`
+---blocks, `__future__` imports, and `from ... import *` statements. This rule is only
+---enforced when targeting Python 3.15 or newer.
+---@field ['require-lazy']? _.ruff.defs.ImportSelector
+
+
+
 ---Represents the desired runtime semantics for a set of type definitions
 ---
 ---Note that the order of variants is important here. `Required` has the
@@ -4144,17 +3224,958 @@
 ---separate targeting sources. (E.g. classes can be targeted both via
 ---their decorators, but also via their base classes, so this determines
 ---what happens when two sources disagree)
----@alias _.ruff.settings.defs.RuntimeSemantics 'required'|'ambiguous'
+---@alias _.ruff.defs.RuntimeSemantics 'required'|'ambiguous'
 
 
 
----@alias _.ruff.settings.defs.Strictness 'parents'|'all'
+---@alias _.ruff.defs.AnnotationSemanticsSelection { [string]: _.ruff.defs.RuntimeSemantics }|string[]
+
+
+
+---Options for the `flake8-type-checking` plugin
+---@class (exact) _.ruff.defs.Flake8TypeCheckingOptions
+---Exempt certain modules from needing to be moved into type-checking
+---blocks.
+---@field ['exempt-modules']? string[]
+---Whether to add quotes around type annotations, if doing so would allow
+---the corresponding import to be moved into a type-checking block.
+---
+---For example, in the following, Python requires that `Sequence` be
+---available at runtime, despite the fact that it's only used in a type
+---annotation:
+---
+---```python
+---from collections.abc import Sequence
+---
+---
+---def func(value: Sequence[int]) -> None:
+---    ...
+---```
+---
+---In other words, moving `from collections.abc import Sequence` into an
+---`if TYPE_CHECKING:` block above would cause a runtime error, as the
+---type would no longer be available at runtime.
+---
+---By default, Ruff will respect such runtime semantics and avoid moving
+---the import to prevent such runtime errors.
+---
+---Setting `quote-annotations` to `true` will instruct Ruff to add quotes
+---around the annotation (e.g., `'Sequence[int]'`), which in turn enables
+---Ruff to move the import into an `if TYPE_CHECKING:` block, like so:
+---
+---```python
+---from typing import TYPE_CHECKING
+---
+---if TYPE_CHECKING:
+---    from collections.abc import Sequence
+---
+---
+---def func(value: 'Sequence[int]') -> None:
+---    ...
+---```
+---
+---Note that this setting has no effect when `from __future__ import annotations`
+---is present, as `__future__` annotations are always treated equivalently
+---to quoted annotations. Similarly, this setting has no effect on Python
+---versions after 3.14 because these annotations are also deferred.
+---@field ['quote-annotations']? boolean
+---Exempt classes that list any of the enumerated classes as a base class
+---from needing to be moved into type-checking blocks.
+---
+---This can either be configured as a list, if all entries share the same
+---runtime semantics of being runtime required. Or a table where each entry
+---is assigned to its desired runtime semantics.
+---
+---A common example for `'runtime'` required semantics is Pydantic's `pydantic.BaseModel`
+---but can also support user-defined classes that inherit from those base classes.
+---For example, if you define a common `BaseModel` subclass that's used throughout
+---your project (e.g., `class Base(BaseModel) ...` in `base.py`), you can add it to
+---this list/table (`runtime-evaluated-base-classes = ['base.Base']`) to exempt
+---models from being moved into type-checking blocks.
+---
+---```toml
+---[tool.ruff.lint.flake8-type-checking]
+---runtime-evaluated-base-classes = ['pydantic.BaseModel']
+---```
+---
+---Or
+---
+---```toml
+---[tool.ruff.lint.flake8-type-checking.runtime-evaluated-base-classes]
+---'pydantic.BaseModel' = 'required'
+---```
+---
+---For some use-cases like SQLAlchemy's `sqlalchemy.orm.DeclarativeBase` it makes more
+---sense to mark the class as runtime `'ambiguous'`, since references to other models do
+---not need to resolve at runtime. With these semantics ruff will assume the annotations
+---already contain all of the correct forward references, and will not attempt to move
+---related imports and/or quote annotations.
+---
+---```toml
+---[tool.ruff.lint.flake8-type-checking.runtime-evaluated-base-classes]
+---'sqlalchemy.orm.DeclarativeBase' = 'ambiguous'
+---```
+---@field ['runtime-evaluated-base-classes']? _.ruff.defs.AnnotationSemanticsSelection
+---Exempt classes and functions decorated with any of the enumerated
+---decorators from being moved into type-checking blocks.
+---
+---Common examples include Pydantic's `@pydantic.validate_call` decorator
+---(for functions) and attrs' `@attrs.define` decorator (for classes).
+---
+---This also supports framework decorators like FastAPI's `fastapi.FastAPI.get`
+---which will work across assignments in the same module.
+---
+---For example:
+---```python
+---from fastapi import FastAPI
+---
+---app = FastAPI('app')
+---
+---@app.get('/home')
+---def home() -> str: ...
+---```
+---
+---Here `app.get` will correctly be identified as `fastapi.FastAPI.get`.
+---
+---Just like with `runtime-evaluated-base-classes` it's possible to mark
+---decorators as runtime `'ambiguous'`.
+---@field ['runtime-evaluated-decorators']? _.ruff.defs.AnnotationSemanticsSelection
+---Enforce `TC001`, `TC002`, and `TC003` rules even when valid runtime imports
+---are present for the same module.
+---
+---See flake8-type-checking's [strict](https://github.com/snok/flake8-type-checking#strict) option.
+---@field strict? boolean
+
+
+
+---Options for the `flake8-unused-arguments` plugin
+---@class (exact) _.ruff.defs.Flake8UnusedArgumentsOptions
+---Whether to allow unused variadic arguments, like `*args` and `**kwargs`.
+---@field ['ignore-variadic-names']? boolean
+
+
+
+---@alias _.ruff.defs.ImportType
+---| 'future'
+---| 'standard-library'
+---| 'third-party'
+---| 'first-party'
+---| 'local-folder'
+
+
+
+---@alias _.ruff.defs.ImportSection _.ruff.defs.ImportType|string
+
+
+
+---@alias _.ruff.defs.RelativeImportsOrder 'closest-to-furthest'|'furthest-to-closest'
+
+
+
+---@alias _.ruff.defs.NameImports string
+
+
+
+---Options for the `isort` plugin.
+---@class (exact) _.ruff.defs.IsortOptions
+---Sort imports taking into account case sensitivity.
+---
+---Note that the [`order-by-type`](#lint_isort_order-by-type) setting will
+---take precedence over this one when enabled.
+---@field ['case-sensitive']? boolean
+---An override list of tokens to always recognize as a Class for
+---[`order-by-type`](#lint_isort_order-by-type) regardless of casing.
+---@field classes? string[]
+---Combines as imports on the same line. See isort's [`combine-as-imports`](https://pycqa.github.io/isort/docs/configuration/options.html#combine-as-imports)
+---option.
+---@field ['combine-as-imports']? boolean
+---An override list of tokens to always recognize as a CONSTANT
+---for [`order-by-type`](#lint_isort_order-by-type) regardless of casing.
+---@field constants? string[]
+---Define a default section for any imports that don't fit into the specified [`section-order`](#lint_isort_section-order).
+---@field ['default-section']? _.ruff.defs.ImportSection
+---Whether to automatically mark imports from within the same package as first-party.
+---For example, when `detect-same-package = true`, then when analyzing files within the
+---`foo` package, any imports from within the `foo` package will be considered first-party.
+---
+---This heuristic is often unnecessary when `src` is configured to detect all first-party
+---sources; however, if `src` is _not_ configured, this heuristic can be useful to detect
+---first-party imports from _within_ (but not _across_) first-party packages.
+---@field ['detect-same-package']? boolean
+---A list of modules to consider standard-library, in addition to those
+---known to Ruff in advance.
+---
+---Supports glob patterns. For more information on the glob syntax, refer
+---to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
+---@field ['extra-standard-library']? string[]
+---Forces all from imports to appear on their own line.
+---@field ['force-single-line']? boolean
+---Don't sort straight-style imports (like `import sys`) before from-style
+---imports (like `from itertools import groupby`). Instead, sort the
+---imports by module, independent of import style.
+---@field ['force-sort-within-sections']? boolean
+---Force specific imports to the top of their appropriate section.
+---@field ['force-to-top']? string[]
+---Force `import from` statements with multiple members and at least one
+---alias (e.g., `import A as B`) to wrap such that every line contains
+---exactly one member. For example, this formatting would be retained,
+---rather than condensing to a single line:
+---
+---```python
+---from .utils import (
+---    test_directory as test_directory,
+---    test_id as test_id
+---)
+---```
+---
+---Note that this setting is only effective when combined with
+---`combine-as-imports = true`. When [`combine-as-imports`](#lint_isort_combine-as-imports) isn't
+---enabled, every aliased `import from` will be given its own line, in
+---which case, wrapping is not necessary.
+---
+---When using the formatter, ensure that [`format.skip-magic-trailing-comma`](#format_skip-magic-trailing-comma) is set to `false` (default)
+---when enabling `force-wrap-aliases` to avoid that the formatter collapses members if they all fit on a single line.
+---@field ['force-wrap-aliases']? boolean
+---A list of modules to separate into auxiliary block(s) of imports,
+---in the order specified.
+---@field ['forced-separate']? string[]
+---Whether to place `import from` imports before straight imports when sorting.
+---
+---For example, by default, imports will be sorted such that straight imports appear
+---before `import from` imports, as in:
+---```python
+---import os
+---import sys
+---from typing import List
+---```
+---
+---Setting `from-first = true` will instead sort such that `import from` imports appear
+---before straight imports, as in:
+---```python
+---from typing import List
+---import os
+---import sys
+---```
+---@field ['from-first']? boolean
+---A mapping from import section names to their heading comments.
+---
+---When set, a comment with the specified text will be added above imports
+---in the corresponding section. If a heading comment already exists, it
+---will be replaced.
+---
+---Compatible with isort's `import_heading_{section_name}` settings.
+---@field ['import-heading']? table<_.ruff.defs.ImportType|string, string>
+---A list of modules to consider first-party, regardless of whether they
+---can be identified as such via introspection of the local filesystem.
+---
+---Supports glob patterns. For more information on the glob syntax, refer
+---to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
+---@field ['known-first-party']? string[]
+---A list of modules to consider being a local folder.
+---Generally, this is reserved for relative imports (`from . import module`).
+---
+---Supports glob patterns. For more information on the glob syntax, refer
+---to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
+---@field ['known-local-folder']? string[]
+---A list of modules to consider third-party, regardless of whether they
+---can be identified as such via introspection of the local filesystem.
+---
+---Supports glob patterns. For more information on the glob syntax, refer
+---to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
+---@field ['known-third-party']? string[]
+---Sort imports by their string length, such that shorter imports appear
+---before longer imports. For example, by default, imports will be sorted
+---alphabetically, as in:
+---```python
+---import collections
+---import os
+---```
+---
+---Setting `length-sort = true` will instead sort such that shorter imports
+---appear before longer imports, as in:
+---```python
+---import os
+---import collections
+---```
+---@field ['length-sort']? boolean
+---Sort straight imports by their string length. Similar to [`length-sort`](#lint_isort_length-sort),
+---but applies only to straight imports and doesn't affect `from` imports.
+---@field ['length-sort-straight']? boolean
+---The number of blank lines to place after imports.
+---Use `-1` for automatic determination.
+---
+---Ruff uses at most one blank line after imports in typing stub files (files with `.pyi` extension) in accordance to
+---the typing style recommendations ([source](https://typing.python.org/en/latest/guides/writing_stubs.html#blank-lines)).
+---
+---When using the formatter, only the values `-1`, `1`, and `2` are compatible because
+---it enforces at least one empty and at most two empty lines after imports.
+---@field ['lines-after-imports']? integer
+---The number of lines to place between 'direct' and `import from` imports.
+---
+---When using the formatter, only the values `0` and `1` are compatible because
+---it preserves up to one empty line after imports in nested blocks.
+---@field ['lines-between-types']? integer
+---A list of sections that should _not_ be delineated from the previous
+---section via empty lines.
+---@field ['no-lines-before']? _.ruff.defs.ImportSection[]
+---Put all imports into the same section bucket.
+---
+---For example, rather than separating standard library and third-party imports, as in:
+---```python
+---import os
+---import sys
+---
+---import numpy
+---import pandas
+---```
+---
+---Setting `no-sections = true` will instead group all imports into a single section:
+---```python
+---import numpy
+---import os
+---import pandas
+---import sys
+---```
+---@field ['no-sections']? boolean
+---Order imports by type, which is determined by case, in addition to
+---alphabetically.
+---
+---Note that this option takes precedence over the
+---[`case-sensitive`](#lint_isort_case-sensitive) setting when enabled.
+---@field ['order-by-type']? boolean
+---Whether to place 'closer' imports (fewer `.` characters, most local)
+---before 'further' imports (more `.` characters, least local), or vice
+---versa.
+---
+---The default ('furthest-to-closest') is equivalent to isort's
+---[`reverse-relative`](https://pycqa.github.io/isort/docs/configuration/options.html#reverse-relative) default (`reverse-relative = false`); setting
+---this to 'closest-to-furthest' is equivalent to isort's
+---`reverse-relative = true`.
+---@field ['relative-imports-order']? _.ruff.defs.RelativeImportsOrder
+---Add the specified import line to all files.
+---@field ['required-imports']? _.ruff.defs.NameImports[]
+---Override in which order the sections should be output. Can be used to move custom sections.
+---@field ['section-order']? _.ruff.defs.ImportSection[]
+---A list of mappings from section names to modules.
+---
+---By default, imports are categorized according to their type (e.g., `future`, `third-party`,
+---and so on). This setting allows you to group modules into custom sections, to augment or
+---override the built-in sections.
+---
+---For example, to group all testing utilities, you could create a `testing` section:
+---```toml
+---testing = ['pytest', 'hypothesis']
+---```
+---
+---The values in the list are treated as glob patterns. For example, to match all packages in
+---the LangChain ecosystem (`langchain-core`, `langchain-openai`, etc.):
+---```toml
+---langchain = ['langchain-*']
+---```
+---
+---Custom sections should typically be inserted into the [`section-order`](#lint_isort_section-order) list to ensure that
+---they're displayed as a standalone group and in the intended order, as in:
+---```toml
+---section-order = [
+---  'future',
+---  'standard-library',
+---  'third-party',
+---  'first-party',
+---  'local-folder',
+---  'testing'
+---]
+---```
+---
+---If a custom section is omitted from [`section-order`](#lint_isort_section-order), imports in that section will be
+---assigned to the [`default-section`](#lint_isort_default-section) (which defaults to `third-party`).
+---@field sections? table<_.ruff.defs.ImportType|string, string>
+---One or more modules to exclude from the single line rule.
+---@field ['single-line-exclusions']? string[]
+---If a comma is placed after the last member in a multi-line import, then
+---the imports will never be folded into one line.
+---
+---See isort's [`split-on-trailing-comma`](https://pycqa.github.io/isort/docs/configuration/options.html#split-on-trailing-comma) option.
+---
+---When using the formatter, ensure that [`format.skip-magic-trailing-comma`](#format_skip-magic-trailing-comma) is set to `false` (default) when enabling `split-on-trailing-comma`
+---to avoid that the formatter removes the trailing commas.
+---@field ['split-on-trailing-comma']? boolean
+---An override list of tokens to always recognize as a var
+---for [`order-by-type`](#lint_isort_order-by-type) regardless of casing.
+---@field variables? string[]
+
+
+
+---Options for the `mccabe` plugin.
+---@class (exact) _.ruff.defs.McCabeOptions
+---The maximum McCabe complexity to allow before triggering `C901` errors.
+---@field ['max-complexity']? integer
+
+
+
+---Options for the `pep8-naming` plugin.
+---@class (exact) _.ruff.defs.Pep8NamingOptions
+---A list of decorators that, when applied to a method, indicate that the
+---method should be treated as a class method (in addition to the builtin
+---`@classmethod`).
+---
+---For example, Ruff will expect that any method decorated by a decorator
+---in this list takes a `cls` argument as its first argument.
+---
+---Expects to receive a list of fully-qualified names (e.g., `pydantic.validator`,
+---rather than `validator`) or alternatively a plain name which is then matched against
+---the last segment in case the decorator itself consists of a dotted name.
+---@field ['classmethod-decorators']? string[]
+---Additional names (or patterns) to ignore when considering `pep8-naming` violations,
+---in addition to those included in [`ignore-names`](#lint_pep8-naming_ignore-names).
+---
+---Supports glob patterns. For example, to ignore all names starting with `test_`
+---or ending with `_test`, you could use `ignore-names = ['test_*', '*_test']`.
+---For more information on the glob syntax, refer to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
+---@field ['extend-ignore-names']? string[]
+---A list of names (or patterns) to ignore when considering `pep8-naming` violations.
+---
+---Supports glob patterns. For example, to ignore all names starting with `test_`
+---or ending with `_test`, you could use `ignore-names = ['test_*', '*_test']`.
+---For more information on the glob syntax, refer to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
+---@field ['ignore-names']? string[]
+---A list of decorators that, when applied to a method, indicate that the
+---method should be treated as a static method (in addition to the builtin
+---`@staticmethod`).
+---
+---For example, Ruff will expect that any method decorated by a decorator
+---in this list has no `self` or `cls` argument.
+---
+---Expects to receive a list of fully-qualified names (e.g., `belay.Device.teardown`,
+---rather than `teardown`) or alternatively a plain name which is then matched against
+---the last segment in case the decorator itself consists of a dotted name.
+---@field ['staticmethod-decorators']? string[]
+
+
+
+---Options for the `pycodestyle` plugin.
+---@class (exact) _.ruff.defs.PycodestyleOptions
+---Whether line-length violations (`E501`) should be triggered for
+---comments starting with [`task-tags`](#lint_task-tags) (by default: 'TODO', 'FIXME',
+---and 'XXX').
+---@field ['ignore-overlong-task-comments']? boolean
+---The maximum line length to allow for [`doc-line-too-long`](https://docs.astral.sh/ruff/rules/doc-line-too-long/) violations within
+---documentation (`W505`), including standalone comments. By default,
+---this is set to `null` which disables reporting violations.
+---
+---The length is determined by the number of characters per line, except for lines containing Asian characters or emojis.
+---For these lines, the [unicode width](https://unicode.org/reports/tr11/) of each character is added up to determine the length.
+---
+---See the [`doc-line-too-long`](https://docs.astral.sh/ruff/rules/doc-line-too-long/) rule for more information.
+---@field ['max-doc-length']? _.ruff.defs.LineLength
+---The maximum line length to allow for [`line-too-long`](https://docs.astral.sh/ruff/rules/line-too-long/) violations. By default,
+---this is set to the value of the [`line-length`](#line-length) option.
+---
+---Use this option when you want to detect extra-long lines that the formatter can't automatically split by setting
+---`pycodestyle.line-length` to a value larger than [`line-length`](#line-length).
+---
+---```toml
+---# The formatter wraps lines at a length of 88.
+---line-length = 88
+---
+---[pycodestyle]
+---# E501 reports lines that exceed the length of 100.
+---max-line-length = 100
+---```
+---
+---The length is determined by the number of characters per line, except for lines containing East Asian characters or emojis.
+---For these lines, the [unicode width](https://unicode.org/reports/tr11/) of each character is added up to determine the length.
+---
+---See the [`line-too-long`](https://docs.astral.sh/ruff/rules/line-too-long/) rule for more information.
+---@field ['max-line-length']? _.ruff.defs.LineLength
+
+
+
+---Options for the `pydoclint` plugin.
+---@class (exact) _.ruff.defs.PydoclintOptions
+---Skip docstrings which fit on a single line.
+---
+---Note: The corresponding setting in `pydoclint`
+---is named `skip-checking-short-docstrings`.
+---@field ['ignore-one-line-docstrings']? boolean
+
+
+
+---@alias _.ruff.defs.Convention 'google'|'numpy'|'pep257'
+
+
+
+---Options for the `pydocstyle` plugin.
+---@class (exact) _.ruff.defs.PydocstyleOptions
+---Whether to use Google-style, NumPy-style conventions, or the [PEP 257](https://peps.python.org/pep-0257/)
+---defaults when analyzing docstring sections.
+---
+---Enabling a convention will disable all rules that are not included in
+---the specified convention. As such, the intended workflow is to enable a
+---convention and then selectively enable or disable any additional rules
+---on top of it.
+---
+---For example, to use Google-style conventions but avoid requiring
+---documentation for every function parameter:
+---
+---```toml
+---[tool.ruff.lint]
+---# Enable all `pydocstyle` rules, limiting to those that adhere to the
+---# Google convention via `convention = \"google\"`, below.
+---select = [\"D\"]
+---
+---# On top of the Google convention, disable `D417`, which requires
+---# documentation for every function parameter.
+---ignore = [\"D417\"]
+---
+---[tool.ruff.lint.pydocstyle]
+---convention = \"google\"
+---```
+---
+---The PEP 257 convention includes all `D` errors apart from:
+---[`D203`](rules/incorrect-blank-line-before-class-docstring.md),
+---[`D212`](rules/multiline-docstring-summary-on-separate-line.md),
+---[`D213`](rules/multiline-docstring-summary-on-first-line.md),
+---[`D214`](rules/over-indented-docstring-section.md),
+---[`D215`](rules/over-indented-docstring-section-underline.md),
+---[`D404`](rules/docstring-starts-with-this.md),
+---[`D405`](rules/incorrectly-capitalized-docstring-section-name.md),
+---[`D406`](rules/missing-newline-after-docstring-section-name.md),
+---[`D407`](rules/missing-docstring-section-underline.md),
+---[`D408`](rules/blank-line-before-docstring-section-underline.md),
+---[`D409`](rules/incorrect-docstring-section-underline-length.md),
+---[`D410`](rules/missing-blank-line-after-docstring-section.md),
+---[`D411`](rules/missing-blank-line-before-docstring-section.md),
+---[`D413`](rules/missing-blank-line-after-last-docstring-section.md),
+---[`D415`](rules/docstring-summary-without-terminal-punctuation.md),
+---[`D416`](rules/docstring-section-name-without-colon.md),
+---[`D417`](rules/undocumented-parameter.md), and
+---[`D420`](rules/incorrect-docstring-section-order.md).
+---
+---The NumPy convention includes all `D` errors apart from:
+---[`D107`](rules/undocumented-public-init.md),
+---[`D203`](rules/incorrect-blank-line-before-class-docstring.md),
+---[`D212`](rules/multiline-docstring-summary-on-separate-line.md),
+---[`D213`](rules/multiline-docstring-summary-on-first-line.md),
+---[`D402`](rules/signature-in-docstring.md),
+---[`D413`](rules/missing-blank-line-after-last-docstring-section.md),
+---[`D415`](rules/docstring-summary-without-terminal-punctuation.md),
+---[`D416`](rules/docstring-section-name-without-colon.md), and
+---[`D417`](rules/undocumented-parameter.md).
+---
+---The Google convention includes all `D` errors apart from:
+---[`D203`](rules/incorrect-blank-line-before-class-docstring.md),
+---[`D204`](rules/incorrect-blank-line-after-class-docstring.md),
+---[`D213`](rules/multiline-docstring-summary-on-first-line.md),
+---[`D215`](rules/over-indented-docstring-section-underline.md),
+---[`D400`](rules/docstring-summary-without-period.md),
+---[`D401`](rules/non-imperative-docstring-summary.md),
+---[`D404`](rules/docstring-starts-with-this.md),
+---[`D406`](rules/missing-newline-after-docstring-section-name.md),
+---[`D407`](rules/missing-docstring-section-underline.md),
+---[`D408`](rules/blank-line-before-docstring-section-underline.md),
+---[`D409`](rules/incorrect-docstring-section-underline-length.md), and
+---[`D413`](rules/missing-blank-line-after-last-docstring-section.md).
+---
+---For more information see the [FAQ](faq.md#does-ruff-support-numpy-or-google-style-docstrings) entry.
+---
+---To enable an additional rule that's excluded from the convention,
+---select the desired rule via its fully qualified rule code (e.g.,
+---`D400` instead of `D4` or `D40`):
+---
+---```toml
+---[tool.ruff.lint]
+---# Enable D400 on top of the Google convention.
+---extend-select = [\"D400\"]
+---
+---[tool.ruff.lint.pydocstyle]
+---convention = \"google\"
+---```
+---@field convention? _.ruff.defs.Convention
+---Ignore docstrings for functions or methods decorated with the
+---specified fully-qualified decorators.
+---@field ['ignore-decorators']? string[]
+---If set to `true`, ignore missing documentation for `*args` and `**kwargs` parameters.
+---@field ['ignore-var-parameters']? boolean
+---A list of decorators that, when applied to a method, indicate that the
+---method should be treated as a property (in addition to the builtin
+---`@property` and standard-library `@functools.cached_property`).
+---
+---For example, Ruff will expect that any method decorated by a decorator
+---in this list can use a non-imperative summary line.
+---@field ['property-decorators']? string[]
+
+
+
+---Options for the `pyflakes` plugin.
+---@class (exact) _.ruff.defs.PyflakesOptions
+---A list of modules to ignore when considering unused imports.
+---
+---Used to prevent violations for specific modules that are known to have side effects on
+---import (e.g., `hvplot.pandas`).
+---
+---Modules in this list are expected to be fully-qualified names (e.g., `hvplot.pandas`). Any
+---submodule of a given module will also be ignored (e.g., given `hvplot`, `hvplot.pandas`
+---will also be ignored).
+---@field ['allowed-unused-imports']? string[]
+---Additional functions or classes to consider generic, such that any
+---subscripts should be treated as type annotation (e.g., `ForeignKey` in
+---`django.db.models.ForeignKey['User']`.
+---
+---Expects to receive a list of fully-qualified names (e.g., `django.db.models.ForeignKey`,
+---rather than `ForeignKey`).
+---@field ['extend-generics']? string[]
+
+
+
+---@alias _.ruff.defs.ConstantType
+---| 'bytes'
+---| 'complex'
+---| 'float'
+---| 'int'
+---| 'str'
+
+
+
+---@alias _.ruff.defs.AllowedFloatValue number
+
+
+
+---@alias _.ruff.defs.AllowedValue string|integer|_.ruff.defs.AllowedFloatValue
+
+
+
+---Options for the `pylint` plugin.
+---@class (exact) _.ruff.defs.PylintOptions
+---Dunder methods name to allow, in addition to the default set from the
+---Python standard library (see `PLW3201`).
+---@field ['allow-dunder-method-names']? string[]
+---Constant types to ignore when used as 'magic values' (see `PLR2004`).
+---@field ['allow-magic-value-types']? _.ruff.defs.ConstantType[]
+---Specific literal values to ignore when used as 'magic values' (see `PLR2004`).
+---@field ['allow-magic-values']? _.ruff.defs.AllowedValue[]
+---Literal values to ignore when used as 'magic values' (see `PLR2004`),
+---in addition to those included in [`allow-magic-values`](#lint_pylint_allow-magic-values).
+---@field ['extend-allow-magic-values']? _.ruff.defs.AllowedValue[]
+---Maximum number of arguments allowed for a function or method definition
+---(see `PLR0913`).
+---@field ['max-args']? integer
+---Maximum number of Boolean expressions allowed within a single `if` statement
+---(see `PLR0916`).
+---@field ['max-bool-expr']? integer
+---Maximum number of branches allowed for a function or method body (see `PLR0912`).
+---@field ['max-branches']? integer
+---Maximum number of local variables allowed for a function or method body (see `PLR0914`).
+---@field ['max-locals']? integer
+---Maximum number of nested blocks allowed within a function or method body
+---(see `PLR1702`).
+---@field ['max-nested-blocks']? integer
+---Maximum number of positional arguments allowed for a function or method definition
+---(see `PLR0917`).
+---
+---If not specified, defaults to the value of `max-args`.
+---@field ['max-positional-args']? integer
+---Maximum number of public methods allowed for a class (see `PLR0904`).
+---@field ['max-public-methods']? integer
+---Maximum number of return statements allowed for a function or method
+---body (see `PLR0911`)
+---@field ['max-returns']? integer
+---Maximum number of statements allowed for a function or method body (see `PLR0915`).
+---@field ['max-statements']? integer
+---Maximum number of statements allowed for a try clause body (see `W0717`).
+---@field ['max-statements-in-try']? integer
+
+
+
+---Options for the `pyupgrade` plugin.
+---@class (exact) _.ruff.defs.PyUpgradeOptions
+---Whether to avoid [PEP 585](https://peps.python.org/pep-0585/) (`List[int]` -> `list[int]`) and [PEP 604](https://peps.python.org/pep-0604/)
+---(`Union[str, int]` -> `str | int`) rewrites even if a file imports
+---`from __future__ import annotations`.
+---
+---This setting is only applicable when the target Python version is below
+---3.9 and 3.10 respectively, and is most commonly used when working with
+---libraries like Pydantic and FastAPI, which rely on the ability to parse
+---type annotations at runtime. The use of `from __future__ import annotations`
+---causes Python to treat the type annotations as strings, which typically
+---allows for the use of language features that appear in later Python
+---versions but are not yet supported by the current version (e.g., `str |
+---int`). However, libraries that rely on runtime type annotations will
+---break if the annotations are incompatible with the current Python
+---version.
+---
+---For example, while the following is valid Python 3.8 code due to the
+---presence of `from __future__ import annotations`, the use of `str | int`
+---prior to Python 3.10 will cause Pydantic to raise a `TypeError` at
+---runtime:
+---
+---```python
+---from __future__ import annotations
+---
+---import pydantic
+---
+---class Foo(pydantic.BaseModel):
+---    bar: str | int
+---```
+---@field ['keep-runtime-typing']? boolean
+
+
+
+---Options for the `ruff` plugin
+---@class (exact) _.ruff.defs.RuffOptions
+---Whether to prefer accessing items keyed by tuples with
+---parentheses around the tuple (see `RUF031`).
+---@field ['parenthesize-tuple-in-subscript']? boolean
+---Whether to require `__init__.py` files to contain no code at all, including imports and
+---`__all__` assignments (see `RUF067`). Module and attribute docstrings are still allowed.
+---@field ['strictly-empty-init-modules']? boolean
+
+
+
+---Configures how Ruff checks your code.
+---
+---Options specified in the `lint` section take precedence over the deprecated top-level settings.
+---@class (exact) _.ruff.defs.LintOptions
+---A list of allowed 'confusable' Unicode characters to ignore when
+---enforcing `RUF001`, `RUF002`, and `RUF003`.
+---@field ['allowed-confusables']? string[]
+---A regular expression used to identify 'dummy' variables, or those which
+---should be ignored when enforcing (e.g.) unused-variable rules. The
+---default expression matches `_`, `__`, `_var`, and `_次`, but not `_var_`
+---or `_次_`.
+---@field ['dummy-variable-rgx']? string
+---A list of file patterns to exclude from linting in addition to the files excluded globally (see [`exclude`](#exclude), and [`extend-exclude`](#extend-exclude)).
+---
+---Exclusions are based on globs, and can be either:
+---
+---- Single-path patterns, like `.mypy_cache` (to exclude any directory
+---  named `.mypy_cache` in the tree), `foo.py` (to exclude any file named
+---  `foo.py`), or `foo_*.py` (to exclude any file matching `foo_*.py` ).
+---- Relative patterns, like `directory/foo.py` (to exclude that specific
+---  file) or `directory/*.py` (to exclude any Python files in
+---  `directory`). Note that these paths are relative to the project root
+---  (e.g., the directory containing your `pyproject.toml`).
+---
+---For more information on the glob syntax, refer to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
+---@field exclude? string[]
+---Whether to require exact codes to select preview rules. When enabled,
+---preview rules will not be selected by prefixes — the full code of each
+---preview rule will be required to enable the rule.
+---@field ['explicit-preview-rules']? boolean
+---A list of rule codes or prefixes to consider fixable, in addition to those
+---specified by [`fixable`](#lint_fixable).
+---@field ['extend-fixable']? _.ruff.defs.RuleSelector[]
+---A list of mappings from file pattern to rule codes or prefixes to
+---exclude, in addition to any rules excluded by [`per-file-ignores`](#lint_per-file-ignores).
+---@field ['extend-per-file-ignores']? { [string]: _.ruff.defs.RuleSelector[] }
+---A list of rule codes or prefixes for which unsafe fixes should be considered
+---safe.
+---@field ['extend-safe-fixes']? _.ruff.defs.RuleSelector[]
+---A list of rule codes or prefixes to enable, in addition to those
+---specified by [`select`](#lint_select).
+---
+---Unlike [`select`](#lint_select), which _replaces_ the default rule set
+---when specified, `extend-select` _adds_ to whatever rules are already
+---active. This makes `extend-select` the preferred option when you want
+---to enable additional rules on top of the defaults without having to
+---enumerate them.
+---
+---For example, to enable the defaults plus flake8-bugbear:
+---
+---```toml
+---[tool.ruff.lint]
+---# Adds flake8-bugbear on top of the default rules.
+---extend-select = ['B']
+---```
+---
+---Using `select = ['B']` instead would _replace_ the defaults, enabling
+---only flake8-bugbear.
+---@field ['extend-select']? _.ruff.defs.RuleSelector[]
+---A list of rule codes or prefixes for which safe fixes should be considered
+---unsafe.
+---@field ['extend-unsafe-fixes']? _.ruff.defs.RuleSelector[]
+---A list of rule codes or prefixes that are unsupported by Ruff, but should be
+---preserved when (e.g.) validating `# noqa` directives. Useful for
+---retaining `# noqa` directives that cover plugins not yet implemented
+---by Ruff.
+---@field external? string[]
+---A list of rule codes or prefixes to consider fixable. By default,
+---all rules are considered fixable.
+---@field fixable? _.ruff.defs.RuleSelector[]
+---Options for the `flake8-annotations` plugin.
+---@field ['flake8-annotations']? _.ruff.defs.Flake8AnnotationsOptions
+---Options for the `flake8-bandit` plugin.
+---@field ['flake8-bandit']? _.ruff.defs.Flake8BanditOptions
+---Options for the `flake8-boolean-trap` plugin.
+---@field ['flake8-boolean-trap']? _.ruff.defs.Flake8BooleanTrapOptions
+---Options for the `flake8-bugbear` plugin.
+---@field ['flake8-bugbear']? _.ruff.defs.Flake8BugbearOptions
+---Options for the `flake8-builtins` plugin.
+---@field ['flake8-builtins']? _.ruff.defs.Flake8BuiltinsOptions
+---Options for the `flake8-comprehensions` plugin.
+---@field ['flake8-comprehensions']? _.ruff.defs.Flake8ComprehensionsOptions
+---Options for the `flake8-copyright` plugin.
+---@field ['flake8-copyright']? _.ruff.defs.Flake8CopyrightOptions
+---Options for the `flake8-errmsg` plugin.
+---@field ['flake8-errmsg']? _.ruff.defs.Flake8ErrMsgOptions
+---Options for the `flake8-gettext` plugin.
+---@field ['flake8-gettext']? _.ruff.defs.Flake8GetTextOptions
+---Options for the `flake8-implicit-str-concat` plugin.
+---@field ['flake8-implicit-str-concat']? _.ruff.defs.Flake8ImplicitStrConcatOptions
+---Options for the `flake8-import-conventions` plugin.
+---@field ['flake8-import-conventions']? _.ruff.defs.Flake8ImportConventionsOptions
+---Options for the `flake8-pytest-style` plugin.
+---@field ['flake8-pytest-style']? _.ruff.defs.Flake8PytestStyleOptions
+---Options for the `flake8-quotes` plugin.
+---@field ['flake8-quotes']? _.ruff.defs.Flake8QuotesOptions
+---Options for the `flake8_self` plugin.
+---@field ['flake8-self']? _.ruff.defs.Flake8SelfOptions
+---Options for the `flake8-tidy-imports` plugin.
+---@field ['flake8-tidy-imports']? _.ruff.defs.Flake8TidyImportsOptions
+---Options for the `flake8-type-checking` plugin.
+---@field ['flake8-type-checking']? _.ruff.defs.Flake8TypeCheckingOptions
+---Options for the `flake8-unused-arguments` plugin.
+---@field ['flake8-unused-arguments']? _.ruff.defs.Flake8UnusedArgumentsOptions
+---Whether to allow rules to add `from __future__ import annotations` in cases where this would
+---simplify a fix or enable a new diagnostic.
+---
+---For example, `TC001`, `TC002`, and `TC003` can move more imports into `TYPE_CHECKING` blocks
+---if `__future__` annotations are enabled.
+---@field ['future-annotations']? boolean
+---A list of rule codes or prefixes to ignore. Prefixes can specify exact
+---rules (like `F841`), entire groups (like `F`), or anything in
+---between.
+---
+---When breaking ties between enabled and disabled rules (via `select` and
+---`ignore`, respectively), more specific prefixes override less
+---specific prefixes. `ignore` takes precedence over `select` if the same
+---prefix appears in both.
+---
+---In preview, categories like `correctness` and `suspicious` can be used
+---in addition to rule codes and linter group prefixes.
+---@field ignore? _.ruff.defs.RuleSelector[]
+---Options for the `isort` plugin.
+---@field isort? _.ruff.defs.IsortOptions
+---A list of objects that should be treated equivalently to a
+---`logging.Logger` object.
+---
+---This is useful for ensuring proper diagnostics (e.g., to identify
+---`logging` deprecations and other best-practices) for projects that
+---re-export a `logging.Logger` object from a common module.
+---
+---For example, if you have a module `logging_setup.py` with the following
+---contents:
+---```python
+---import logging
+---
+---logger = logging.getLogger(__name__)
+---```
+---
+---Adding `'logging_setup.logger'` to `logger-objects` will ensure that
+---`logging_setup.logger` is treated as a `logging.Logger` object when
+---imported from other modules (e.g., `from logging_setup import logger`).
+---@field ['logger-objects']? string[]
+---Options for the `mccabe` plugin.
+---@field mccabe? _.ruff.defs.McCabeOptions
+---Options for the `pep8-naming` plugin.
+---@field ['pep8-naming']? _.ruff.defs.Pep8NamingOptions
+---A list of mappings from file pattern to rule codes or prefixes to
+---exclude, when considering any matching files. An initial '!' negates
+---the file pattern.
+---
+---For more information on the glob syntax, refer to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
+---@field ['per-file-ignores']? { [string]: _.ruff.defs.RuleSelector[] }
+---Whether to enable preview mode. When preview mode is enabled, Ruff will
+---use unstable rules and fixes.
+---@field preview? boolean
+---Options for the `pycodestyle` plugin.
+---@field pycodestyle? _.ruff.defs.PycodestyleOptions
+---Options for the `pydoclint` plugin.
+---@field pydoclint? _.ruff.defs.PydoclintOptions
+---Options for the `pydocstyle` plugin.
+---@field pydocstyle? _.ruff.defs.PydocstyleOptions
+---Options for the `pyflakes` plugin.
+---@field pyflakes? _.ruff.defs.PyflakesOptions
+---Options for the `pylint` plugin.
+---@field pylint? _.ruff.defs.PylintOptions
+---Options for the `pyupgrade` plugin.
+---@field pyupgrade? _.ruff.defs.PyUpgradeOptions
+---Options for the `ruff` plugin
+---@field ruff? _.ruff.defs.RuffOptions
+---A list of rule codes or prefixes to enable. Prefixes can specify exact
+---rules (like `F841`), entire groups (like `F`), or anything in
+---between.
+---
+---When breaking ties between enabled and disabled rules (via `select` and
+---`ignore`, respectively), more specific prefixes override less
+---specific prefixes. `ignore` takes precedence over `select` if the
+---same prefix appears in both.
+---
+---In preview, categories like `correctness` and `suspicious` can be used
+---in addition to rule codes and linter group prefixes.
+---@field select? _.ruff.defs.RuleSelector[]
+---A list of task tags to recognize (e.g., 'TODO', 'FIXME', 'XXX').
+---
+---Comments starting with these tags will be ignored by commented-out code
+---detection (`ERA`), and skipped by line-length rules (`E501`) if
+---[`ignore-overlong-task-comments`](#lint_pycodestyle_ignore-overlong-task-comments) is set to `true`.
+---@field ['task-tags']? string[]
+---Whether to allow imports from the third-party `typing_extensions` module for Python versions
+---before a symbol was added to the first-party `typing` module.
+---
+---Many rules try to import symbols from the `typing` module but fall back to
+---`typing_extensions` for earlier versions of Python. This option can be used to disable this
+---fallback behavior in cases where `typing_extensions` is not installed.
+---@field ['typing-extensions']? boolean
+---A list of modules whose exports should be treated equivalently to
+---members of the `typing` module.
+---
+---This is useful for ensuring proper type annotation inference for
+---projects that re-export `typing` and `typing_extensions` members
+---from a compatibility module. If omitted, any members imported from
+---modules apart from `typing` and `typing_extensions` will be treated
+---as ordinary Python objects.
+---@field ['typing-modules']? string[]
+---A list of rule codes or prefixes to consider non-fixable.
+---@field unfixable? _.ruff.defs.RuleSelector[]
+
+
+
+---@alias _.ruff.defs.OutputFormat
+---| 'concise'
+---| 'full'
+---| 'json'
+---| 'json-lines'
+---| 'junit'
+---| 'grouped'
+---| 'github'
+---| 'gitlab'
+---| 'pylint'
+---| 'rdjson'
+---| 'azure'
+---| 'sarif'
+
+
+
+---@alias _.ruff.defs.PythonVersion
+---| 'py37'
+---| 'py38'
+---| 'py39'
+---| 'py310'
+---| 'py311'
+---| 'py312'
+---| 'py313'
+---| 'py314'
+---| 'py315'
+
+
+
+---@alias _.ruff.defs.RequiredVersion string
 
 
 
 ---@class (exact) ruff.settings
 ---Options to configure import map generation.
----@field analyze? _.ruff.settings.defs.AnalyzeOptions
+---@field analyze? _.ruff.defs.AnalyzeOptions
 ---A list of builtins to treat as defined references, in addition to the
 ---system builtins.
 ---@field builtins? string[]
@@ -4232,7 +4253,7 @@
 ---Any file extensions listed here will be automatically added to the
 ---default `include` list as a `*.{ext}` glob, so that they are linted
 ---and formatted without needing any additional configuration settings.
----@field extension? table
+---@field extension? _.ruff.defs.Language
 ---Enable fix behavior by-default when running `ruff` (overridden
 ---by the `--fix` and `--no-fix` command-line flags).
 ---Only includes automatic fixes unless `--unsafe-fixes` is provided.
@@ -4251,7 +4272,7 @@
 ---settings.
 ---@field ['force-exclude']? boolean
 ---Options to configure code formatting.
----@field format? _.ruff.settings.defs.FormatOptions
+---@field format? _.ruff.defs.FormatOptions
 ---A list of file patterns to include when linting.
 ---
 ---Inclusion are based on globs, and should be single-path patterns, like
@@ -4273,7 +4294,7 @@
 ---using soft-tabs (`indent-style = space`).
 ---
 ---PEP 8 recommends using 4 spaces per [indentation level](https://peps.python.org/pep-0008/#indentation).
----@field ['indent-width']? _.ruff.settings.defs.IndentWidth
+---@field ['indent-width']? _.ruff.defs.IndentWidth
 ---The line length to use when enforcing long-lines violations (like `E501`)
 ---and at which `isort` and the formatter prefers to wrap lines.
 ---
@@ -4287,8 +4308,8 @@
 ---exceed the `line-length`.
 ---
 ---See [`pycodestyle.max-line-length`](#lint_pycodestyle_max-line-length) to configure different lengths for `E501` and the formatter.
----@field ['line-length']? _.ruff.settings.defs.LineLength
----@field lint? _.ruff.settings.defs.LintOptions
+---@field ['line-length']? _.ruff.defs.LineLength
+---@field lint? _.ruff.defs.LintOptions
 ---Mark the specified directories as namespace packages. For the purpose of
 ---module resolution, Ruff will treat those directories and all their subdirectories
 ---as if they contained an `__init__.py` file.
@@ -4298,7 +4319,7 @@
 ---(machine-readable), `'junit'` (machine-readable XML), `'github'` (GitHub
 ---Actions annotations), `'gitlab'` (GitLab CI code quality report),
 ---`'pylint'` (Pylint text format) or `'azure'` (Azure Pipeline logging commands).
----@field ['output-format']? _.ruff.settings.defs.OutputFormat
+---@field ['output-format']? _.ruff.defs.OutputFormat
 ---Whether to prefer rule codes over human-readable rule names in diagnostic output, even
 ---when preview mode is enabled.
 ---
@@ -4326,7 +4347,7 @@
 ---This setting is used by the linter to enforce any enabled version-specific lint rules, as
 ---well as by the formatter for any version-specific formatting options, such as parenthesizing
 ---context managers on Python 3.10+.
----@field ['per-file-target-version']? table
+---@field ['per-file-target-version']? { [string]: _.ruff.defs.PythonVersion }
 ---Whether to enable preview mode. When preview mode is enabled, Ruff will
 ---use unstable rules, fixes, and formatting.
 ---@field preview? boolean
@@ -4338,7 +4359,7 @@
 ---`pyproject.toml` file.
 ---
 ---Accepts a [PEP 440](https://peps.python.org/pep-0440/) specifier, like `==0.3.1` or `>=0.3.1`.
----@field ['required-version']? _.ruff.settings.defs.RequiredVersion
+---@field ['required-version']? _.ruff.defs.RequiredVersion
 ---Whether to automatically exclude files that are ignored by `.ignore`,
 ---`.gitignore`, `.git/info/exclude`, and global `gitignore` files.
 ---Enabled by default.
@@ -4410,7 +4431,7 @@
 ---3.10+. As such, Ruff will often recommend newer features in a stub
 ---file than it would for an equivalent runtime file with the same target
 ---version.
----@field ['target-version']? _.ruff.settings.defs.PythonVersion
+---@field ['target-version']? _.ruff.defs.PythonVersion
 ---Enable application of unsafe fixes.
 ---If excluded, a hint will be displayed when unsafe fixes are available.
 ---If set to false, the hint will be hidden.
@@ -4418,7 +4439,7 @@
 
 
 
----@class (exact) _.ruff.init_options.settings.CodeAction.DisableRuleComment
+---@class (exact) _.ruff.init_options.Settings.CodeAction.DisableRuleComment
 ---Whether to display Quick Fix actions to disable rules via `noqa` suppression comments.
 ---
 ---```lua
@@ -4428,7 +4449,7 @@
 
 
 
----@class (exact) _.ruff.init_options.settings.CodeAction.FixViolation
+---@class (exact) _.ruff.init_options.Settings.CodeAction.FixViolation
 ---Whether to display Quick Fix actions to autofix violations.
 ---
 ---```lua
@@ -4439,14 +4460,14 @@
 
 
 ---Enable or disable code actions provided by the server.
----@class (exact) _.ruff.init_options.settings.CodeAction
----@field disableRuleComment? _.ruff.init_options.settings.CodeAction.DisableRuleComment
----@field fixViolation? _.ruff.init_options.settings.CodeAction.FixViolation
+---@class (exact) _.ruff.init_options.Settings.CodeAction
+---@field disableRuleComment? _.ruff.init_options.Settings.CodeAction.DisableRuleComment
+---@field fixViolation? _.ruff.init_options.Settings.CodeAction.FixViolation
 
 
 
 ---Settings specific to the Ruff linter.
----@class (exact) _.ruff.init_options.settings.Lint
+---@class (exact) _.ruff.init_options.Settings.Lint
 ---Whether to enable linting. Set to `false` to use Ruff exclusively as a formatter.
 ---
 ---```lua
@@ -4471,19 +4492,19 @@
 ---```lua
 ---default = nil
 ---```
----@field extendSelect? _.ruff.settings.defs.RuleSelector[]
+---@field extendSelect? _.ruff.defs.RuleSelector[]
 ---Rules to disable by default.
 ---See the documentation (https://docs.astral.sh/ruff/settings/#lint_ignore).
 ---
 ---```lua
 ---default = nil
 ---```
----@field ignore? _.ruff.settings.defs.RuleSelector[]
+---@field ignore? _.ruff.defs.RuleSelector[]
 
 
 
 ---Settings specific to the Ruff formatter.
----@class (exact) _.ruff.init_options.settings.Format
+---@class (exact) _.ruff.init_options.Settings.Format
 ---Whether to enable Ruff's preview mode when formatting.
 ---
 ---```lua
@@ -4508,7 +4529,7 @@
 
 
 
----@class (exact) _.ruff.init_options.settings
+---@class (exact) _.ruff.init_options.Settings
 ---The `configuration` setting allows you to configure editor-specific Ruff behavior. This can be done
 ---in one of the following ways:
 ---  1. **Configuration file path:** Specify the path to a `ruff.toml` or `pyproject.toml` file that
@@ -4599,13 +4620,13 @@
 ---default = nil
 ---```
 ---@field logFile? string
----@field codeAction? _.ruff.init_options.settings.CodeAction
----@field lint? _.ruff.init_options.settings.Lint
----@field format? _.ruff.init_options.settings.Format
+---@field codeAction? _.ruff.init_options.Settings.CodeAction
+---@field lint? _.ruff.init_options.Settings.Lint
+---@field format? _.ruff.init_options.Settings.Format
 
 
 
 ---Editor settings
 ---Initialization options
 ---@class (exact) ruff.init_options
----@field settings? _.ruff.init_options.settings
+---@field settings? _.ruff.init_options.Settings

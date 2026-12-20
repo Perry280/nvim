@@ -2,7 +2,7 @@
 
 
 
----@class (exact) _.clangd.settings.compilationDatabaseChanges.CompileCommand
+---@class (exact) _.clangd.settings.CompilationDatabaseChanges.CompileCommand
 ---@field workingDirectory? string
 ---@field compilationCommand? string[]
 
@@ -10,12 +10,12 @@
 
 ---Provides compile commands for files.
 ---Keys are file paths.
----@alias _.clangd.settings.compilationDatabaseChanges { [string]: _.clangd.settings.compilationDatabaseChanges.CompileCommand }
+---@alias _.clangd.settings.CompilationDatabaseChanges { [string]: _.clangd.settings.CompilationDatabaseChanges.CompileCommand }
 
 
 
 ---@class (exact) clangd.settings
----@field compilationDatabaseChanges? _.clangd.settings.compilationDatabaseChanges
+---@field compilationDatabaseChanges? _.clangd.settings.CompilationDatabaseChanges
 
 
 
@@ -24,7 +24,7 @@
 ---@field clangdFileStatus? boolean
 ---Provides compile commands for files.
 ---Keys are file paths.
----@field compilationDatabaseChanges? _.clangd.settings.compilationDatabaseChanges
+---@field compilationDatabaseChanges? _.clangd.settings.CompilationDatabaseChanges
 ---Specifies the directory containing the compilation database (e.g. `compile_commands.json`).
 ---This path will be used for all files, instead of searching their ancestor directories.
 ---@field compilationDatabasePath? string

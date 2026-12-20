@@ -1,8 +1,12 @@
 local set = require('utils').keys.set
 
 if not _G.user_is_root then
-    set('n', '<leader>P', function() vim.pack.update(nil, { offline = true }) end, { desc = 'View installed packages' })
+    set('n', '<leader>P', function()
+        vim.pack.update(nil, { offline = true })
+    end, { desc = 'View installed packages' })
+
     set('n', '<leader>U', vim.pack.update, { desc = 'Update installed packages' })
+
     vim.api.nvim_create_autocmd('FileType', {
         pattern = 'nvim-pack',
         callback = function(args)
@@ -44,7 +48,9 @@ set('t', '<M-j>', '<C-\\><C-N><C-W>j', { desc = 'Jump to buffer below' })
 
 set('n', '<C-Up>', '<Cmd>resize +2<CR>', { desc = 'Increase height of the current window' })
 set('n', '<C-Down>', '<Cmd>resize -2<CR>', { desc = 'Decrease height of the current window' })
-set('n', '<C-Right>', '<Cmd>vertical resize +2<CR>', { desc = 'Increase width of the current window' })
+set('n', '<C-Right>', '<Cmd>vertical resize +2<CR>', {
+    desc = 'Increase width of the current window',
+})
 set('n', '<C-Left>', '<Cmd>vertical resize -2<CR>', { desc = 'Decrease width of the current window' })
 
 set({ 'i', 'c' }, '<M-h>', '<Left>', { desc = 'Same as <Left>' })
@@ -64,10 +70,20 @@ set('t', '<C-q>', '<C-\\><C-N>', { desc = 'Switch to normal mode' })
 
 if _G.user_is_root then
     -- Terminal
-    set('n', '<leader>tt', '<Cmd>tabnew<CR><Cmd>terminal<CR>i', { desc = 'Open terminal in a new tab', })
+    set('n', '<leader>tt', '<Cmd>tabnew<CR><Cmd>terminal<CR>i', {
+        desc = 'Open terminal in a new tab',
+    })
 
     local open_term = require('utils').terminal.open_term
-    set('n', '<leader>th', function() open_term('horizontal') end, { desc = 'Open terminal in a new horizontal buffer', })
-    set('n', '<leader>tv', function() open_term('vertical') end, { desc = 'Open terminal in a new vertical buffer', })
-    set('n', '<leader>tf', function() open_term('floating') end, { desc = 'Open terminal in a new floating window', })
+    set('n', '<leader>th', function()
+        open_term('horizontal')
+    end, { desc = 'Open terminal in a new horizontal buffer', })
+
+    set('n', '<leader>tv', function()
+        open_term('vertical')
+    end, { desc = 'Open terminal in a new vertical buffer', })
+
+    set('n', '<leader>tf', function()
+        open_term('floating')
+    end, { desc = 'Open terminal in a new floating window', })
 end

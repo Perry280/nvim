@@ -144,7 +144,10 @@ local method_config = {
                     vim.lsp.util.make_position_params(win, client.offset_encoding),
                     function(err, result)
                         if err then
-                            vim.notify('LSP moniker error: ' .. vim.inspect(err), vim.log.levels.ERROR)
+                            vim.notify(
+                                ('LSP moniker error: %s'):format(vim.inspect(err)),
+                                vim.log.levels.ERROR
+                            )
                             return
                         end
                         if not result or #result == 0 then

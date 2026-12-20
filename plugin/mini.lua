@@ -71,9 +71,24 @@ local active_plugins = {
             [']'] = { action = 'close', pair = '[]', neigh_pattern = '^[^\\]' },
             ['}'] = { action = 'close', pair = '{}', neigh_pattern = '^[^\\]' },
 
-            ['"'] = { action = 'closeopen', pair = '""', neigh_pattern = '^[^\\][^%w"]$', register = { cr = false } },
-            ["'"] = { action = 'closeopen', pair = "''", neigh_pattern = "^[^\\][^%w']$", register = { cr = false } },
-            ['`'] = { action = 'closeopen', pair = '``', neigh_pattern = '^[^\\][^%w`]$', register = { cr = false } },
+            ['"'] = {
+                action = 'closeopen',
+                pair = '""',
+                neigh_pattern = '^[^\\][^%w"]$',
+                register = { cr = false }
+            },
+            ["'"] = {
+                action = 'closeopen',
+                pair = "''",
+                neigh_pattern = "^[^\\][^%w']$",
+                register = { cr = false }
+            },
+            ['`'] = {
+                action = 'closeopen',
+                pair = '``',
+                neigh_pattern = '^[^\\][^%w`]$',
+                register = { cr = false }
+            },
         },
     },
     surround = { respect_selection_type = true, },

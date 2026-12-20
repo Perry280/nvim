@@ -1,6 +1,6 @@
 ---@type vim.lsp.Config
 return {
-    cmd = { 'lua-language-server' },
+    cmd = { 'lua-language-server', },
     filetypes = { 'lua', },
     root_markers = {
         {
@@ -15,35 +15,48 @@ return {
             'selene.toml',
             'selene.yml',
         },
-        { '.git' },
+        { '.git', },
     },
     ---@type lua_ls.settings
     settings = {
         Lua = {
-            addonManager = { enable = false, },
-            codeLens = { enable = true },
+            codeLens = { enable = true, },
             completion = {
                 callSnippet = 'Both',
                 keywordSnippet = 'Both',
             },
-            -- diagnostics = {
-            --     neededFileStatus = {
-            --         ['codestyle-check'] = 'Any',
-            --     },
-            -- },
-            hint = {
-                enable = true,
-                semicolon = 'Disable',
+            diagnostics = {
+                severity = {
+                    ['codestyle-check'] = 'Information!',
+                    ['duplicate-index'] = 'Error!',
+                    ['duplicate-set-field'] = 'Error!',
+                    invisible = 'Error!',
+                    ['missing-fields'] = 'Error!',
+                    ['missing-parameter'] = 'Error!',
+                    ['missing-return'] = 'Error!',
+                    ['missing-return-value'] = 'Error!',
+                    ['name-style-check'] = 'Information!',
+                    ['param-type-mismatch'] = 'Error!',
+                    ['redundant-parameter'] = 'Error!',
+                    ['redundant-return-value'] = 'Error!',
+                    ['return-type-mismatch'] = 'Error!',
+                    ['undefined-doc-param'] = 'Error!',
+                },
             },
             format = {
                 enable = true,
                 defaultConfig = {
                     align_function_params = 'false',
-                    call_arg_parentheses = 'always',
+                    align_if_branch = 'true',
+                    break_all_list_when_line_exceed = 'true',
+                    end_statement_with_semicolon = 'same_line',
+                    insert_final_newline = 'false',
                     max_line_length = '100',
-                    space_around_table_field_list = 'true',
-                    trailing_table_separator = 'always',
-                }
+                },
+            },
+            hint = {
+                enable = true,
+                semicolon = 'Disable',
             },
             type = {
                 checkTableShape = true,
@@ -65,19 +78,19 @@ return {
                     version = 'LuaJIT',
                     path = {
                         'lua/?.lua',
-                        'lua/?/init.lua'
+                        'lua/?/init.lua',
                     },
                 },
                 diagnostics = { globals = { 'vim', }, },
                 workspace = {
-                    checkThirdParty = false,
+                    checkThirdParty = 'Disable',
                     library = {
                         vim.env.VIMRUNTIME,
                         '${3rd}/luv/library',
                         -- '${3rd}/busted/library',
                         -- vim.fn.stdpath('config'),
                         -- '~/.local/share/nvim/site/pack/core'
-                    }
+                    },
                     -- library = vim.api.nvim_get_runtime_file('', true),
                 },
             } --[[@as _.lua_ls.settings.Lua]]

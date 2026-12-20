@@ -161,7 +161,10 @@ local function compute_size(position, size)
     if size < 1 then
         return math.floor(available_space[position] * size)
     else
-        assert(size <= available_space[position], 'utils: compute_size: Requested window size is too large.')
+        assert(
+            size <= available_space[position],
+            'utils: compute_size: Requested window size is too large.'
+        )
         return math.floor(size)
     end
 end

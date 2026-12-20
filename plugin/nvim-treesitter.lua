@@ -46,9 +46,12 @@ require('nvim-treesitter-textobjects').setup({
 -- set({ 'n', 'x', 'o' }, ',', repeat_move.repeat_last_move_previous, { desc = 'TS: Repeat the last move backward', })
 
 -- vim way: ; goes to the direction you were moving.
-set({ 'n', 'x', 'o' }, ';', repeat_move.repeat_last_move, { desc = 'TS: Repeat the last move in the same direction', })
-set({ 'n', 'x', 'o' }, ',', repeat_move.repeat_last_move_opposite,
-    { desc = 'TS: Repeat the last move in the opposite direction' })
+set({ 'n', 'x', 'o' }, ';', repeat_move.repeat_last_move, {
+    desc = 'TS: Repeat the last move in the same direction',
+})
+set({ 'n', 'x', 'o' }, ',', repeat_move.repeat_last_move_opposite, {
+    desc = 'TS: Repeat the last move in the opposite direction',
+})
 
 -- Optionally, make builtin f, F, t, T also repeatable with ; and ,
 set({ 'n', 'x', 'o' }, 'f', repeat_move.builtin_f_expr, { expr = true })

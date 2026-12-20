@@ -88,7 +88,10 @@ if opts.explorer.enabled then
         },
     }
 
-    set('n', '<leader>fe', function() SE.open(snacks_explorer_opts) end, { desc = 'Snacks: explorer', })
+    set('n', '<leader>fe', function() SE.open(snacks_explorer_opts) end,
+        {
+            desc = 'Snacks: explorer',
+        })
 end
 
 if opts.picker.enabled then
@@ -107,12 +110,17 @@ if opts.picker.enabled then
     }
     local floating_win = { win = { input = { keys = nil, }, }, }
 
-    set('n', '<leader>ff', function() SP.smart({ multi = { "files", }, }) end, { desc = 'Snacks: Find files', })
+    set('n', '<leader>ff', function()
+        SP.smart({ multi = { "files", }, })
+    end, { desc = 'Snacks: Find files', })
+
     set('n', '<leader>fg', SP.grep, { desc = 'Snacks: Grep', })
     set('n', '<leader>fb', SP.buffers, { desc = 'Snacks: Buffers', })
 
     set('n', '<leader>fs', function() SP.lsp_symbols(vertical_win) end, { desc = 'Snacks: Symbols', })
-    set('n', '<leader>fr', function() SP.lsp_references(horizontal_win) end, { desc = 'Snacks: References', })
+    set('n', '<leader>fr', function()
+        SP.lsp_references(horizontal_win)
+    end, { desc = 'Snacks: References', })
 
     set('n', '<leader>fd', function()
         SP.diagnostics_buffer(horizontal_win)
@@ -122,7 +130,9 @@ if opts.picker.enabled then
         SP.diagnostics(horizontal_win)
     end, { desc = 'Snacks: Diagnostics in workspace', })
 
-    set('n', '<leader>fG', function() SP.git_status(floating_win) end, { desc = 'Snacks: Git status', })
+    set('n', '<leader>fG', function()
+        SP.git_status(floating_win)
+    end, { desc = 'Snacks: Git status', })
 end
 
 if opts.terminal.enabled then
@@ -147,6 +157,12 @@ if opts.terminal.enabled then
         interactive = false,
     }
     local ST_open = Snacks.terminal.open
-    set('n', '<leader>th', function() ST_open(nil, horizontal_term_opts) end, { desc = 'Snacks: Horizonal terminal', })
-    set('n', '<leader>tv', function() ST_open(nil, vertical_term_opts) end, { desc = 'Snacks: Vertical terminal', })
+
+    set('n', '<leader>th', function()
+        ST_open(nil, horizontal_term_opts)
+    end, { desc = 'Snacks: Horizonal terminal', })
+
+    set('n', '<leader>tv', function()
+        ST_open(nil, vertical_term_opts)
+    end, { desc = 'Snacks: Vertical terminal', })
 end

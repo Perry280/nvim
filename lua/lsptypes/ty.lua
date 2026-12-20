@@ -1,14 +1,14 @@
--- ty 1.5.0
-
-
-
 ---@meta
+
+
+
+-- ty 1.5.0
 
 
 
 ---An owned, mutable path on [`System`](`super::System`) (akin to [`String`]).
 ---The path is guaranteed to be valid UTF-8.
----@alias _.ty.settings.defs.SystemPathBuf string
+---@alias _.ty.defs.SystemPathBuf string
 
 
 
@@ -17,11 +17,11 @@
 ---require different anchoring:
 ---  * CLI: The path is relative to the current working directory
 ---  * Configuration file: The path is relative to the project's or script's configuration root.
----@alias _.ty.settings.defs.RelativePathBuf _.ty.settings.defs.SystemPathBuf
+---@alias _.ty.defs.RelativePathBuf _.ty.defs.SystemPathBuf
 
 
 
----@alias _.ty.settings.defs.Level 'ignore' | 'warn' | 'error'
+---@alias _.ty.defs.Level 'ignore' | 'warn' | 'error'
 
 
 
@@ -39,10 +39,10 @@
 ---Set `terminal.error-on-warning` to `false` to exit with code 0 if all diagnostics have `warning` severity.
 ---
 ---If the same table specifies both a rule's current name and an alias, the current name takes precedence.
----@class (exact) _.ty.settings.defs.Rules
+---@class (exact) _.ty.defs.Rules
 ---Configure a default severity level for all rules.
 ---Individual rule settings override this default.
----@field all? _.ty.settings.defs.Level
+---@field all? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for methods decorated with both `@abstractmethod` and `@final`.
@@ -56,7 +56,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['abstract-and-final-method']? _.ty.settings.defs.Level
+---@field ['abstract-and-final-method']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for direct instantiation of protocol classes and classes with unimplemented abstract methods.
@@ -70,7 +70,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['abstract-class-instantiation']? _.ty.settings.defs.Level
+---@field ['abstract-class-instantiation']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for calls to abstract `@classmethod`s or `@staticmethod`s with 'trivial bodies' when accessed
@@ -97,7 +97,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['abstract-method-call']? _.ty.settings.defs.Level
+---@field ['abstract-method-call']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `@final` classes that have unimplemented abstract methods.
@@ -116,7 +116,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['abstract-method-in-final-class']? _.ty.settings.defs.Level
+---@field ['abstract-method-in-final-class']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for protocol classes with members that will lead to ambiguous interfaces.
@@ -131,7 +131,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['ambiguous-protocol-member']? _.ty.settings.defs.Level
+---@field ['ambiguous-protocol-member']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `assert_type()` calls where the actual type is an unspellable subtype of the asserted
@@ -148,7 +148,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['assert-type-unspellable-subtype']? _.ty.settings.defs.Level
+---@field ['assert-type-unspellable-subtype']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `ty: ignore` comments that don't specify which rules to ignore.
@@ -162,7 +162,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['blanket-ignore-comment']? _.ty.settings.defs.Level
+---@field ['blanket-ignore-comment']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects calls to objects where ty knows that the object is callable, but cannot determine what the
@@ -183,7 +183,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['call-to-function-with-unknown-signature']? _.ty.settings.defs.Level
+---@field ['call-to-function-with-unknown-signature']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks whether a variable has been declared as two conflicting types.
@@ -196,7 +196,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['conflicting-declarations']? _.ty.settings.defs.Level
+---@field ['conflicting-declarations']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for class definitions where the metaclass of the class being created would not be a subclass
@@ -209,7 +209,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['conflicting-metaclass']? _.ty.settings.defs.Level
+---@field ['conflicting-metaclass']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for class definitions that inherit (directly or indirectly) from themselves.
@@ -222,7 +222,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['cyclic-class-definition']? _.ty.settings.defs.Level
+---@field ['cyclic-class-definition']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for circular type alias definitions.
@@ -237,7 +237,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['cyclic-type-alias-definition']? _.ty.settings.defs.Level
+---@field ['cyclic-type-alias-definition']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for uses of deprecated items
@@ -249,7 +249,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['deprecated']? _.ty.settings.defs.Level
+---@field ['deprecated']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects `cast` calls where the inferred type of the value is disjoint from the destination type.
@@ -289,7 +289,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['disjoint-cast']? _.ty.settings.defs.Level
+---@field ['disjoint-cast']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `TypeIs[T]` return annotations where `T` is disjoint from and [not assignable to] the
@@ -304,7 +304,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['disjoint-type-is-narrowing']? _.ty.settings.defs.Level
+---@field ['disjoint-type-is-narrowing']? _.ty.defs.Level
 ---**What it does**
 ---
 ---It detects division by zero.
@@ -316,7 +316,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['division-by-zero']? _.ty.settings.defs.Level
+---@field ['division-by-zero']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for class definitions with duplicate bases.
@@ -328,7 +328,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['duplicate-base']? _.ty.settings.defs.Level
+---@field ['duplicate-base']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for dataclass definitions with more than one field annotated with `KW_ONLY`.
@@ -343,7 +343,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['duplicate-kw-only']? _.ty.settings.defs.Level
+---@field ['duplicate-kw-only']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects decorator applications that replace a function with `Any` or another [dynamic type].
@@ -383,7 +383,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['dynamic-function-decorator-return']? _.ty.settings.defs.Level
+---@field ['dynamic-function-decorator-return']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for forward annotations that contain escape characters.
@@ -395,7 +395,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['escape-character-in-forward-annotation']? _.ty.settings.defs.Level
+---@field ['escape-character-in-forward-annotation']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for experimental syntax that is not part of the Python typing specification.
@@ -413,7 +413,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['experimental-syntax']? _.ty.settings.defs.Level
+---@field ['experimental-syntax']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `@final` decorators applied to non-method functions.
@@ -426,7 +426,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['final-on-non-method']? _.ty.settings.defs.Level
+---@field ['final-on-non-method']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `Final` symbols that are declared without a value and are never assigned a value in their
@@ -442,7 +442,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['final-without-value']? _.ty.settings.defs.Level
+---@field ['final-without-value']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for [type expressions][type expression] written as two or more adjacent string literals.
@@ -454,7 +454,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['implicit-string-concatenation-in-annotation']? _.ty.settings.defs.Level
+---@field ['implicit-string-concatenation-in-annotation']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for imports where ty cannot resolve the module.
@@ -469,7 +469,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['import-not-found']? _.ty.settings.defs.Level
+---@field ['import-not-found']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects attribute overrides that change whether an inherited attribute is a class variable or an instance variable,
@@ -487,7 +487,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['incompatible-attribute-override']? _.ty.settings.defs.Level
+---@field ['incompatible-attribute-override']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects method overrides that violate the [Liskov Substitution Principle][liskov-substitution-principle] ('LSP').
@@ -507,7 +507,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['incompatible-method-override']? _.ty.settings.defs.Level
+---@field ['incompatible-method-override']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects overrides that narrow the type of a writable attribute.
@@ -520,7 +520,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['incompatible-mutable-override']? _.ty.settings.defs.Level
+---@field ['incompatible-mutable-override']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects overrides that change the readable type of an inherited property incompatibly,
@@ -535,7 +535,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['incompatible-property-override']? _.ty.settings.defs.Level
+---@field ['incompatible-property-override']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for classes with an inconsistent [method resolution order] (MRO).
@@ -547,7 +547,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['inconsistent-mro']? _.ty.settings.defs.Level
+---@field ['inconsistent-mro']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for inconsistent use of decorators on overloaded methods.
@@ -563,7 +563,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['inconsistent-overload-decorator']? _.ty.settings.defs.Level
+---@field ['inconsistent-overload-decorator']? _.ty.defs.Level
 ---**What it does**
 ---Checks for overload implementations that are incompatible with one or more overloads.
 ---
@@ -578,7 +578,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['inconsistent-overload-implementation']? _.ty.settings.defs.Level
+---@field ['inconsistent-overload-implementation']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for attempts to use an out of bounds index to get an item from a container.
@@ -590,7 +590,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['index-out-of-bounds']? _.ty.settings.defs.Level
+---@field ['index-out-of-bounds']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for calls to `final()` that type checkers cannot interpret.
@@ -604,7 +604,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['ineffective-final']? _.ty.settings.defs.Level
+---@field ['ineffective-final']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for classes definitions which will fail at runtime due to 'instance memory layout conflicts'.
@@ -700,7 +700,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['instance-layout-conflict']? _.ty.settings.defs.Level
+---@field ['instance-layout-conflict']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects call arguments whose type is not assignable to the corresponding typed parameter.
@@ -714,7 +714,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-argument-type']? _.ty.settings.defs.Level
+---@field ['invalid-argument-type']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for assignments where the type of the value is not [assignable to] the type of the assignee.
@@ -727,7 +727,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-assignment']? _.ty.settings.defs.Level
+---@field ['invalid-assignment']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for assignments to class variables from instances and assignments to instance-only attributes
@@ -750,7 +750,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-attribute-access']? _.ty.settings.defs.Level
+---@field ['invalid-attribute-access']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `await` being used with types that are not [Awaitable][awaitable-abc].
@@ -762,7 +762,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-await']? _.ty.settings.defs.Level
+---@field ['invalid-await']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for class definitions that have bases which will lead to exceptions at runtime.
@@ -775,7 +775,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-base']? _.ty.settings.defs.Level
+---@field ['invalid-base']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for expressions used in `with` statements that do not implement the context manager protocol.
@@ -787,7 +787,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-context-manager']? _.ty.settings.defs.Level
+---@field ['invalid-context-manager']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for invalid applications of the `@dataclass` decorator.
@@ -811,7 +811,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-dataclass']? _.ty.settings.defs.Level
+---@field ['invalid-dataclass']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for dataclass definitions where required positional-or-keyword fields are defined after
@@ -827,7 +827,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-dataclass-field-order']? _.ty.settings.defs.Level
+---@field ['invalid-dataclass-field-order']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for dataclass definitions that have both `frozen=True` and a custom `__setattr__` or
@@ -843,7 +843,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-dataclass-override']? _.ty.settings.defs.Level
+---@field ['invalid-dataclass-override']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks whether a dataclass's `__post_init__` method accepts the arguments passed by the generated
@@ -859,7 +859,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-dataclass-post-init']? _.ty.settings.defs.Level
+---@field ['invalid-dataclass-post-init']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for declarations where the inferred type of an existing symbol is not [assignable to] its
@@ -873,7 +873,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-declaration']? _.ty.settings.defs.Level
+---@field ['invalid-declaration']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for enum members that have explicit type annotations.
@@ -890,7 +890,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['invalid-enum-member-annotation']? _.ty.settings.defs.Level
+---@field ['invalid-enum-member-annotation']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for exception handlers that catch non-exception classes.
@@ -902,7 +902,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-exception-caught']? _.ty.settings.defs.Level
+---@field ['invalid-exception-caught']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for methods that are decorated with `@override` but do not override any method in a
@@ -916,7 +916,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-explicit-override']? _.ty.settings.defs.Level
+---@field ['invalid-explicit-override']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `return` statements where the value returned is inconsistent with the function's
@@ -930,7 +930,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-explicit-return']? _.ty.settings.defs.Level
+---@field ['invalid-explicit-return']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for dataclasses with invalid frozen inheritance:
@@ -945,7 +945,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-frozen-dataclass-subclass']? _.ty.settings.defs.Level
+---@field ['invalid-frozen-dataclass-subclass']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks whether a generator function's return annotation allows the generator object it produces.
@@ -962,7 +962,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-generator-return-type']? _.ty.settings.defs.Level
+---@field ['invalid-generator-return-type']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for the creation of invalid generic classes.
@@ -975,7 +975,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-generic-class']? _.ty.settings.defs.Level
+---@field ['invalid-generic-class']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for enum classes that are also generic.
@@ -989,7 +989,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-generic-enum']? _.ty.settings.defs.Level
+---@field ['invalid-generic-enum']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `type: ignore` and `ty: ignore` comments that are syntactically incorrect.
@@ -1001,7 +1001,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['invalid-ignore-comment']? _.ty.settings.defs.Level
+---@field ['invalid-ignore-comment']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects nonempty functions that can reach the end of their body and implicitly return `None`,
@@ -1024,7 +1024,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-implicit-return']? _.ty.settings.defs.Level
+---@field ['invalid-implicit-return']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects functions with stub-like bodies whose return-type annotations exclude `None`.
@@ -1053,7 +1053,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-implicit-return-in-function-with-stub-body']? _.ty.settings.defs.Level
+---@field ['invalid-implicit-return-in-function-with-stub-body']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for type variables from outer scopes in an explicit annotation of the `self` parameter of
@@ -1070,7 +1070,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-init-type-variable']? _.ty.settings.defs.Level
+---@field ['invalid-init-type-variable']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for parameters that appear to be attempting to use the legacy convention to specify that a
@@ -1095,7 +1095,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['invalid-legacy-positional-parameter']? _.ty.settings.defs.Level
+---@field ['invalid-legacy-positional-parameter']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for the creation of invalid legacy `TypeVar`s
@@ -1107,7 +1107,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-legacy-type-variable']? _.ty.settings.defs.Level
+---@field ['invalid-legacy-type-variable']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for invalid match patterns.
@@ -1122,7 +1122,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-match-pattern']? _.ty.settings.defs.Level
+---@field ['invalid-match-pattern']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for arguments to `metaclass=` that are invalid.
@@ -1135,7 +1135,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-metaclass']? _.ty.settings.defs.Level
+---@field ['invalid-metaclass']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for imports that fail when calling a module-level `__getattr__` function.
@@ -1148,7 +1148,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-module-getattr-call']? _.ty.settings.defs.Level
+---@field ['invalid-module-getattr-call']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for invalid definitions of `typing.NamedTuple` and `collections.namedtuple` classes.
@@ -1161,7 +1161,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-named-tuple']? _.ty.settings.defs.Level
+---@field ['invalid-named-tuple']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for subclass members that override inherited `NamedTuple` fields.
@@ -1174,7 +1174,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['invalid-named-tuple-override']? _.ty.settings.defs.Level
+---@field ['invalid-named-tuple-override']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for the creation of invalid `NewType`s
@@ -1186,7 +1186,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-newtype']? _.ty.settings.defs.Level
+---@field ['invalid-newtype']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for default values that can't be assigned to the parameter's annotated type.
@@ -1199,7 +1199,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-parameter-default']? _.ty.settings.defs.Level
+---@field ['invalid-parameter-default']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for the creation of invalid `ParamSpec`s
@@ -1211,7 +1211,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-paramspec']? _.ty.settings.defs.Level
+---@field ['invalid-paramspec']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for protocol classes that are invalid at runtime or do not satisfy the typing specification.
@@ -1224,7 +1224,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-protocol']? _.ty.settings.defs.Level
+---@field ['invalid-protocol']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `raise` statements that raise non-exceptions or use invalid causes for their raised
@@ -1239,7 +1239,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-raise']? _.ty.settings.defs.Level
+---@field ['invalid-raise']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects `super()` calls where:
@@ -1261,7 +1261,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-super-argument']? _.ty.settings.defs.Level
+---@field ['invalid-super-argument']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for string-literal annotations where the string cannot be parsed as a Python expression.
@@ -1278,7 +1278,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-syntax-in-forward-annotation']? _.ty.settings.defs.Level
+---@field ['invalid-syntax-in-forward-annotation']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for classes decorated with `@functools.total_ordering` that don't define any ordering method
@@ -1292,7 +1292,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-total-ordering']? _.ty.settings.defs.Level
+---@field ['invalid-total-ordering']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for the creation of invalid `TypeAliasType`s
@@ -1304,7 +1304,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-type-alias-type']? _.ty.settings.defs.Level
+---@field ['invalid-type-alias-type']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for invalid type arguments in explicit type specialization.
@@ -1318,7 +1318,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-type-arguments']? _.ty.settings.defs.Level
+---@field ['invalid-type-arguments']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for a value other than `False` assigned to the `TYPE_CHECKING` variable, or an annotation not
@@ -1335,7 +1335,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-type-checking-constant']? _.ty.settings.defs.Level
+---@field ['invalid-type-checking-constant']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for expressions that are used as [type expressions] but cannot validly be interpreted as
@@ -1348,7 +1348,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-type-form']? _.ty.settings.defs.Level
+---@field ['invalid-type-form']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for type guard functions without a first non-self-like non-keyword-only non-variadic
@@ -1364,7 +1364,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-type-guard-definition']? _.ty.settings.defs.Level
+---@field ['invalid-type-guard-definition']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for [type variables][type variable] whose bounds reference type variables.
@@ -1376,7 +1376,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-type-variable-bound']? _.ty.settings.defs.Level
+---@field ['invalid-type-variable-bound']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks that constrained [type variables] have at least two constraints and that none of their
@@ -1389,7 +1389,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-type-variable-constraints']? _.ty.settings.defs.Level
+---@field ['invalid-type-variable-constraints']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for [type variables] whose default type is not compatible with the type variable's bound or
@@ -1404,7 +1404,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-type-variable-default']? _.ty.settings.defs.Level
+---@field ['invalid-type-variable-default']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects invalid `TypedDict` field declarations.
@@ -1417,7 +1417,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-typed-dict-field']? _.ty.settings.defs.Level
+---@field ['invalid-typed-dict-field']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects errors in `TypedDict` class headers, such as unexpected arguments or invalid base classes.
@@ -1431,7 +1431,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-typed-dict-header']? _.ty.settings.defs.Level
+---@field ['invalid-typed-dict-header']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for invalid keys when accessing or assigning items on a `TypedDict`.
@@ -1445,7 +1445,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-typed-dict-key']? _.ty.settings.defs.Level
+---@field ['invalid-typed-dict-key']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects unsupported statements in `TypedDict` class bodies.
@@ -1467,7 +1467,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-typed-dict-statement']? _.ty.settings.defs.Level
+---@field ['invalid-typed-dict-statement']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects `yield` and `yield from` expressions where the 'yield' or 'send' type is incompatible with
@@ -1482,7 +1482,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['invalid-yield']? _.ty.settings.defs.Level
+---@field ['invalid-yield']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Reports invalid runtime checks against `Protocol` classes. This includes explicit calls
@@ -1497,7 +1497,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['isinstance-against-protocol']? _.ty.settings.defs.Level
+---@field ['isinstance-against-protocol']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Reports runtime checks against `TypedDict` classes. This includes explicit calls to
@@ -1510,7 +1510,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['isinstance-against-typed-dict']? _.ty.settings.defs.Level
+---@field ['isinstance-against-typed-dict']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects method overrides that rename a positional-or-keyword parameter or make it positional-only.
@@ -1523,7 +1523,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['lost-keyword-for-regular-parameter']? _.ty.settings.defs.Level
+---@field ['lost-keyword-for-regular-parameter']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks whether the class name passed to a functional enum constructor, such as `Enum`, `IntEnum`, or
@@ -1549,7 +1549,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['mismatched-enum-name']? _.ty.settings.defs.Level
+---@field ['mismatched-enum-name']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks whether the `typename` passed to `typing.NamedTuple` or `collections.namedtuple` differs from
@@ -1576,7 +1576,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['mismatched-namedtuple-name']? _.ty.settings.defs.Level
+---@field ['mismatched-namedtuple-name']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks whether the name passed to `NewType` differs from the assigned variable, or if ty cannot
@@ -1600,7 +1600,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['mismatched-newtype-name']? _.ty.settings.defs.Level
+---@field ['mismatched-newtype-name']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks whether the name passed to `ParamSpec` differs from the assigned variable, or if ty cannot
@@ -1624,7 +1624,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['mismatched-paramspec-name']? _.ty.settings.defs.Level
+---@field ['mismatched-paramspec-name']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `builtins.sentinel` and `typing_extensions.Sentinel` definitions whose `name` argument
@@ -1649,7 +1649,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['mismatched-sentinel-name']? _.ty.settings.defs.Level
+---@field ['mismatched-sentinel-name']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks whether the name passed to `TypeAliasType` differs from the assigned variable, or if ty
@@ -1672,7 +1672,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['mismatched-type-alias-name']? _.ty.settings.defs.Level
+---@field ['mismatched-type-alias-name']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks whether the name passed to the functional form of `TypedDict` differs from the assigned
@@ -1695,7 +1695,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['mismatched-typeddict-name']? _.ty.settings.defs.Level
+---@field ['mismatched-typeddict-name']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks whether the name passed to `TypeVar` differs from the assigned variable, or if ty cannot
@@ -1718,7 +1718,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['mismatched-typevar-name']? _.ty.settings.defs.Level
+---@field ['mismatched-typevar-name']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks whether the name passed to `TypeVarTuple` differs from the assigned variable, or if ty cannot
@@ -1741,7 +1741,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['mismatched-typevartuple-name']? _.ty.settings.defs.Level
+---@field ['mismatched-typevartuple-name']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `@final` or `@override` decorators applied to the wrong definition of an overloaded
@@ -1756,7 +1756,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['misplaced-overload-decorator']? _.ty.settings.defs.Level
+---@field ['misplaced-overload-decorator']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for missing required arguments in a call.
@@ -1768,7 +1768,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['missing-argument']? _.ty.settings.defs.Level
+---@field ['missing-argument']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for references to attributes that ty cannot find on the object's type.
@@ -1784,7 +1784,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['missing-attribute']? _.ty.settings.defs.Level
+---@field ['missing-attribute']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for imports from installable packages that the current project or PEP 723 script does not
@@ -1809,7 +1809,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['missing-direct-dependency']? _.ty.settings.defs.Level
+---@field ['missing-direct-dependency']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for names in a `from ... import ...` statement that ty cannot find in the resolved module.
@@ -1823,7 +1823,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['missing-module-member']? _.ty.settings.defs.Level
+---@field ['missing-module-member']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for overloaded functions and methods without a required implementation. An implementation can
@@ -1843,7 +1843,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['missing-overload-implementation']? _.ty.settings.defs.Level
+---@field ['missing-overload-implementation']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for methods that override a method or attribute in a superclass but are not decorated with
@@ -1861,7 +1861,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['missing-override-decorator']? _.ty.settings.defs.Level
+---@field ['missing-override-decorator']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for assignments to declared attributes that have no matching `__slots__` entry on the class
@@ -1894,7 +1894,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['missing-slot']? _.ty.settings.defs.Level
+---@field ['missing-slot']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for cases where failing to provide a type argument for a generic type leads to the type being
@@ -1910,7 +1910,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['missing-type-argument']? _.ty.settings.defs.Level
+---@field ['missing-type-argument']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects missing required keys when constructing `TypedDict` instances.
@@ -1923,7 +1923,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['missing-typed-dict-key']? _.ty.settings.defs.Level
+---@field ['missing-typed-dict-key']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for reads or deletions of attributes that are present on some members of a union and missing from others.
@@ -1935,7 +1935,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['missing-union-attribute']? _.ty.settings.defs.Level
+---@field ['missing-union-attribute']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for calls to an overloaded function that do not match any of the overloads.
@@ -1949,7 +1949,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['no-matching-overload']? _.ty.settings.defs.Level
+---@field ['no-matching-overload']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for class definitions that will fail due to non-callable `__init_subclass__` methods.
@@ -1962,7 +1962,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['non-callable-init-subclass']? _.ty.settings.defs.Level
+---@field ['non-callable-init-subclass']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects `match` statements that may not cover every possible subject value.
@@ -2016,7 +2016,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['non-exhaustive-match']? _.ty.settings.defs.Level
+---@field ['non-exhaustive-match']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Reports attempts to subscript `TypedDict` instances with a key of type `str`.
@@ -2032,7 +2032,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['non-literal-typed-dict-key']? _.ty.settings.defs.Level
+---@field ['non-literal-typed-dict-key']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for calls to non-callable objects.
@@ -2044,7 +2044,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['not-callable']? _.ty.settings.defs.Level
+---@field ['not-callable']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for objects that are not iterable but are used in a context that requires them to be.
@@ -2056,7 +2056,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['not-iterable']? _.ty.settings.defs.Level
+---@field ['not-iterable']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for subscripting objects that do not support subscripting.
@@ -2068,7 +2068,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['not-subscriptable']? _.ty.settings.defs.Level
+---@field ['not-subscriptable']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for methods on subclasses that override superclass methods decorated with `@final`.
@@ -2081,7 +2081,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['override-of-final-method']? _.ty.settings.defs.Level
+---@field ['override-of-final-method']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for class variables on subclasses that override a superclass variable that has been declared
@@ -2095,7 +2095,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['override-of-final-variable']? _.ty.settings.defs.Level
+---@field ['override-of-final-variable']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for calls which provide more than one argument for a single parameter.
@@ -2107,7 +2107,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['parameter-already-assigned']? _.ty.settings.defs.Level
+---@field ['parameter-already-assigned']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for keyword arguments in calls that match positional-only parameters of the callable.
@@ -2119,7 +2119,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['positional-only-parameter-as-kwarg']? _.ty.settings.defs.Level
+---@field ['positional-only-parameter-as-kwarg']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for possibly missing attributes.
@@ -2133,7 +2133,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['possibly-missing-attribute']? _.ty.settings.defs.Level
+---@field ['possibly-missing-attribute']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for implicit calls to possibly missing methods.
@@ -2146,7 +2146,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['possibly-missing-implicit-call']? _.ty.settings.defs.Level
+---@field ['possibly-missing-implicit-call']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for imports of symbols that may be missing.
@@ -2158,7 +2158,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['possibly-missing-import']? _.ty.settings.defs.Level
+---@field ['possibly-missing-import']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for accesses of submodules that might not've been imported.
@@ -2172,7 +2172,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['possibly-missing-submodule']? _.ty.settings.defs.Level
+---@field ['possibly-missing-submodule']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for references to names that are possibly not defined.
@@ -2184,7 +2184,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['possibly-unresolved-reference']? _.ty.settings.defs.Level
+---@field ['possibly-unresolved-reference']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for extra keyword arguments that Pydantic silently discards when a model uses
@@ -2198,7 +2198,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['pydantic-discarded-extra-argument']? _.ty.settings.defs.Level
+---@field ['pydantic-discarded-extra-argument']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for raw-strings in type annotation positions.
@@ -2210,7 +2210,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['raw-string-type-annotation']? _.ty.settings.defs.Level
+---@field ['raw-string-type-annotation']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects redundant `cast` calls where the value already has the target type.
@@ -2222,7 +2222,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['redundant-cast']? _.ty.settings.defs.Level
+---@field ['redundant-cast']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects boolean conditions where the condition can be statically inferred to be always true or
@@ -2249,7 +2249,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['redundant-condition']? _.ty.settings.defs.Level
+---@field ['redundant-condition']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects boolean conditions where the condition can be statically inferred to be always true or
@@ -2279,7 +2279,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['redundant-condition-strict']? _.ty.settings.defs.Level
+---@field ['redundant-condition-strict']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for redundant combinations of the `ClassVar` and `Final` type qualifiers.
@@ -2295,7 +2295,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['redundant-final-classvar']? _.ty.settings.defs.Level
+---@field ['redundant-final-classvar']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for renamed rules in `ty: ignore` and `type: ignore[ty:...]` comments.
@@ -2308,7 +2308,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['renamed-rule-in-ignore-comment']? _.ty.settings.defs.Level
+---@field ['renamed-rule-in-ignore-comment']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for type variables in nested generic classes or functions that shadow type variables from an
@@ -2321,7 +2321,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['shadowed-type-variable']? _.ty.settings.defs.Level
+---@field ['shadowed-type-variable']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for functions and methods with only one `@overload` declaration.
@@ -2335,7 +2335,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['single-overload']? _.ty.settings.defs.Level
+---@field ['single-overload']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Makes sure that the argument of `static_assert` is statically known to be true.
@@ -2348,7 +2348,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['static-assert-error']? _.ty.settings.defs.Level
+---@field ['static-assert-error']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for classes that inherit from a dataclass with `order=True`.
@@ -2366,7 +2366,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['subclass-of-dataclass-with-order']? _.ty.settings.defs.Level
+---@field ['subclass-of-dataclass-with-order']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for classes that subclass final classes.
@@ -2378,7 +2378,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['subclass-of-final-class']? _.ty.settings.defs.Level
+---@field ['subclass-of-final-class']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for calls to `super()` inside methods of `NamedTuple` classes.
@@ -2390,7 +2390,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['super-call-in-named-tuple-method']? _.ty.settings.defs.Level
+---@field ['super-call-in-named-tuple-method']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `TypeIs[T]` return annotations where `T` can overlap with the declared type of the
@@ -2434,7 +2434,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['suspicious-type-is-narrowing']? _.ty.settings.defs.Level
+---@field ['suspicious-type-is-narrowing']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for calls that pass more positional arguments than the callable can accept.
@@ -2446,7 +2446,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['too-many-positional-arguments']? _.ty.settings.defs.Level
+---@field ['too-many-positional-arguments']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects suspicious truthiness tests of `Callable`-typed values and unions of callable types.
@@ -2461,7 +2461,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['truthiness-test-of-callable']? _.ty.settings.defs.Level
+---@field ['truthiness-test-of-callable']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects boolean conditions where variables typed as `Iterable`, `Iterator`, `Generator` or similar
@@ -2478,7 +2478,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['truthiness-test-of-iterable']? _.ty.settings.defs.Level
+---@field ['truthiness-test-of-iterable']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects truthiness checks of unions with `None` whose non-`None` part can also be falsy, like an
@@ -2499,7 +2499,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['truthiness-test-of-none-union']? _.ty.settings.defs.Level
+---@field ['truthiness-test-of-none-union']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `assert_type()` and `assert_never()` calls where the actual type is not the same as the
@@ -2512,7 +2512,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['type-assertion-failure']? _.ty.settings.defs.Level
+---@field ['type-assertion-failure']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects invalid `super()` calls where implicit arguments like the enclosing class or first method
@@ -2527,7 +2527,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['unavailable-implicit-super-arguments']? _.ty.settings.defs.Level
+---@field ['unavailable-implicit-super-arguments']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for type variables that are used in a scope where they are not bound to any enclosing generic
@@ -2540,7 +2540,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['unbound-type-variable']? _.ty.settings.defs.Level
+---@field ['unbound-type-variable']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for calls to `reveal_type` without importing it.
@@ -2552,7 +2552,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['undefined-reveal']? _.ty.settings.defs.Level
+---@field ['undefined-reveal']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for keyword arguments in calls that don't match any parameter of the callable.
@@ -2564,7 +2564,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['unknown-argument']? _.ty.settings.defs.Level
+---@field ['unknown-argument']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `ty: ignore[code]` or `type: ignore[ty:code]` comments where `code` isn't a known lint
@@ -2578,7 +2578,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['unknown-rule-in-ignore-comment']? _.ty.settings.defs.Level
+---@field ['unknown-rule-in-ignore-comment']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Reports `TypedDict` constructions where an unknown key is or may be provided.
@@ -2591,7 +2591,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['unknown-typed-dict-constructor-key']? _.ty.settings.defs.Level
+---@field ['unknown-typed-dict-constructor-key']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects variables declared as `global` in an inner scope that have no explicit bindings or
@@ -2606,7 +2606,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['unresolved-global']? _.ty.settings.defs.Level
+---@field ['unresolved-global']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for references to names that are not defined.
@@ -2618,7 +2618,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['unresolved-reference']? _.ty.settings.defs.Level
+---@field ['unresolved-reference']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects variable assignments that unsoundly assign a type that is not a [subtype] of a variable's
@@ -2684,7 +2684,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['unsound-assignment']? _.ty.settings.defs.Level
+---@field ['unsound-assignment']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects `return` statements that unsoundly return a type that is not a [subtype] of the function's
@@ -2761,7 +2761,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['unsound-return']? _.ty.settings.defs.Level
+---@field ['unsound-return']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Detects `yield` and `yield from` expressions that unsoundly yield a type that is not a [subtype] of
@@ -2832,7 +2832,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['unsound-yield']? _.ty.settings.defs.Level
+---@field ['unsound-yield']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for class definitions that have bases which are unsupported by ty.
@@ -2846,7 +2846,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['unsupported-base']? _.ty.settings.defs.Level
+---@field ['unsupported-base']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for bool conversions where the object doesn't correctly implement `__bool__`.
@@ -2859,7 +2859,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['unsupported-bool-conversion']? _.ty.settings.defs.Level
+---@field ['unsupported-bool-conversion']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for dynamic class definitions (using `type()`) that have bases which are unsupported by ty.
@@ -2876,7 +2876,7 @@
 ---```lua
 ---default = 'ignore'
 ---```
----@field ['unsupported-dynamic-base']? _.ty.settings.defs.Level
+---@field ['unsupported-dynamic-base']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for binary expressions, comparisons, and unary expressions where the operands don't support
@@ -2889,7 +2889,7 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['unsupported-operator']? _.ty.settings.defs.Level
+---@field ['unsupported-operator']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for coroutines that are used as expression statements without being awaited.
@@ -2911,7 +2911,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['unused-coroutine']? _.ty.settings.defs.Level
+---@field ['unused-coroutine']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `ty: ignore` directives that are no longer applicable.
@@ -2924,7 +2924,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['unused-ignore-comment']? _.ty.settings.defs.Level
+---@field ['unused-ignore-comment']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for `type: ignore` directives that are no longer applicable.
@@ -2937,7 +2937,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['unused-type-ignore-comment']? _.ty.settings.defs.Level
+---@field ['unused-type-ignore-comment']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for various `@overload`-decorated functions that have non-stub bodies.
@@ -2952,7 +2952,7 @@
 ---```lua
 ---default = 'warn'
 ---```
----@field ['useless-overload-body']? _.ty.settings.defs.Level
+---@field ['useless-overload-body']? _.ty.defs.Level
 ---**What it does**
 ---
 ---Checks for a step size of zero in slices when the operation is known to fail.
@@ -2964,15 +2964,15 @@
 ---```lua
 ---default = 'error'
 ---```
----@field ['zero-stepsize-in-slice']? _.ty.settings.defs.Level
+---@field ['zero-stepsize-in-slice']? _.ty.defs.Level
 
 
 
----@alias _.ty.settings.defs.ReturnTypeInference 'never' | 'always'
+---@alias _.ty.defs.ReturnTypeInference 'never' | 'always'
 
 
 
----@class (exact) _.ty.settings.defs.AnalysisOptions
+---@class (exact) _.ty.defs.AnalysisOptions
 ---A list of module glob patterns for which `import-not-found` and
 ---`missing-module-member` diagnostics should be suppressed.
 ---For `from pkg import name`, ty matches against `pkg` if the module cannot be resolved,
@@ -3040,7 +3040,7 @@
 ---```lua
 ---default = 'never'
 ---```
----@field ['return-type-inference']? _.ty.settings.defs.ReturnTypeInference
+---@field ['return-type-inference']? _.ty.defs.ReturnTypeInference
 ---Configure ty's behavior regarding type inference and narrowing of equality
 ---checks. Defaults to `false`.
 ---
@@ -3147,15 +3147,15 @@
 
 
 
----@alias _.ty.settings.defs.PythonPlatform string | 'all' | 'darwin' | 'linux' | 'win32'
+---@alias _.ty.defs.PythonPlatform string | 'all' | 'darwin' | 'linux' | 'win32'
 
 
 
----@alias _.ty.settings.defs.SupportedPythonVersion '3.7' | '3.8' | '3.9' | '3.10' | '3.11' | '3.12' | '3.13' | '3.14' | '3.15'
+---@alias _.ty.defs.SupportedPythonVersion '3.7' | '3.8' | '3.9' | '3.10' | '3.11' | '3.12' | '3.13' | '3.14' | '3.15'
 
 
 
----@class (exact) _.ty.settings.defs.EnvironmentOptions
+---@class (exact) _.ty.defs.EnvironmentOptions
 ---User-provided paths that should take first priority in module resolution.
 ---
 ---This is an advanced option that should usually only be used for first-party or third-party
@@ -3168,7 +3168,7 @@
 ---```lua
 ---default = []
 ---```
----@field ['extra-paths']? _.ty.settings.defs.RelativePathBuf[]
+---@field ['extra-paths']? _.ty.defs.RelativePathBuf[]
 ---Path to your project's Python environment or interpreter.
 ---
 ---ty uses the `site-packages` directory of your project's Python environment
@@ -3196,7 +3196,7 @@
 ---```lua
 ---default = nil
 ---```
----@field python? _.ty.settings.defs.RelativePathBuf
+---@field python? _.ty.defs.RelativePathBuf
 ---Specifies the target platform that will be used to analyze the source code.
 ---If specified, ty will understand conditions based on comparisons with `sys.platform`, such
 ---as are commonly found in typeshed to reflect the differing contents of the standard library across platforms.
@@ -3212,7 +3212,7 @@
 ---```lua
 ---default = <current-platform>
 ---```
----@field ['python-platform']? _.ty.settings.defs.PythonPlatform
+---@field ['python-platform']? _.ty.defs.PythonPlatform
 ---Specifies the version of Python that will be used to analyze the source code.
 ---The version should be specified as a string in the format `M.m` where `M` is the major version
 ---and `m` is the minor (e.g. `'3.7'` or `'3.12'`).
@@ -3241,7 +3241,7 @@
 ---```lua
 ---default = '3.15'
 ---```
----@field ['python-version']? _.ty.settings.defs.SupportedPythonVersion
+---@field ['python-version']? _.ty.defs.SupportedPythonVersion
 ---The root paths of the project, used for finding first-party modules.
 ---
 ---Accepts a list of directory paths searched in priority order (first has highest priority).
@@ -3260,7 +3260,7 @@
 ---```lua
 ---default = nil
 ---```
----@field root? _.ty.settings.defs.RelativePathBuf[]
+---@field root? _.ty.defs.RelativePathBuf[]
 ---Optional path to a 'typeshed' directory on disk for us to use for standard-library types.
 ---If this is not provided, we will fallback to our vendored typeshed stubs for the stdlib,
 ---bundled as a zip file in the binary
@@ -3268,11 +3268,11 @@
 ---```lua
 ---default = nil
 ---```
----@field typeshed? _.ty.settings.defs.RelativePathBuf
+---@field typeshed? _.ty.defs.RelativePathBuf
 
 
 
----@class (exact) _.ty.settings.defs.OverrideOptions
+---@class (exact) _.ty.defs.OverrideOptions
 ---A list of file and directory patterns to exclude from this override.
 ---
 ---Patterns follow a syntax similar to `.gitignore`.
@@ -3305,8 +3305,8 @@
 ---```lua
 ---default = {}
 ---```
----@field rules? _.ty.settings.defs.Rules
----@field analysis? _.ty.settings.defs.AnalysisOptions
+---@field rules? _.ty.defs.Rules
+---@field analysis? _.ty.defs.AnalysisOptions
 
 
 
@@ -3316,19 +3316,19 @@
 ---files or directories. Multiple overrides can match the same file, with
 ---later overrides take precedence. Override rules take precedence over global
 ---rules for matching files.
----@alias _.ty.settings.defs.OverridesOptions _.ty.settings.defs.OverrideOptions[]
+---@alias _.ty.defs.OverridesOptions _.ty.defs.OverrideOptions[]
 
 
 
----@alias _.ty.settings.defs.ProjectManager 'none' | 'uv'
+---@alias _.ty.defs.ProjectManager 'none' | 'uv'
 
 
 
----@alias _.ty.settings.defs.ScriptProjectManager 'none' | 'uv'
+---@alias _.ty.defs.ScriptProjectManager 'none' | 'uv'
 
 
 
----@class (exact) _.ty.settings.defs.ProjectManagerOptions
+---@class (exact) _.ty.defs.ProjectManagerOptions
 ---The project manager to use for discovering the project's workspace and Python environment.
 ---
 ---This setting is in preview and may change between ty releases.
@@ -3343,7 +3343,7 @@
 ---as untrusted, ty discovers the project without running uv.
 ---
 ---**Default value**: `'none'`
----@field project? _.ty.settings.defs.ProjectManager
+---@field project? _.ty.defs.ProjectManager
 ---The project manager to use for scripts with PEP 723 inline metadata.
 ---
 ---This setting is in preview and may change between ty releases.
@@ -3366,11 +3366,11 @@
 ---```lua
 ---default = 'none'
 ---```
----@field script? _.ty.settings.defs.ScriptProjectManager
+---@field script? _.ty.defs.ScriptProjectManager
 
 
 
----@class (exact) _.ty.settings.defs.SrcOptions
+---@class (exact) _.ty.defs.SrcOptions
 ---A list of file and directory patterns to exclude from type checking.
 ---
 ---Patterns follow a syntax similar to `.gitignore`:
@@ -3466,7 +3466,7 @@
 
 
 
----@alias _.ty.settings.defs.OutputFormat
+---@alias _.ty.defs.OutputFormat
 ---The default full mode will print `pretty` diagnostics.
 ---
 ---That is, color will be used when printing to a `tty`.
@@ -3499,7 +3499,7 @@
 
 
 
----@class (exact) _.ty.settings.defs.TerminalOptions
+---@class (exact) _.ty.defs.TerminalOptions
 ---Use exit code 1, even if all diagnostics only had `warning` severity.
 ---
 ---```lua
@@ -3511,11 +3511,11 @@
 ---```lua
 ---default = 'full'
 ---```
----@field ['output-format']? _.ty.settings.defs.OutputFormat
+---@field ['output-format']? _.ty.defs.OutputFormat
 
 
 
----@class (exact) _.ty.settings.ty.Configuration
+---@class (exact) _.ty.settings.Ty.Configuration
 ---Path to the JSON file that records existing lint diagnostics for this project.
 ---Relative paths are resolved against the project root. Use `ty check --update-baseline`
 ---to create or update the file.
@@ -3525,19 +3525,19 @@
 ---```lua
 ---default = nil
 ---```
----@field baseline? _.ty.settings.defs.RelativePathBuf
----@field rules? _.ty.settings.defs.Rules
----@field analysis? _.ty.settings.defs.AnalysisOptions
----@field environment? _.ty.settings.defs.EnvironmentOptions
----@field overrides? _.ty.settings.defs.OverridesOptions
----@field ['project-manager']? _.ty.settings.defs.ProjectManagerOptions
----@field src? _.ty.settings.defs.SrcOptions
----@field terminal? _.ty.settings.defs.TerminalOptions
+---@field baseline? _.ty.defs.RelativePathBuf
+---@field rules? _.ty.defs.Rules
+---@field analysis? _.ty.defs.AnalysisOptions
+---@field environment? _.ty.defs.EnvironmentOptions
+---@field overrides? _.ty.defs.OverridesOptions
+---@field ['project-manager']? _.ty.defs.ProjectManagerOptions
+---@field src? _.ty.defs.SrcOptions
+---@field terminal? _.ty.defs.TerminalOptions
 
 
 
 ---These settings control the inline hints that ty provides in an editor.
----@class (exact) _.ty.settings.ty.InlayHints
+---@class (exact) _.ty.settings.Ty.InlayHints
 ---Whether to show the types of variables as inline hints.
 ---
 ---```lua
@@ -3554,7 +3554,7 @@
 
 
 ---These settings control how code completions offered by ty work.
----@class (exact) _.ty.settings.ty.Completions
+---@class (exact) _.ty.settings.Ty.Completions
 ---Whether to include auto-import suggestions in code completions. That is, code completions will
 ---include symbols not currently in scope but available in your environment.
 ---
@@ -3572,7 +3572,7 @@
 
 
 
----@class (exact) _.ty.settings.ty
+---@class (exact) _.ty.settings.Ty
 ---In-editor configuration of ty's settings. The inline settings always take precedence over the settings from configuration files,
 ---including the configuration specified with [`configurationFile`](#configurationfile).
 ---
@@ -3581,7 +3581,7 @@
 ---```lua
 ---default = nil
 ---```
----@field configuration? _.ty.settings.ty.Configuration
+---@field configuration? _.ty.settings.Ty.Configuration
 ---The path to a `ty.toml` configuration file. ty will use the specified configuration over any automatically discovered configuration.
 ---ty will expand a tilde `~` at the start of a string to the user's home directory, as well as variables like `$A` or `${A}`.
 ---
@@ -3622,14 +3622,14 @@
 ---default = true
 ---```
 ---@field showSyntaxErrors? boolean
----@field inlayHints? _.ty.settings.ty.InlayHints
----@field completions? _.ty.settings.ty.Completions
+---@field inlayHints? _.ty.settings.Ty.InlayHints
+---@field completions? _.ty.settings.Ty.Completions
 
 
 
 ---Editor settings
 ---@class (exact) ty.settings
----@field ty? _.ty.settings.ty
+---@field ty? _.ty.settings.Ty
 
 
 

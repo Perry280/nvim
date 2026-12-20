@@ -32,7 +32,13 @@ end
 
 ---@return string?
 local function user_sysroot_src()
-    return vim.tbl_get(vim.lsp.config['rust_analyzer'], 'settings', 'rust-analyzer', 'cargo', 'sysrootSrc')
+    return vim.tbl_get(
+        vim.lsp.config['rust_analyzer'],
+        'settings',
+        'rust-analyzer',
+        'cargo',
+        'sysrootSrc'
+    )
 end
 
 ---@type { [string]: string | false }
@@ -40,16 +46,25 @@ local sysroot_cache = {}
 
 ---@return string?
 local function default_sysroot_src()
-    local sysroot = vim.tbl_get(vim.lsp.config['rust_analyzer'], 'settings', 'rust-analyzer', 'cargo', 'sysroot')
+    local sysroot = vim.tbl_get(
+        vim.lsp.config['rust_analyzer'],
+        'settings',
+        'rust-analyzer',
+        'cargo',
+        'sysroot'
+    )
+
     if not sysroot then
         local cwd = vim.fn.getcwd()
         if sysroot_cache[cwd] == nil then
             local ok, result = pcall(function()
-                return vim
-                    .system({ 'rustc', '--print', 'sysroot' }, { text = true, env = { RUSTUP_AUTO_INSTALL = '0' } })
-                    :wait()
+                return vim.system({ 'rustc', '--print', 'sysroot' }, {
+                    text = true,
+                    env = { RUSTUP_AUTO_INSTALL = '0' }
+                }):wait()
             end)
-            sysroot_cache[cwd] = ok and result.code == 0 and result.stdout and vim.trim(result.stdout) or false
+            sysroot_cache[cwd] = ok and result.code == 0 and result.stdout and
+                vim.trim(result.stdout) or false
         end
         sysroot = sysroot_cache[cwd] or nil
     end
@@ -179,7 +194,7 @@ return {
         end
 
         vim.lsp.commands['rust-analyzer.runSingle'] = function(command)
-            ---@type rust_analyzer.CargoRunnableArgs
+            ---@type rust_analyzer.defs.CargoRunnableArgs
             local r_args = command.arguments[1].args
             local cmd = { 'cargo', unpack(r_args.cargoArgs) }
 

@@ -5,7 +5,8 @@ local function switch_source_header(bufnr, client)
 
     if not client or not client:supports_method(method_name --[[@as LspMethod]]) then
         vim.notify(
-            ('[clangd] Method %s is not supported by any servers active on the current buffer'):format(method_name)
+            ('[clangd] Method %s is not supported by any servers active on the current buffer')
+            :format(method_name)
         )
         return
     end

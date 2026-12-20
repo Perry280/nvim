@@ -2136,7 +2136,7 @@
 
 
 
----@class rust_analyzer.CargoRunnableArgs
+---@class rust_analyzer.defs.CargoRunnableArgs
 ---Arguments to pass to cargo.
 ---@field cargoArgs string[]
 ---The working directory to run the command in.

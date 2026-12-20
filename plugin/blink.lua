@@ -20,7 +20,10 @@ cmp.setup({
         menu = {
             draw = {
                 treesitter = { 'lsp', },
-                columns = { { 'label', 'label_description', gap = 1 }, { 'kind_icon', gap = 1, 'kind' } },
+                columns = {
+                    { 'label',     'label_description', gap = 1 },
+                    { 'kind_icon', gap = 1,             'kind' }
+                },
             },
         },
         documentation = { auto_show = true },
