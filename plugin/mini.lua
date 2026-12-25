@@ -128,6 +128,41 @@ if active_plugins.visits then
     set('n', '<C-p>', function()
         MiniVisits.iterate_paths('backward', nil, { filter = label, wrap = true, })
     end, { desc = 'MiniVisits: Previous labeled buffer', })
+
+    local function short_path(path, cwd)
+        cwd = cwd or vim.fn.getcwd()
+        -- Ensure `cwd` is treated as directory path (to not match similar prefix)
+        cwd = cwd:sub(-1) == '/' and cwd or (cwd .. '/')
+        if vim.startswith(path, cwd) then return path:sub(cwd:len() + 1) end
+        local res = vim.fn.fnamemodify(path, ':~')
+        if _G.on_windows then res = res:gsub('\\', '/') end
+        return res
+    end
+
+    local function remove_selected_path(cwd, opts)
+        local paths = MiniVisits.list_paths(cwd, opts)
+        local cwd_to_short = cwd == '' and vim.fn.getcwd() or cwd
+        local items = vim.tbl_map(function(path)
+            return {
+                path = path,
+                text = short_path(path, cwd_to_short)
+            }
+        end, paths)
+        local select_opts = {
+            prompt = 'Remove a path',
+            format_item = function(item) return item.text end
+        }
+        local on_choice = function(item)
+            if item == nil then return end
+            MiniVisits.remove_label(label, item.path)
+        end
+
+        vim.ui.select(items, select_opts, on_choice)
+    end
+
+    set('n', '<leader>vR', function()
+        remove_selected_path(nil, { filter = label, })
+    end, { desc = 'MiniVisits: Remove label from selected buffer buffers', })
 end
 
 if active_plugins.icons then

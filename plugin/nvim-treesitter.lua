@@ -85,7 +85,7 @@ vim.api.nvim_create_autocmd('FileType', {
         -- set({ 'n', 'x', 'o' }, '[C', function() move.goto_previous_end('@class.outer') end, { buf = buf, desc = 'TS: Go to previous class end', })
 
         -- set({ 'x', 'o' }, 'aa', function() select_textobject('@parameter.outer') end, { buf = buf, desc = 'TS: Select parameter outer', })
-        set({ 'x', 'o' }, 'ia', function() select_textobject('@parameter.inner') end, { buf = buf, desc = 'TS: Select parameter inner', })
+        -- set({ 'x', 'o' }, 'ia', function() select_textobject('@parameter.inner') end, { buf = buf, desc = 'TS: Select parameter inner', })
 
         set({ 'x', 'o' }, 'as', function() select_textobject('@local.scope', 'locals') end, { buf = buf, desc = 'TS: Select local scope', })
         set({ 'n', 'x', 'o' }, ']s', function() move.goto_next_start('@local.scope', 'locals') end, { buf = buf, desc = 'TS: Go to next local scope', })
