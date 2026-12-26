@@ -65,6 +65,11 @@ set('i', '<M-i>', '<C-o>_', { desc = 'Jump to start of the line' })
 set('c', '<M-w>', '<S-Right>', { desc = 'Jump to next word' })
 set('c', '<M-b>', '<S-Left>', { desc = 'Jump to previous word' })
 
+set({ 'n', 'x' }, '<leader>m', function()
+    local word = vim.fn.expand('<cword>')
+    vim.cmd.Man(word)
+end)
+
 -- Terminal
 set('t', '<C-q>', '<C-\\><C-N>', { desc = 'Switch to normal mode' })
 

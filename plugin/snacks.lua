@@ -48,7 +48,20 @@ local opts = {
         animate = { enabled = false, },
         -- scope = { underline = true, }
     },
-    picker = { enabled = true, },
+    picker = {
+        enabled = true,
+        sources = {
+            man = {
+                transform = function(item)
+                    item.text = item.ref
+                    return item
+                end,
+
+                matcher = { sort_empty = true },
+                sort = { fields = { 'score:desc', 'page', 'section', 'idx', }, },
+            },
+        },
+    },
     quickfile = {
         enabled = true,
         exclude = {},
@@ -108,7 +121,6 @@ if opts.picker.enabled then
             layout = { width = 1 / 3, },
         },
     }
-    local floating_win = { win = { input = { keys = nil, }, }, }
 
     set('n', '<leader>ff', function()
         SP.smart({ multi = { "files", }, })
@@ -130,39 +142,53 @@ if opts.picker.enabled then
         SP.diagnostics(horizontal_win)
     end, { desc = 'Snacks: Diagnostics in workspace', })
 
-    set('n', '<leader>fG', function()
-        SP.git_status(floating_win)
-    end, { desc = 'Snacks: Git status', })
+    set('n', '<leader>fG', SP.git_status, { desc = 'Snacks: Git status', })
+
+    local man_sort = {
+        fields = { 'score:page', 'score:section', },
+    }
+
+    -- {
+    --   desc = "networking constants and support functions",
+    --   idx = 2,
+    --   match_tick = 1,
+    --   page = "Socket",
+    --   ref = "Socket(3perl)",
+    --   score = 16,
+    --   section = "3perl",
+    --   text = "Socket (3perl)       - networking constants and support functions"
+    -- }
+
+
+    set('n', '<leader>fm', SP.man, { desc = 'Snacks: Man pages', })
 end
 
 if opts.terminal.enabled then
     local size = require('utils').windows.fallback_window_size
-    local horizontal_term_opts = {
+    local term_opts = {
+        auto_close = true,
+        auto_insert = false,
+        interactive = false,
+        start_insert = true,
+    }
+    local horizontal_win_opts = {
         win = {
             height = size,
         },
-        start_insert = true,
-        auto_insert = false,
-        auto_close = true,
-        interactive = false,
     }
     local vertical_term_opts = {
         win = {
             width = size,
             position = 'right',
         },
-        start_insert = true,
-        auto_insert = false,
-        auto_close = true,
-        interactive = false,
     }
     local ST_open = Snacks.terminal.open
 
     set('n', '<leader>th', function()
-        ST_open(nil, horizontal_term_opts)
+        ST_open(nil, vim.tbl_deep_extend('force', term_opts, horizontal_win_opts))
     end, { desc = 'Snacks: Horizonal terminal', })
 
     set('n', '<leader>tv', function()
-        ST_open(nil, vertical_term_opts)
+        ST_open(nil, vim.tbl_deep_extend('force', term_opts, vertical_term_opts))
     end, { desc = 'Snacks: Vertical terminal', })
 end
