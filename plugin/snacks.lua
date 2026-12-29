@@ -56,7 +56,6 @@ local opts = {
                     item.text = item.ref
                     return item
                 end,
-
                 matcher = { sort_empty = true },
                 sort = { fields = { 'score:desc', 'page', 'section', 'idx', }, },
             },
@@ -101,10 +100,9 @@ if opts.explorer.enabled then
         },
     }
 
-    set('n', '<leader>fe', function() SE.open(snacks_explorer_opts) end,
-        {
-            desc = 'Snacks: explorer',
-        })
+    set('n', '<leader>fe', function()
+        SE.open(snacks_explorer_opts)
+    end, { desc = 'Snacks: explorer', })
 end
 
 if opts.picker.enabled then
@@ -143,23 +141,6 @@ if opts.picker.enabled then
     end, { desc = 'Snacks: Diagnostics in workspace', })
 
     set('n', '<leader>fG', SP.git_status, { desc = 'Snacks: Git status', })
-
-    local man_sort = {
-        fields = { 'score:page', 'score:section', },
-    }
-
-    -- {
-    --   desc = "networking constants and support functions",
-    --   idx = 2,
-    --   match_tick = 1,
-    --   page = "Socket",
-    --   ref = "Socket(3perl)",
-    --   score = 16,
-    --   section = "3perl",
-    --   text = "Socket (3perl)       - networking constants and support functions"
-    -- }
-
-
     set('n', '<leader>fm', SP.man, { desc = 'Snacks: Man pages', })
 end
 

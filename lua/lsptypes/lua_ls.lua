@@ -749,7 +749,7 @@
 ---default = 'None'
 ---```
 ---@field ['global-element']? _.lua_ls.defs.Diagnostics.FileStatus
----Enable cannot use global variables （ `_ENV` is set to `nil`） diagnostics.
+---Enable diagnostics for using global variables when `_ENV` is set to `nil`.
 ---
 ---```lua
 ---default = 'Any'
@@ -1164,7 +1164,7 @@
 ---default = 'Warning'
 ---```
 ---@field ['global-element']? _.lua_ls.defs.Diagnostics.Severity
----Enable cannot use global variables （ `_ENV` is set to `nil`） diagnostics.
+---Enable diagnostics for using global variables when `_ENV` is set to `nil`.
 ---
 ---```lua
 ---default = 'Warning'
@@ -1545,21 +1545,21 @@
 
 ---@class (exact) _.lua_ls.settings.Lua.Doc
 ---Treat specific field names as package, e.g. `m_*` means `XXX.m_id` and `XXX.m_type` are package,
----witch can only be accessed in the file where the definition is located.
+---which can only be accessed in the file where the definition is located.
 ---
 ---```lua
 ---default = {}
 ---```
 ---@field packageName? string[]
 ---Treat specific field names as private, e.g. `m_*` means `XXX.m_id` and `XXX.m_type` are private,
----witch can only be accessed in the class where the definition is located.
+---which can only be accessed in the class where the definition is located.
 ---
 ---```lua
 ---default = {}
 ---```
 ---@field privateName? string[]
 ---Treat specific field names as protected, e.g. `m_*` means `XXX.m_id` and `XXX.m_type` are protected,
----witch can only be accessed in the class where the definition is located and its subclasses.
+---which can only be accessed in the class where the definition is located and its subclasses.
 ---
 ---```lua
 ---default = {}

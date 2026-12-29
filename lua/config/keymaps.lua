@@ -1,30 +1,13 @@
 local set = require('utils').keys.set
 
-if not _G.user_is_root then
-    set('n', '<leader>P', function()
-        vim.pack.update(nil, { offline = true })
-    end, { desc = 'View installed packages' })
-
-    set('n', '<leader>U', vim.pack.update, { desc = 'Update installed packages' })
-
-    vim.api.nvim_create_autocmd('FileType', {
-        pattern = 'nvim-pack',
-        callback = function(args)
-            local bufnr = args.buf
-            set('n', 'Q', vim.cmd.quit, { buf = bufnr, })
-            set('n', 'U', vim.cmd.write, { buf = bufnr, })
-        end
-    })
-end
-
 set('n', '<leader>R', vim.cmd.restart, { desc = 'Restart' })
 
 set('n', '<leader>s', vim.cmd.wall, { desc = 'Save' })
 set('n', '<leader>q', vim.cmd.xall, { desc = 'Save and quit' })
 set('n', '<leader>bd', vim.cmd.bdelete, { desc = 'Delete current buffer from the buffer list' })
-set('n', '<leader>bw', vim.cmd.bwipeout, { desc = 'Copmletely delete current buffer' })
-set('n', 'ì', vim.cmd.nohlsearch, { desc = 'Turn off highlight' })
-set('n', '<leader>^', vim.cmd.checkhealth, { desc = 'Open checkhealth' })
+set('n', '<leader>bw', vim.cmd.bwipeout, { desc = 'Completely delete current buffer' })
+set('n', '<Esc>', vim.cmd.nohlsearch, { desc = 'Turn off search highlight' })
+-- set('n', '<F2>', vim.cmd.checkhealth, { desc = 'Open checkhealth' })
 
 set('n', 'n', 'nzzzv', { desc = 'Next pattern searched and center' })
 set('n', 'N', 'Nzzzv', { desc = 'Previous pattern searched and center' })
@@ -66,9 +49,10 @@ set('c', '<M-w>', '<S-Right>', { desc = 'Jump to next word' })
 set('c', '<M-b>', '<S-Left>', { desc = 'Jump to previous word' })
 
 set({ 'n', 'x' }, '<leader>m', function()
-    local word = vim.fn.expand('<cword>')
-    vim.cmd.Man(word)
-end)
+    vim.cmd.Man(vim.fn.expand('<cword>'))
+end, { desc = 'Open man page of the word under cursor' })
+
+set('n', '<leader>M', vim.cmd.make, { desc = 'Run make' })
 
 -- Terminal
 set('t', '<C-q>', '<C-\\><C-N>', { desc = 'Switch to normal mode' })
@@ -91,4 +75,21 @@ if _G.user_is_root then
     set('n', '<leader>tf', function()
         open_term('floating')
     end, { desc = 'Open terminal in a new floating window', })
+end
+
+if not _G.user_is_root then
+    set('n', '<leader>P', function()
+        vim.pack.update(nil, { offline = true })
+    end, { desc = 'View installed packages' })
+
+    set('n', '<leader>U', vim.pack.update, { desc = 'Update installed packages' })
+
+    vim.api.nvim_create_autocmd('FileType', {
+        pattern = 'nvim-pack',
+        callback = function(args)
+            local bufnr = args.buf
+            set('n', 'Q', vim.cmd.quit, { buf = bufnr, })
+            set('n', 'U', vim.cmd.write, { buf = bufnr, })
+        end
+    })
 end

@@ -7,7 +7,6 @@ _G.is_terminal_emulator = vim.uv.os_uname().sysname ~= 'Linux' or
     (vim.env.TERM ~= nil and vim.env.TERM ~= 'linux')
 
 require('config')
-require('autocmd')
 require('lsp')
 
 vim.lsp.enable({

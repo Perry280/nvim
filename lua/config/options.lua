@@ -2,12 +2,12 @@ local g = vim.g
 local o = vim.o
 
 
+g.mapleader                = ' '
+g.maplocalleader           = '\\'
+
 g.filetype_h               = 'c'
 g.c_functions              = true
 g.c_function_pointers      = true
-
-g.mapleader                = ' '
-g.maplocalleader           = '\\'
 
 g.loaded_node_provider     = 0
 g.loaded_perl_provider     = 0
@@ -25,9 +25,6 @@ g.loaded_tutor_mode_plugin = 1
 g.loaded_zipPlugin         = 1
 g.loaded_nvim_zip_plugin   = 1
 g.loaded_spellfile_plugin  = 1
-
--- o.shada                  = ''
--- o.shadafile              = 'NONE'
 
 o.updatetime               = 100
 
@@ -52,11 +49,11 @@ o.signcolumn               = 'yes:1'
 
 o.termguicolors            = _G.is_terminal_emulator
 
-o.winborder                = 'none'
+o.winborder                = 'rounded'
 o.fillchars                = 'eob: '
 
 o.scrolloff                = 20
-o.sidescrolloff            = 10
+o.sidescrolloff            = 20
 o.splitbelow               = true
 o.splitright               = true
 
@@ -73,8 +70,6 @@ o.shiftwidth               = 4
 o.breakindent              = true
 o.smartindent              = true
 o.cindent                  = true
--- o.cinoptions               =
--- '>s,e0,n0,f0,{0,}0,^0,L-1,:s,=s,l0,b0,gs,hs,N0,E0,ps,ts,is,+s,c3,C0,/0,(2s,us,U0,w0,W0,k0,m0,j0,J0,)20,*70,#0,P0'
 o.formatoptions            = 'tcqnj'
 o.wrap                     = false
 o.syntax                   = 'ON'

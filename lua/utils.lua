@@ -37,7 +37,7 @@ function M.log.trim(max_size)
 
     for name, type in vim.fs.dir(state_dir) do
         if type == 'file' and name:match('%.log$') then
-            local path = state_dir .. '/' .. name
+            local path = ('%s/%s'):format(state_dir, name)
             local stat = vim.uv.fs_stat(path)
 
             if stat and stat.size > max_size then
@@ -86,18 +86,19 @@ end
 
 ---@alias TerminalPosition 'horizontal' | 'vertical' | 'floating'
 
+local win_config_fn = {
+    horizontal = horizontal_window_config,
+    vertical = vertical_window_config,
+    floating = floating_window_config,
+}
+
 ---@param position TerminalPosition
 ---@param size? number
 function M.terminal.open_term(position, size)
-    local win_config_functions = {
-        horizontal = horizontal_window_config,
-        vertical = vertical_window_config,
-        floating = floating_window_config,
-    }
-
-    assert(win_config_functions[position] ~= nil, 'utils: terminal.open_term: Invalid position.')
-
-    local win_config = win_config_functions[position](size)
+    local win_config = assert(
+        win_config_fn[position],
+        'utils: terminal.open_term: Invalid position.'
+    )(size)
 
     local bufnr = vim.api.nvim_create_buf(false, false)
     if bufnr == 0 then
@@ -131,7 +132,7 @@ end
 
 ---@param langs string[]
 ---@param ft string
----@return string | nil
+---@return string?
 function M.treesitter.lang_for(langs, ft)
     local lang = vim.treesitter.language.get_lang(ft)
     return (lang and vim.list_contains(langs, lang)) and lang or nil
@@ -155,16 +156,13 @@ local function compute_size(position, size)
     }
 
     assert(size > 0, 'utils: compute_size: Window size must be greater than 0.')
-    assert(available_space[position] ~= nil, 'utils: compute_size: Invalid direction.')
+    local pos = assert(available_space[position], 'utils: compute_size: Invalid direction.')
 
 
     if size < 1 then
-        return math.floor(available_space[position] * size)
+        return math.floor(pos * size)
     else
-        assert(
-            size <= available_space[position],
-            'utils: compute_size: Requested window size is too large.'
-        )
+        assert(size <= pos, 'utils: compute_size: Requested window size is too large.')
         return math.floor(size)
     end
 end

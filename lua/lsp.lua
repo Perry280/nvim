@@ -1,6 +1,7 @@
+require('diagnostic')
+
 local lsp = vim.lsp
 local buf = vim.lsp.buf
-local diagnostic = vim.diagnostic
 
 local set = require('utils').keys.set
 
@@ -33,7 +34,7 @@ local method_config = {
                 if cl_enabled then
                     cl.run(cl_opts)
                 end
-            end, { buf = bufnr, desc = 'LSP: toggle code lens' })
+            end, { buf = bufnr, desc = 'LSP: Toggle code lens' })
         end,
     },
     {
@@ -76,9 +77,8 @@ local method_config = {
         method = 'textDocument/foldingRange',
         enabled = false,
         config = function(_, _)
-            local win = vim.api.nvim_get_current_win()
-            vim.wo[win][0].foldexpr = vim.lsp.foldexpr
-            vim.wo[win][0].foldmethod = 'expr'
+            vim.wo[0][0].foldexpr = vim.lsp.foldexpr
+            vim.wo[0][0].foldmethod = 'expr'
         end,
     },
     {
@@ -210,46 +210,3 @@ vim.api.nvim_create_autocmd("LspAttach", {
         end
     end,
 })
-
-diagnostic.config({
-    signs = {
-        text = _G.is_terminal_emulator and {
-            [diagnostic.severity.ERROR] = '󰅚',
-            [diagnostic.severity.WARN]  = '󰀪',
-            [diagnostic.severity.INFO]  = '󰋽',
-            [diagnostic.severity.HINT]  = '󰌶',
-        } or nil,
-        numhl = {
-            [diagnostic.severity.ERROR] = 'DiagnosticError',
-            [diagnostic.severity.WARN]  = 'DiagnosticWarn',
-            [diagnostic.severity.INFO]  = 'DiagnosticInfo',
-            [diagnostic.severity.HINT]  = 'DiagnosticHint',
-        },
-    },
-    float = {
-        scope = 'cursor',
-        severity_sort = true,
-    },
-    virtual_lines = { current_line = true },
-    virtual_text = false, -- { current_line = true },
-    severity_sort = true,
-    update_in_insert = false,
-})
-
-local diagnostic_enabled = true
-local virtual_lines_enabled = true
-
-set('n', '<leader>dt', function()
-    if diagnostic_enabled then return end
-
-    virtual_lines_enabled = not virtual_lines_enabled
-    diagnostic.config({
-        virtual_lines = virtual_lines_enabled and { current_line = true },
-        -- virtual_text = not virtual_lines_enabled and { current_line = true },
-    })
-end, { desc = 'Diagnostics: Toggle diagnostics virtual texts', })
-
-set('n', '<leader>dT', function()
-    diagnostic_enabled = not diagnostic_enabled
-    diagnostic.enable(diagnostic_enabled)
-end, { desc = 'Diagnostics: Toggle diagnostics', })
