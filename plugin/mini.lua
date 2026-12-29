@@ -52,8 +52,8 @@ if _G.user_is_root then return end
 
 ---@type table<MiniPlugins, boolean | table>
 local active_plugins = {
-    comment = { options = { ignore_blank_line = true, }, },
-    cursorword = { delay = 80, },
+    -- comment = { options = { ignore_blank_line = true, }, },
+    cursorword = true,
     diff = { -- │
         view = {
             style = 'sign',
@@ -91,7 +91,10 @@ local active_plugins = {
             },
         },
     },
-    surround = { respect_selection_type = true, },
+    surround = {
+        respect_selection_type = true,
+        search_method = 'cover_or_next',
+    },
     visits = true,
 }
 

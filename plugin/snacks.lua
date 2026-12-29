@@ -65,18 +65,17 @@ local opts = {
         enabled = true,
         exclude = {},
     },
-    rename = { enabled = true, },
-    scope = {
-        enabled = true,
-        treesitter = { blocks = { enabled = true, }, },
-        keys = {
-            textobject = {
-                ii = { treesitter = { blocks = { enabled = true } }, },
-                ai = { treesitter = { blocks = { enabled = true } }, },
-            },
-            jump = { ['[i'] = nil, [']i'] = nil, },
-        },
-    },
+    -- scope = {
+    --     enabled = true,
+    --     treesitter = { blocks = { enabled = true, }, },
+    --     keys = {
+    --         textobject = {
+    --             ii = { treesitter = { blocks = { enabled = true } }, },
+    --             ai = { treesitter = { blocks = { enabled = true } }, },
+    --         },
+    --         jump = { ['[i'] = nil, [']i'] = nil, },
+    --     },
+    -- },
     terminal = { enabled = true, },
 }
 

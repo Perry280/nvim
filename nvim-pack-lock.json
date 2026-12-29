@@ -13,11 +13,11 @@
       "src": "https://github.com/nvim-lualine/lualine.nvim"
     },
     "mini": {
-      "rev": "f04658187acbcb5f43adda6660ae0cb34b3a02fa",
+      "rev": "d5b9f1220858198d38b4d34c985aef086ac3e3c8",
       "src": "https://github.com/nvim-mini/mini.nvim"
     },
     "nvim-treesitter": {
-      "rev": "33948e31a38c921755a24f0b9edfdce29d257482",
+      "rev": "799ee3486d9d11f809252d3674a621964c91d9c1",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     },
     "nvim-treesitter-textobjects": {

@@ -16,10 +16,7 @@ local function get_distro()
 end
 
 require('lualine').setup({
-    options = {
-        theme = 'auto',
-        -- globalstatus = true,
-    },
+    options = { theme = 'auto', },
     sections = {
         lualine_c = { 'filename', },
         lualine_x = { 'filetype', },

@@ -26,6 +26,10 @@ cmp.setup({
                 },
             },
         },
+        trigger = {
+            show_on_backspace = true,
+            show_on_backspace_in_keyword = true,
+        },
         documentation = { auto_show = true },
     },
     fuzzy = {
