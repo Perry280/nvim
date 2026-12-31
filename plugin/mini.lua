@@ -177,7 +177,6 @@ for plugin_name, plugin_specs in pairs(plugins) do
         local mini_setup = require('mini.' .. plugin_name).setup --[[@as fun(opts: table?)]]
         if type(plugin_specs) == 'table' then
             mini_setup(plugin_specs.opts)
-
             if plugin_specs.config then
                 plugin_specs.config()
             end

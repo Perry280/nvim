@@ -1,19 +1,15 @@
-local M = {
-    keys = {},
-    log = {},
-    terminal = {},
-    treesitter = {},
-    windows = {},
-}
+local M = {}
+
 
 -- KEYS
+M.keys = {}
 
 ---@type vim.keymap.set.Opts
 M.keys.default_opts = { noremap = true, silent = true, }
 
 ---@param mode string | string[]
 ---@param lhs string
----@param rhs string | function
+---@param rhs string | fun()
 ---@param opts? vim.keymap.set.Opts
 function M.keys.set(mode, lhs, rhs, opts)
     opts = opts
@@ -24,6 +20,7 @@ function M.keys.set(mode, lhs, rhs, opts)
 end
 
 -- LOG
+M.log = {}
 
 ---@type integer
 M.log.max_size = 10 * 1024 * 1024
@@ -53,6 +50,7 @@ function M.log.trim(max_size)
 end
 
 -- TERMINAL
+M.terminal = {}
 
 ---@param size? number
 ---@return vim.api.keyset.win_config
@@ -129,6 +127,7 @@ function M.terminal.open_term(position, size)
 end
 
 -- TREESITTER
+M.treesitter = {}
 
 ---@param langs string[]
 ---@param ft string
@@ -139,6 +138,7 @@ function M.treesitter.lang_for(langs, ft)
 end
 
 -- WINDOWS
+M.windows = {}
 
 ---@type number
 M.windows.fallback_window_size = 1 / 3

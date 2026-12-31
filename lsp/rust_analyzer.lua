@@ -63,8 +63,11 @@ local function default_sysroot_src()
                     env = { RUSTUP_AUTO_INSTALL = '0' }
                 }):wait()
             end)
-            sysroot_cache[cwd] = ok and result.code == 0 and result.stdout and
-                vim.trim(result.stdout) or false
+            sysroot_cache[cwd] = ok
+                and result.code == 0
+                and result.stdout
+                and vim.trim(result.stdout)
+                or false
         end
         sysroot = sysroot_cache[cwd] or nil
     end
@@ -202,8 +205,7 @@ return {
                 vim.list_extend(cmd, { '--', unpack(r_args.executableArgs) })
             end
 
-            local proc = vim.system(cmd, { cwd = r_args.cwd, env = r_args.environment })
-            local result = proc:wait()
+            local result = vim.system(cmd, { cwd = r_args.cwd, env = r_args.environment }):wait()
 
             if result.code == 0 then
                 vim.notify(result.stdout, vim.log.levels.INFO)

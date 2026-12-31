@@ -1,10 +1,3 @@
-require('diagnostic')
-
-local lsp = vim.lsp
-local buf = vim.lsp.buf
-
-local set = require('utils').keys.set
-
 ---@alias LspMethod vim.lsp.protocol.Method.ClientToServer | vim.lsp.protocol.Method.Registration
 ---@alias LspRequest vim.lsp.protocol.Method.ClientToServer.Request
 
@@ -12,6 +5,13 @@ local set = require('utils').keys.set
 ---@field method LspMethod
 ---@field enabled boolean
 ---@field config fun(client: vim.lsp.Client, bufnr: integer)
+
+require('diagnostic')
+
+local lsp = vim.lsp
+local buf = vim.lsp.buf
+
+local set = require('utils').keys.set
 
 ---@type LspMethodConfig[]
 local method_config = {

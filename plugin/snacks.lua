@@ -41,7 +41,7 @@ if _G.user_is_root then return end
 
 ---@class (exact) SnacksSpecs
 ---@field opts SnacksOpts
----@field config? function
+---@field config? fun()
 
 local set = require('utils').keys.set
 
