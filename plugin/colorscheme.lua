@@ -1,6 +1,9 @@
 if _G.user_is_root or not _G.is_terminal_emulator then return end
 
----@alias Colorscheme { [1]: string, name: string, opts: table}
+---@class (exact) Colorscheme
+---@field [1] string
+---@field name? string
+---@field opts? table
 
 ---@type Colorscheme[]
 local colorschemes = {

@@ -49,10 +49,37 @@ set('c', '<M-w>', '<S-Right>', { desc = 'Jump to next word' })
 set('c', '<M-b>', '<S-Left>', { desc = 'Jump to previous word' })
 
 set({ 'n', 'x' }, '<leader>m', function()
-    vim.cmd.Man(vim.fn.expand('<cword>'))
-end, { desc = 'Open man page of the word under cursor' })
+    local arg = nil
+    if vim.api.nvim_get_mode().mode == 'n' then
+        arg = vim.fn.expand('<cword>')
+    else
+        local region = vim.fn.getregion(vim.fn.getpos('v'), vim.fn.getpos('.'), {
+            type = 'v',
+            exclusive = false,
+        })
+        arg = #region == 1 and region[1] or region
+    end
 
-set('n', '<leader>M', vim.cmd.make, { desc = 'Run make' })
+    if type(arg) ~= 'string' or not pcall(vim.cmd.Man, arg) then
+        local on_new_line = false
+        if type(arg) == 'table' then
+            arg = table.concat(arg, '\n')
+            on_new_line = true
+        elseif arg:len() >= 15 then
+            on_new_line = true
+        end
+
+        vim.notify(
+            (on_new_line
+                and 'man: No available entry for:\n\n%s'
+                or 'man: No available entry for: "%s"'
+            ):format(arg),
+            vim.log.levels.ERROR
+        )
+    end
+end, { desc = 'Open man page of the word under cursor or selected' })
+
+set('n', '<F5>', vim.cmd.make, { desc = 'Run make' })
 
 -- Terminal
 set('t', '<C-q>', '<C-\\><C-N>', { desc = 'Switch to normal mode' })

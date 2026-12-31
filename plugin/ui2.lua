@@ -69,7 +69,7 @@ msgs.set_pos = function(tgt, focus)
             anchor = 'NE',
             row = 1,
             col = vim.o.columns - 1,
-            border = 'rounded',
+            border = vim.o.winborder,
         } --[[@as vim.api.keyset.win_config]])
     end
 end

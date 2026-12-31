@@ -42,6 +42,9 @@ local method_config = {
         enabled = true,
         config = function(client, bufnr)
             lsp.completion.enable(true, client.id, bufnr, { autotrigger = false, })
+            if _G.user_is_root then
+                set('i', '<C-Space>', lsp.completion.get, { buf = bufnr, })
+            end
         end,
     },
     {
@@ -194,11 +197,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
         end
 
         local bufnr = args.buf
-
-        if _G.user_is_root then
-            set('i', '<C-Space>', '<C-x><C-o>', { buf = bufnr, })
-        end
-
         for _, m in ipairs(method_config) do
             -- vim.notify(
             --     ('LSP client: %s\nMethod: %s\nEnabled: %s\nSupported: %s')

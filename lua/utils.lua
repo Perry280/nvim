@@ -75,7 +75,7 @@ local function floating_window_config(size)
     local padding = size > 1 and size or (1 - size) / 2
     ---@type vim.api.keyset.win_config
     return {
-        border = 'single',
+        border = vim.o.winborder,
         relative = 'win',
         row = M.windows.height(padding),
         col = M.windows.width(padding),

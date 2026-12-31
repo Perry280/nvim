@@ -36,139 +36,168 @@ if _G.user_is_root then return end
 ---| 'words'
 ---| 'zen'
 
----@type table<Snacks, table>
-local opts = {
-    explorer = {
-        enabled = true,
-        replace_netrw = true,
-        trash = false,
-    },
-    indent = { -- │
-        enabled = true,
-        animate = { enabled = false, },
-        -- scope = { underline = true, }
-    },
-    picker = {
-        enabled = true,
-        sources = {
-            man = {
-                transform = function(item)
-                    item.text = item.ref
-                    return item
-                end,
-                matcher = { sort_empty = true },
-                sort = { fields = { 'score:desc', 'page', 'section', 'idx', }, },
-            },
-        },
-    },
-    quickfile = {
-        enabled = true,
-        exclude = {},
-    },
-    -- scope = {
-    --     enabled = true,
-    --     treesitter = { blocks = { enabled = true, }, },
-    --     keys = {
-    --         textobject = {
-    --             ii = { treesitter = { blocks = { enabled = true } }, },
-    --             ai = { treesitter = { blocks = { enabled = true } }, },
-    --         },
-    --         jump = { ['[i'] = nil, [']i'] = nil, },
-    --     },
-    -- },
-    terminal = { enabled = true, },
-}
+---@class SnacksOpts
+---@field enabled boolean
 
-require('snacks').setup(opts)
+---@class (exact) SnacksSpecs
+---@field opts SnacksOpts
+---@field config? function
+
 local set = require('utils').keys.set
 
-if opts.explorer.enabled then
-    vim.g.loaded_nvim_dir_plugin = 1
-    vim.g.loaded_netrw           = 1
+---@type table<Snacks, SnacksSpecs>
+local plugins = {
+    explorer = {
+        opts = {
+            enabled = true,
+            replace_netrw = true,
+            trash = false,
+        },
+        config = function()
+            local SE = Snacks.explorer
+            local snacks_explorer_opts = {
+                win = {
+                    list = {
+                        keys = {
+                            ['o'] = false,
+                            --[[['<C-t>'] = false,]]
+                        },
+                    },
+                },
+            }
 
-
-    local SE = Snacks.explorer
-    local snacks_explorer_opts = {
-        win = {
-            list = {
-                keys = {
-                    ['o'] = false,
-                    --[[['<C-t>'] = false,]]
+            set('n', '<leader>fe', function()
+                SE.open(snacks_explorer_opts)
+            end, { desc = 'Snacks: explorer', })
+        end,
+    },
+    indent = {
+        opts = { -- │
+            enabled = true,
+            animate = { enabled = false, },
+            -- scope = { underline = true, }
+        },
+    },
+    picker = {
+        opts = {
+            enabled = true,
+            sources = {
+                man = {
+                    transform = function(item)
+                        item.text = item.ref
+                        return item
+                    end,
+                    matcher = { sort_empty = true },
+                    sort = { fields = { 'score:desc', 'page', 'section', 'idx', }, },
                 },
             },
         },
-    }
+        config = function()
+            local SP = Snacks.picker
+            local vertical_win = {
+                layout = {
+                    preset = 'right',
+                    layout = { width = 1 / 4, },
+                },
+            }
+            local horizontal_win = {
+                layout = {
+                    preset = 'bottom',
+                    layout = { width = 1 / 3, },
+                },
+            }
 
-    set('n', '<leader>fe', function()
-        SE.open(snacks_explorer_opts)
-    end, { desc = 'Snacks: explorer', })
-end
+            set('n', '<leader>ff', function()
+                SP.smart({ multi = { "files", }, })
+            end, { desc = 'Snacks: Find files', })
 
-if opts.picker.enabled then
-    local SP = Snacks.picker
-    local vertical_win = {
-        layout = {
-            preset = 'right',
-            layout = { width = 1 / 4, },
+            set('n', '<leader>fg', SP.grep, { desc = 'Snacks: Grep', })
+            set('n', '<leader>fb', SP.buffers, { desc = 'Snacks: Buffers', })
+
+            set('n', '<leader>fs', function() SP.lsp_symbols(vertical_win) end,
+                { desc = 'Snacks: Symbols', })
+            set('n', '<leader>fr', function()
+                SP.lsp_references(horizontal_win)
+            end, { desc = 'Snacks: References', })
+
+            set('n', '<leader>fd', function()
+                SP.diagnostics_buffer(horizontal_win)
+            end, { desc = 'Snacks: Diagnostics in buffer', })
+
+            set('n', '<leader>fD', function()
+                SP.diagnostics(horizontal_win)
+            end, { desc = 'Snacks: Diagnostics in workspace', })
+
+            set('n', '<leader>fG', SP.git_status, { desc = 'Snacks: Git status', })
+            set('n', '<leader>fm', SP.man, { desc = 'Snacks: Man pages', })
+        end,
+    },
+    quickfile = {
+        opts = {
+            enabled = true,
+            exclude = {},
         },
-    }
-    local horizontal_win = {
-        layout = {
-            preset = 'bottom',
-            layout = { width = 1 / 3, },
+    },
+    scope = {
+        opts = {
+            enabled = false,
+            treesitter = { blocks = { enabled = true, }, },
+            keys = {
+                textobject = {
+                    ii = { treesitter = { blocks = { enabled = true } }, },
+                    ai = { treesitter = { blocks = { enabled = true } }, },
+                },
+                jump = { ['[i'] = nil, [']i'] = nil, },
+            },
         },
-    }
+    },
+    terminal = {
+        opts = { enabled = true },
+        config = function()
+            local size = require('utils').windows.fallback_window_size
+            local term_opts = {
+                auto_close = true,
+                auto_insert = false,
+                interactive = false,
+                start_insert = true,
+            }
+            local horizontal_win_opts = {
+                win = {
+                    height = size,
+                },
+            }
+            local vertical_term_opts = {
+                win = {
+                    width = size,
+                    position = 'right',
+                },
+            }
+            local ST_open = Snacks.terminal.open
 
-    set('n', '<leader>ff', function()
-        SP.smart({ multi = { "files", }, })
-    end, { desc = 'Snacks: Find files', })
+            set('n', '<leader>th', function()
+                ST_open(nil, vim.tbl_deep_extend('force', term_opts, horizontal_win_opts))
+            end, { desc = 'Snacks: Horizonal terminal', })
 
-    set('n', '<leader>fg', SP.grep, { desc = 'Snacks: Grep', })
-    set('n', '<leader>fb', SP.buffers, { desc = 'Snacks: Buffers', })
+            set('n', '<leader>tv', function()
+                ST_open(nil, vim.tbl_deep_extend('force', term_opts, vertical_term_opts))
+            end, { desc = 'Snacks: Vertical terminal', })
+        end
+    },
+}
 
-    set('n', '<leader>fs', function() SP.lsp_symbols(vertical_win) end, { desc = 'Snacks: Symbols', })
-    set('n', '<leader>fr', function()
-        SP.lsp_references(horizontal_win)
-    end, { desc = 'Snacks: References', })
+require('snacks').setup(vim.iter(plugins):fold(
+    {},
+    ---@param acc table<Snacks, SnacksOpts>
+    ---@param k Snacks
+    ---@param v SnacksSpecs
+    function(acc, k, v)
+        acc[k] = v.opts
+        return acc
+    end
+))
 
-    set('n', '<leader>fd', function()
-        SP.diagnostics_buffer(horizontal_win)
-    end, { desc = 'Snacks: Diagnostics in buffer', })
-
-    set('n', '<leader>fD', function()
-        SP.diagnostics(horizontal_win)
-    end, { desc = 'Snacks: Diagnostics in workspace', })
-
-    set('n', '<leader>fG', SP.git_status, { desc = 'Snacks: Git status', })
-    set('n', '<leader>fm', SP.man, { desc = 'Snacks: Man pages', })
-end
-
-if opts.terminal.enabled then
-    local size = require('utils').windows.fallback_window_size
-    local term_opts = {
-        auto_close = true,
-        auto_insert = false,
-        interactive = false,
-        start_insert = true,
-    }
-    local horizontal_win_opts = {
-        win = {
-            height = size,
-        },
-    }
-    local vertical_term_opts = {
-        win = {
-            width = size,
-            position = 'right',
-        },
-    }
-    local ST_open = Snacks.terminal.open
-
-    set('n', '<leader>th', function()
-        ST_open(nil, vim.tbl_deep_extend('force', term_opts, horizontal_win_opts))
-    end, { desc = 'Snacks: Horizonal terminal', })
-
-    set('n', '<leader>tv', function()
-        ST_open(nil, vim.tbl_deep_extend('force', term_opts, vertical_term_opts))
-    end, { desc = 'Snacks: Vertical terminal', })
+for _, plugin_specs in pairs(plugins) do
+    if plugin_specs.opts.enabled and plugin_specs.config then
+        plugin_specs.config()
+    end
 end

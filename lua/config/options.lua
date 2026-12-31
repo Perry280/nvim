@@ -30,13 +30,16 @@ o.updatetime               = 100
 
 o.shortmess                = 'aoOstTCFu'
 
-o.autocomplete             = _G.user_is_root
-o.complete                 = '.,w,b,o'
-o.completeopt              = 'menu,popup,menuone,noselect,fuzzy,preview'
-o.pumheight                = 10
+o.winborder                = 'single'
 
+o.autocomplete             = true
 o.wildoptions              = 'pum,fuzzy'
-o.wildmode                 = 'full:noselect'
+o.wildmode                 = 'full:longest:noinsert'
+o.complete                 = '.,w,b,o'
+o.completeopt              = 'fuzzy,menu,menuone,noinsert,popup,preselect,preview'
+o.pumheight                = 10
+o.pummaxwidth              = 50
+o.pumborder                = o.winborder
 
 o.foldenable               = false
 -- o.foldmethod             = 'expr'
@@ -49,7 +52,6 @@ o.signcolumn               = 'yes:1'
 
 o.termguicolors            = _G.is_terminal_emulator
 
-o.winborder                = 'rounded'
 o.fillchars                = 'eob: '
 
 o.scrolloff                = 20

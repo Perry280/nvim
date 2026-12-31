@@ -1,4 +1,6 @@
 if _G.user_is_root then return end
+vim.o.autocomplete = false
+
 
 local cmp = require('blink.cmp')
 

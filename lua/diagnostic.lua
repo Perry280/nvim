@@ -1,5 +1,5 @@
 local api = vim.api
-local augroup = api.nvim_create_augroup('user.diagnostic_float_win', { clear = true })
+local augroup = api.nvim_create_augroup('DiagnosticFloatingWindow', { clear = true })
 
 vim.diagnostic.config({
     signs = {
@@ -97,7 +97,9 @@ end
 api.nvim_create_autocmd({ 'CursorHold', 'InsertLeave' }, {
     group = augroup,
     callback = function()
-        if diagnostic_enabled then show() end
+        if diagnostic_enabled then
+            show()
+        end
     end,
 })
 
