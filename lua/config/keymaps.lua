@@ -79,7 +79,8 @@ set({ 'n', 'x' }, '<leader>m', function()
     end
 end, { desc = 'Open man page of the word under cursor or selected' })
 
-set('n', '<F5>', vim.cmd.make, { desc = 'Run make' })
+set('n', '<F9>', vim.cmd.make, { desc = 'Run make' })
+set('n', '<F10>', function() vim.cmd.make('clean') end, { desc = 'Run make' })
 
 -- Terminal
 set('t', '<C-q>', '<C-\\><C-N>', { desc = 'Switch to normal mode' })
